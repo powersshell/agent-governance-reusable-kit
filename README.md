@@ -123,6 +123,25 @@ built-in controls enforce.** Every choice below follows from it.
 - **One person can play every role in a demo, not in real use.** Split the
   maker, reviewer and admin roles before using the pattern for real.
 
+### Automated-decision rules (Colorado and California)
+
+Two US state rules apply from 1 January 2027 to automated tools that make or
+shape important decisions about people, such as hiring:
+[Colorado SB26-189](https://leg.colorado.gov/bills/sb26-189) and the
+[California CCPA ADMT regulations](https://cppa.ca.gov/announcements/2025/20250923.html).
+The kit supports compliance work; it doesn't make anyone compliant.
+
+| What the rules require | What the kit provides | Who still does it |
+|---|---|---|
+| Know which tools are covered | The Advisor asks whether each agent decides about people; the registry inventory makes sure every agent is asked | Legal confirms whether a flagged agent is covered |
+| Human review | The board rule never auto-approves an agent that decides about people, and the board can require a review route as a condition | The business owner reviews individual decisions; the board approves the agent, not each decision |
+| Keep records for at least 3 years (Colorado) | Board decisions, Advisor recommendations, owners and approval receipts are stored in Dataverse; Purview keeps the audit trail | Set retention to at least 3 years (the kit doesn't configure it) |
+| Documentation of intended use, limits and review instructions (Colorado) | The request records purpose, data and actions; the Advisor explains the risk class | The maker or vendor writes the full documentation |
+| Tell people: notice, explanation after an adverse outcome, opt-out, access, correction | Not built in; the board can require them as approval conditions | The agent owner and Legal build them into the agent and process |
+| Risk assessment (California): existing processing by end of 2027, submission by 1 April 2028 | The Advisor's risk class and the board record are inputs | The privacy team writes and files it |
+
+This is design guidance, not legal advice.
+
 ## What is in the repo
 
 ```text
@@ -313,7 +332,8 @@ The `AgentsInfo` table is in preview, and its column names may change.
 
 ## References
 
-Microsoft Learn pages for the services the kit uses:
+Microsoft Learn pages for the services the kit uses, and the state rules it
+helps with:
 
 - [Manage agents in the Microsoft 365 admin center](https://learn.microsoft.com/microsoft-agent-365/admin/manage-copilot-agents-integrated-apps)
 - [List Copilot packages (Agent 365 catalog API)](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list)
@@ -327,6 +347,8 @@ Microsoft Learn pages for the services the kit uses:
 - [Get started with Power Automate approvals](https://learn.microsoft.com/power-automate/get-started-approvals)
 - [Publish a Copilot Studio agent](https://learn.microsoft.com/microsoft-copilot-studio/publication-fundamentals-publish-channels)
 - [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction)
+- [Colorado SB26-189, Automated Decision-Making Technology](https://leg.colorado.gov/bills/sb26-189)
+- [California CPPA: ADMT and risk-assessment regulations approved](https://cppa.ca.gov/announcements/2025/20250923.html)
 
 ## Licence
 
