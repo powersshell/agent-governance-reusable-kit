@@ -1,0 +1,10 @@
+<botcomponent schemaname="cap_catalogcurator_20261208.topic.CuratorExplicitDuplicateReview">
+  <componenttype>9</componenttype>
+  <iscustomizable>1</iscustomizable>
+  <name>Curator Explicit Duplicate Review</name>
+  <parentbotid>
+    <schemaname>cap_catalogcurator_20261208</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

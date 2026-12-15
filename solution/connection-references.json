@@ -1,0 +1,20 @@
+{
+  "_readme": [
+    "Which existing connection each connection reference in the solution package uses at import time.",
+    "scripts/Build-KitSolution.ps1 fills 'format' with your config value for 'configKey' and writes it to the deployment settings file.",
+    "If you have not set that key (or the key is empty), the reference is left unbound: pac imports the solution and you pick the connection later in Power Apps (Solutions > the solution > Connection references).",
+    "Connections are not secrets, but they belong to the person who created them; create them as the operator account."
+  ],
+  "references": {
+    "cap_WorkbenchDataverse": { "configKey": "DATAVERSE_CONNECTION_SUFFIX", "format": "shared-commondataser-{0}" },
+    "cap_DiscoveryMakerDataverse": { "configKey": "DATAVERSE_CONNECTION_SUFFIX", "format": "shared-commondataser-{0}" },
+    "cap_CuratorConfigurationRead": { "configKey": "DATAVERSE_CONNECTION_SUFFIX", "format": "shared-commondataser-{0}" },
+    "cap_WorkbenchApprovals": { "configKey": "WORKBENCH_APPROVALS_CONNECTION_ID", "format": "{0}" },
+    "cap_sharedapprovals_9b61d": { "configKey": "APPROVALS_CONNECTION_SUFFIX", "format": "shared-approvals-{0}" },
+    "cap_CapstoneCuratorRegistryRead": { "configKey": "REGISTRY_CONNECTION_NAME", "format": "{0}" },
+    "cap_CuratorDefenderRead": { "configKey": "DEFENDER_CONNECTION_NAME", "format": "{0}" },
+    "cap_CuratorPurviewRead": { "configKey": null, "format": null },
+    "cap_WorkbenchAdvisor": { "configKey": null, "format": null },
+    "cap_UnattendedReviewMakerCopilotStudio": { "configKey": null, "format": null }
+  }
+}

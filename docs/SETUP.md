@@ -1,8 +1,18 @@
 # Setup guide
 
-This guide is for people who are new to Azure and Power Platform. Follow the
-steps **in order**. Each step names the script or file it uses and the
-parameters you pass to it.
+This guide is for people who are new to Azure and Power Platform.
+
+**There are two ways to deploy the kit:**
+
+1. **Recommended: one script.** Do sections 1 to 3, then follow
+   [Deploy with one script](#deploy-with-one-script-recommended). The script
+   imports the Power Platform solution package and runs the other scripts for
+   you, in order. You still do the ✋ manual steps it lists.
+2. **Manual path.** Do sections 4 to 11 yourself, in order, one script at a
+   time. Each step names the script and the parameters you pass to it. Use this
+   if you want to see each step, or to redo one part.
+
+Section 12 (teardown) is the same for both.
 
 **How to read this guide**
 
@@ -143,6 +153,19 @@ configured copy of the whole kit.
    Leave them as `<...>` for now and run the helper again later with
    `-AllowIncomplete`.
 
+   You do **not** need a value for every key:
+
+   - Keys marked `"packaged": true` are fixed by the Power Platform solution
+     package (for example the review flow ID and the custom connector IDs).
+     Leave them as `<...>` unless you rebuilt that part yourself.
+   - Keys marked `"optional": true` are for features you may not use. Left as
+     `<...>`, they keep the example value.
+   - Keys ending in `_CONNECTION_ID`, `_CONNECTION_NAME` or `_CONNECTION_SUFFIX`
+     bind the solution's connection references on import. If you leave them
+     empty, you bind the connections in Power Apps after the import.
+   - `STANDING_POLICY_REVISION_ID` only exists after you create the standing
+     policy row (5c). Fill it in later and rerun.
+
    Where to find the common values:
 
    | Value | Where to find it |
@@ -154,6 +177,12 @@ configured copy of the whole kit.
    | `*_OBJECT_ID`, `PILOT_SECURITY_GROUP_ID` | Entra admin center > Users / Groups > Object ID |
    | `*_BOT_ID` | Copilot Studio > agent > Settings > Advanced > Metadata |
    | `*_UPN`, `TENANT_DOMAIN_PREFIX` | The sign-in name, for example `alex@contoso.com`, and `contoso` |
+   | `REVIEWER_UPN` | Sign-in name of the person who approves workbench reviews |
+   | `*_CONNECTION_ID`, `*_CONNECTION_NAME` | Power Automate > Connections > the connection > the ID in the address bar |
+
+   If you use the one-script path, `Deploy-Kit.ps1` does step 3 below for you,
+   and step 4 does not apply (the solution package replaces those scripts). You
+   can skip to [Deploy with one script](#deploy-with-one-script-recommended).
 
 3. 🤖 Write the configured copy:
 
@@ -163,8 +192,9 @@ configured copy of the whole kit.
    # Optional: -ConfigPath <file>  -OutputDirectory <empty folder>
    ```
 
-   The helper checks the formats (GUID, URL, sign-in name). It works out
-   `BOARD_ROLE_ID` for you and writes the copy to `.local-data\configured-kit`.
+   The helper checks the formats (GUID, URL, sign-in name). It works out the
+   four security role IDs (`BOARD_ROLE_ID` and the three `AUTHORITY_*_ROLE_ID`
+   keys) for you and writes the copy to `.local-data\configured-kit`.
    It never overwrites an existing folder, so to re-run it, delete or rename the
    old copy, or pass a new `-OutputDirectory`.
 
@@ -185,7 +215,80 @@ configured copy of the whole kit.
    fixtures use the example IDs, so they are not meant to pass in the
    configured copy.
 
-**From here on, run every command from `.local-data\configured-kit`.**
+**Manual path: from here on, run every command from `.local-data\configured-kit`.**
+
+---
+
+## Deploy with one script (recommended)
+
+`scripts\Deploy-Kit.ps1` runs from the **source** kit (not the configured copy).
+It writes its own configured copy, its progress (`state.json`) and all receipts
+under `.local-data\deploy-kit\`.
+
+1. ✋ Do the [tenant check](#2-check-you-are-in-the-right-tenant). Sign in to
+   **your** tenant with Azure CLI, Az PowerShell and `pac` (pick the profile
+   for your environment with `pac auth select`). The script checks the tenant
+   and subscription again before every phase and stops on any mismatch. It
+   never signs you in or out and never changes your login.
+
+2. 🤖 Preview. This makes no calls and changes nothing. It lists the values you
+   still need and the manual steps:
+
+   ```powershell
+   pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1 -WhatIf
+   ```
+
+3. 🤖 Deploy:
+
+   ```powershell
+   pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1
+   ```
+
+   It runs these phases in order:
+
+   | Phase | What it does | Same as manual step |
+   | --- | --- | --- |
+   | `Preflight` | Checks your values, writes the configured copy, checks the tenant, subscription and tools | 2, 3 |
+   | `EntraApps` | Creates the Registry and Defender connector app registrations (add `-AssignPilotAccess` to also assign the pilot group) | 4b |
+   | `SolutionImport` | Builds the [solution package](../solution/README.md) with your values, then imports `CapstoneDiscoveryReviewProof` and then `CapstoneCatalogCurator` with `pac solution import`. It never publishes | 5b, 5c (tables only), 6, 7a to 7c |
+   | `PurviewSite` | Creates the locked-down pilot SharePoint site (Windows PowerShell 5.1) | 8 |
+   | `Validate` | Read-only checks: both solutions exist, authority readback, review flow runtime read | 11 |
+
+4. When a phase stops, read the message and fix the cause (often a ✋ manual
+   step, or a value you add to `config\environment.json`). Then continue.
+   Completed phases are skipped:
+
+   ```powershell
+   pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1 -Resume
+   ```
+
+   Other options: `-Phase SolutionImport,Validate` runs only those phases (still
+   in the fixed order). `-SolutionImportedManually` builds the zips under
+   `.local-data\deploy-kit\solution-build\` and lets you import them yourself in
+   Power Apps (Solutions > Import solution).
+
+**✋ Manual checkpoints.** The script prints these after the phase they belong
+to. It cannot do them for you:
+
+| After phase | ✋ Manual step | Details |
+| --- | --- | --- |
+| Preflight | Licences for the pilot users and makers | [1](#cloud-services-and-licences) |
+| Preflight | Create the pilot security group | [4a](#4a--pilot-security-group) |
+| EntraApps | Grant **admin consent** for both connector apps. Create the client secret in the portal and paste it into the custom connector (never into a file). Put the two client IDs in your config, then `-Resume` | [4b](#4b--connector-app-registrations) |
+| SolutionImport | Build, sign and register the **native authority plug-in** (it is not in the package) | [5d](#5d-native-authority-plug-in) |
+| SolutionImport | Create the standing policy revision row, then set `STANDING_POLICY_REVISION_ID` and the `cap_KitStandingPolicyRevisionId` environment variable | [5c](#5c--standing-policy-schema) |
+| SolutionImport | Bind any unbound connection references and turn on the flows when the owner agrees | [solution README](../solution/README.md#connection-references) |
+| SolutionImport | **Copilot Studio**: set authentication, share the Catalog Curator with the pilot group only, test it, then **publish** only when the owner decides | [7](#7-catalog-curator-agent-copilot-studio) |
+| PurviewSite | **Publish the Purview sensitivity label policy** to the pilot group, set the library default label, turn on audit | [8](#8-purview-classification) |
+| Validate | **Entra lifecycle (preview features)**: access reviews, lifecycle workflows, agent sponsors | [10](#10-native-lifecycle-entra--agent-365) |
+| Validate | **Agent 365 admin actions**: inventory review and block, reassign or delete agents | [10](#10-native-lifecycle-entra--agent-365) |
+
+Not covered by the script: the Risk Classifier agent (7d) and discovery (9).
+Use the manual steps for those if you need them.
+
+> ⚠️ The solution package has not yet been imported into a clean environment.
+> Use a **sandbox** environment first. See the
+> [known limits](../solution/README.md#known-limits-not-yet-proven-by-an-import).
 
 ---
 

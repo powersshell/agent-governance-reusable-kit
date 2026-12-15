@@ -4,6 +4,8 @@
     "'example' is the placeholder that appears in the kit's scripts, tests and docs. Do not edit it.",
     "Then run: pwsh -File scripts/New-ConfiguredKit.ps1  (writes a configured copy under .local-data/configured-kit).",
     "Values that you have not created yet (for example the Curator bot ID) can be filled in later; re-render after each change.",
+    "Keys marked 'packaged' are fixed by the Power Platform solution package in solution/src; leave them as '<...>' unless you rebuilt that component yourself.",
+    "Keys marked 'optional' can stay as '<...>' when you do not use that feature; the example value is then kept.",
     "Never put passwords, client secrets or tokens in this file. None of the keys below is a secret."
   ],
   "values": {
@@ -95,7 +97,8 @@
     "WORKBENCH_REVIEW_FLOW_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000018",
       "value": "<WORKBENCH_REVIEW_FLOW_ID>",
-      "description": "Workbench review (approval) cloud flow workflow ID"
+      "description": "Workbench review (approval) cloud flow workflow ID",
+      "packaged": true
     },
     "WORKBENCH_APP_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000019",
@@ -130,22 +133,26 @@
     "CURATOR_CLASSIFICATION_FLOW_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000024",
       "value": "<CURATOR_CLASSIFICATION_FLOW_ID>",
-      "description": "Agent flow called by the Curator classification/duplicate topics"
+      "description": "Agent flow called by the Curator classification/duplicate topics",
+      "packaged": true
     },
     "CURATOR_DUPLICATE_PROMPT_MODEL_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000025",
       "value": "<CURATOR_DUPLICATE_PROMPT_MODEL_ID>",
-      "description": "AI Builder prompt (aIModelId) used for duplicate recommendations"
+      "description": "AI Builder prompt (aIModelId) used for duplicate recommendations",
+      "packaged": true
     },
     "REGISTRY_CONNECTOR_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000026",
       "value": "<REGISTRY_CONNECTOR_ID>",
-      "description": "Custom connector ID for the Agent Registry (Graph catalog) connector"
+      "description": "Custom connector ID for the Agent Registry (Graph catalog) connector",
+      "packaged": true
     },
     "DEFENDER_CONNECTOR_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000027",
       "value": "<DEFENDER_CONNECTOR_ID>",
-      "description": "Custom connector ID for the Defender targeted-read connector"
+      "description": "Custom connector ID for the Defender targeted-read connector",
+      "packaged": true
     },
     "REGISTRY_CONNECTOR_APP_CLIENT_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000028",
@@ -170,12 +177,14 @@
     "CUSTOM_CONNECTOR_API_SUFFIX": {
       "example": "e0e0e0e000000043",
       "value": "<CUSTOM_CONNECTOR_API_SUFFIX>",
-      "description": "16-hex suffix Power Platform adds to custom connector API names (shared_new-5f<name>-5f<suffix>); read it from the connector's API name"
+      "description": "16-hex suffix Power Platform adds to custom connector API names (shared_new-5f<name>-5f<suffix>); read it from the connector's API name",
+      "packaged": true
     },
     "PURVIEW_CONNECTOR_API_SUFFIX": {
       "example": "e0e0e0e000000044",
       "value": "<PURVIEW_CONNECTOR_API_SUFFIX>",
-      "description": "Second 16-hex suffix on the Purview audit connector API name (optional; only if you use the Purview feed)"
+      "description": "Second 16-hex suffix on the Purview audit connector API name (optional; only if you use the Purview feed)",
+      "packaged": true
     },
     "CURATOR_SOLUTION_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000030",
@@ -247,6 +256,70 @@
       "example": "exampletenant",
       "value": "<TENANT_DOMAIN_PREFIX>",
       "description": "Tenant domain prefix (the part before .onmicrosoft.com / .sharepoint.com)"
+    },
+    "PURVIEW_CONNECTOR_APP_CLIENT_ID": {
+      "example": "e0e0e0e0-0000-4000-8000-000000000045",
+      "value": "<PURVIEW_CONNECTOR_APP_CLIENT_ID>",
+      "description": "Entra app (client) ID behind the Purview read connector (optional; only if you use the Purview feed)",
+      "optional": true
+    },
+    "STANDING_POLICY_REVISION_ID": {
+      "example": "e0e0e0e0-0000-4000-8000-000000000050",
+      "value": "<STANDING_POLICY_REVISION_ID>",
+      "description": "Row ID of the cap_standingpolicyrevision record that the review flow evaluates (create the row after importing the solution; see docs/SETUP.md step 5)"
+    },
+    "REVIEWER_UPN": {
+      "example": "reviewer@exampletenant.onmicrosoft.com",
+      "value": "<REVIEWER_UPN>",
+      "description": "Person who receives the review approval request from the Workbench review flow"
+    },
+    "WORKBENCH_SOURCE_AGENT_A_BOT_ID": {
+      "example": "f1f1f1f1-0000-4000-8000-000000000006",
+      "value": "<WORKBENCH_SOURCE_AGENT_A_BOT_ID>",
+      "description": "Governed agent (bot ID) that the Workbench may submit for review. The example is the sample agent used in the kit fixtures; leave unset to keep it.",
+      "optional": true
+    },
+    "WORKBENCH_SOURCE_AGENT_B_BOT_ID": {
+      "example": "e0e0e0e0-0000-4000-8000-000000000047",
+      "value": "<WORKBENCH_SOURCE_AGENT_B_BOT_ID>",
+      "description": "Optional second governed agent the Workbench may submit for review (bot ID). Leave unset to keep the example.",
+      "optional": true
+    },
+    "WORKBENCH_SOURCE_AGENT_C_BOT_ID": {
+      "example": "e0e0e0e0-0000-4000-8000-000000000048",
+      "value": "<WORKBENCH_SOURCE_AGENT_C_BOT_ID>",
+      "description": "Optional third governed agent the Workbench may submit for review (bot ID). Leave unset to keep the example.",
+      "optional": true
+    },
+    "PURVIEW_CONNECTOR_ID": {
+      "example": "e0e0e0e0-0000-4000-8000-000000000046",
+      "value": "<PURVIEW_CONNECTOR_ID>",
+      "description": "Purview custom connector ID. Fixed by the solution package; leave unset unless you rebuilt the connector.",
+      "packaged": true
+    },
+    "OBSERVATION_WRITER_ROLE_ID": {
+      "example": "e0e0e0e0-0000-4000-8000-000000000049",
+      "value": "<OBSERVATION_WRITER_ROLE_ID>",
+      "description": "Observation Writer security role ID. Fixed by the solution package; leave unset unless you rebuilt the role.",
+      "packaged": true
+    },
+    "AUTHORITY_BOARD_RECORDER_ROLE_ID": {
+      "example": "e1087753-7b58-5325-a93f-631b56060540",
+      "value": "<DERIVED>",
+      "derived": true,
+      "description": "Do not set. Computed by New-ConfiguredKit.ps1 as uuid5(TENANT_ID, POWER_PLATFORM_ENVIRONMENT_ID + ':' + DATAVERSE_BUSINESS_UNIT_ID + ':Capstone Authority Human Board Recorder'), the same rule as BOARD_ROLE_ID."
+    },
+    "AUTHORITY_SPONSOR_ROLE_ID": {
+      "example": "1342c3a2-8ffe-5ccf-b6cc-0a3cb7d8ba92",
+      "value": "<DERIVED>",
+      "derived": true,
+      "description": "Do not set. Computed by New-ConfiguredKit.ps1 as uuid5(TENANT_ID, POWER_PLATFORM_ENVIRONMENT_ID + ':' + DATAVERSE_BUSINESS_UNIT_ID + ':Capstone Authority Human Sponsor'), the same rule as BOARD_ROLE_ID."
+    },
+    "AUTHORITY_PREPARATION_READER_ROLE_ID": {
+      "example": "e37bb1bc-e987-5148-92d6-884f6313036f",
+      "value": "<DERIVED>",
+      "derived": true,
+      "description": "Do not set. Computed by New-ConfiguredKit.ps1 as uuid5(TENANT_ID, POWER_PLATFORM_ENVIRONMENT_ID + ':' + DATAVERSE_BUSINESS_UNIT_ID + ':Capstone Authority Preparation Reader'), the same rule as BOARD_ROLE_ID."
     }
   }
 }

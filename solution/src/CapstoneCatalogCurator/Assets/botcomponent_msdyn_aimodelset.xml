@@ -1,0 +1,8 @@
+<botcomponent_msdyn_aimodelset>
+  <botcomponent_msdyn_aimodel botcomponentid.schemaname="cap_catalogcurator_20261208.action.Advisorboundedduplicaterecommendations" msdyn_aimodelid.msdyn_aimodelid="e0e0e0e0-0000-4000-8000-000000000025">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_msdyn_aimodel>
+  <botcomponent_msdyn_aimodel botcomponentid.schemaname="cap_catalogcurator_20261208.topic.CuratorExplicitDuplicateReview" msdyn_aimodelid.msdyn_aimodelid="e0e0e0e0-0000-4000-8000-000000000025">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_msdyn_aimodel>
+</botcomponent_msdyn_aimodelset>

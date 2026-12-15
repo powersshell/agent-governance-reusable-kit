@@ -1,0 +1,11 @@
+<botcomponent schemaname="cap_catalogcurator_20261208.topic.Greeting">
+  <componenttype>9</componenttype>
+  <description>This topic is triggered when the user greets the agent.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Greeting</name>
+  <parentbotid>
+    <schemaname>cap_catalogcurator_20261208</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

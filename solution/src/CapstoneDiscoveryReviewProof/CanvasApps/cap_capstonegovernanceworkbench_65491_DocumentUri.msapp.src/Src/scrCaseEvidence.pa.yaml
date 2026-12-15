@@ -1,0 +1,333 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrCaseEvidence:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - UxCaseEvidenceHeading:
+          Control: Label@2.5.1
+          Properties:
+            Height: =45
+            Size: =26
+            Text: ="Case evidence and native review"
+            Width: =1280
+            X: =40
+            Y: =15
+      - UxCaseEvidenceBoundary:
+          Control: Label@2.5.1
+          Properties:
+            Height: =42
+            Size: =15
+            Text: ="Private, single-operator demo. Native Approvals holds the decision; policy authority remains inactive."
+            Width: =1280
+            X: =40
+            Y: =62
+      - UxCaseEvidenceNav0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrMakerIntake)
+            Text: ="Submit"
+            Width: =190
+            X: =40
+            Y: =115
+      - UxCaseEvidenceNav1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrMySubmissions)
+            Text: ="Submissions"
+            Width: =190
+            X: =245
+            Y: =115
+      - UxCaseEvidenceNav2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrBoardPosture)
+            Text: ="Board posture"
+            Width: =190
+            X: =450
+            Y: =115
+      - UxCaseEvidenceNav3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrCaseEvidence)
+            Text: ="Case evidence"
+            Width: =190
+            X: =655
+            Y: =115
+      - UxCaseEvidenceRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: |-
+              =IfError(Refresh(Tasks), Notify("Queue refresh failed: " & FirstError.Message, NotificationType.Error))
+            Text: ="Refresh"
+            Width: =205
+            X: =1115
+            Y: =115
+      - UxCaseBusinessCard:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            Fill: =ColorValue("#ffffff")
+            Height: =300
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =700
+            X: =40
+            Y: =180
+          Children:
+            - UxCaseBusiness:
+                Control: Label@2.5.1
+                Properties:
+                  FocusedBorderThickness: =2
+                  Height: =284
+                  Overflow: =Overflow.Scroll
+                  Size: =17
+                  TabIndex: =0
+                  Text: |-
+                    =If(IsBlank(varSelectedCase.Task), "Open a case from Submissions.",
+                    IfError(With({evidence: ParseJSON(varSelectedCase.Description)},
+                     If(Text(evidence.contractVersion) <> "1",
+                      "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                      With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                       ParseJSON(Text(evidence.originalIntake)),
+                       !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                       If(Text(intake.contractVersion) <> "1",
+                        "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                        "BUSINESS REQUEST | Maker-provided" & Char(10) & Char(10) &
+                    "Purpose" & Char(10) & Coalesce(Text(intake.businessPurpose), "Not provided") & Char(10) & Char(10) &
+                    "Expected outcome" & Char(10) & Coalesce(Text(intake.businessOutcome), "Not provided") & Char(10) & Char(10) &
+                    "Success measure" & Char(10) & Coalesce(Text(intake.successMeasure), "Not provided") & Char(10) & Char(10) &
+                    "Usage boundary" & Char(10) & Coalesce(Text(intake.usageBoundary), "Not provided")
+                       )
+                      )
+
+                     )
+                    ), "Case evidence could not be read. Inspect the native case; no review was retried."))
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =672
+                  X: =14
+                  Y: =8
+      - UxCaseDeclarationsCard:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            Fill: =ColorValue("#ffffff")
+            Height: =145
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =700
+            X: =40
+            Y: =494
+          Children:
+            - UxCaseDeclarations:
+                Control: Label@2.5.1
+                Properties:
+                  FocusedBorderThickness: =2
+                  Height: =129
+                  Overflow: =Overflow.Scroll
+                  Size: =15
+                  TabIndex: =0
+                  Text: |-
+                    =If(IsBlank(varSelectedCase.Task), "Open a case from Submissions.",
+                    IfError(With({evidence: ParseJSON(varSelectedCase.Description)},
+                     If(Text(evidence.contractVersion) <> "1",
+                      "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                      With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                       ParseJSON(Text(evidence.originalIntake)),
+                       !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                       If(Text(intake.contractVersion) <> "1",
+                        "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                        "DECLARED BOUNDARIES | Not independently verified" & Char(10) &
+                    "Data access: " & Coalesce(Text(intake.declaredDataAccess), "Not provided") & Char(10) &
+                    "Autonomy: " & Coalesce(Text(intake.declaredAutonomy), "Not provided") & Char(10) &
+                    "People decisions: " & Coalesce(Text(intake.declaredPeopleDecisions), "Not provided") & Char(10) &
+                    "Maker declarations are not verified risk classification or security assurance."
+                       )
+                      )
+
+                     )
+                    ), "Case evidence could not be read. Inspect the native case; no review was retried."))
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =672
+                  X: =14
+                  Y: =8
+      - UxCaseReviewCard:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            Fill: =ColorValue("#ffffff")
+            Height: =210
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =550
+            X: =770
+            Y: =180
+          Children:
+            - UxCaseReview:
+                Control: Label@2.5.1
+                Properties:
+                  FocusedBorderThickness: =2
+                  Height: =194
+                  Overflow: =Overflow.Scroll
+                  Size: =15
+                  TabIndex: =0
+                  Text: |-
+                    =If(IsBlank(varSelectedCase.Task), "Open a case from Submissions.",
+                    IfError(With({evidence: ParseJSON(varSelectedCase.Description)},
+                     If(Text(evidence.contractVersion) <> "1",
+                      "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                    "RECORDED REVIEW STATUS | Workflow projection" & Char(10) &
+                    "Task status: " & Coalesce(varSelectedCase.'Sub-Category', "Status unavailable") & Char(10) &
+                    "Packet state: " & Coalesce(Text(evidence.workflow.state), "Not recorded") & Char(10) &
+                    "Decision completed: " & If(IsBlank(Text(evidence.workflow.completedAt)), "Not recorded in this case", IfError(Text(DateTimeValue(Text(evidence.workflow.completedAt)), DateTimeFormat.ShortDateTime) & " (local time)", "Recorded timestamp could not be read; inspect native evidence.")) & Char(10) &
+                    "Workflow note: " & Coalesce(Text(evidence.workflow.reason), "No additional workflow note.") & Char(10) &
+                    "Native Approvals is authoritative. Missing approval evidence does not prove that no approval exists."
+                     )
+                    ), "Case evidence could not be read. Inspect the native case; no review was retried."))
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =522
+                  X: =14
+                  Y: =8
+      - UxCaseSourceCard:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            Fill: =ColorValue("#ffffff")
+            Height: =110
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Width: =550
+            X: =770
+            Y: =400
+          Children:
+            - UxCaseSource:
+                Control: Label@2.5.1
+                Properties:
+                  FocusedBorderThickness: =2
+                  Height: =94
+                  Overflow: =Overflow.Scroll
+                  Size: =14
+                  TabIndex: =0
+                  Text: |-
+                    =If(IsBlank(varSelectedCase.Task), "Open a case from Submissions.",
+                    IfError(With({evidence: ParseJSON(varSelectedCase.Description)},
+                     If(Text(evidence.contractVersion) <> "1",
+                      "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                    "SOURCE EVIDENCE | Stored native snapshot, not a live check" & Char(10) &
+                    "Name: " & Coalesce(Text(evidence.sourceSnapshot.name), "Not captured in this case") & Char(10) &
+                    "Source modified: " & If(IsBlank(Text(evidence.sourceSnapshot.modifiedon)), "Not captured in this case", IfError(Text(DateTimeValue(Text(evidence.sourceSnapshot.modifiedon)), DateTimeFormat.ShortDateTime) & " (local time)", "Recorded timestamp could not be read; inspect native evidence.")) & Char(10) &
+                    "Missing source evidence does not establish a source name, classification or security assurance."
+                     )
+                    ), "Case evidence could not be read. Inspect the native case; no review was retried."))
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =522
+                  X: =14
+                  Y: =8
+      - UxCaseTechnicalCard:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            Fill: =ColorValue("#ffffff")
+            Height: =85
+            RadiusBottomLeft: =12
+            RadiusBottomRight: =12
+            RadiusTopLeft: =12
+            RadiusTopRight: =12
+            Visible: =Coalesce(varUxTechnicalExpanded, false)
+            Width: =550
+            X: =770
+            Y: =565
+          Children:
+            - UxCaseTechnical:
+                Control: Label@2.5.1
+                Properties:
+                  FocusedBorderThickness: =2
+                  Height: =69
+                  Overflow: =Overflow.Scroll
+                  TabIndex: =0
+                  Text: |-
+                    =If(IsBlank(varSelectedCase.Task), "Open a case from Submissions.",
+                    IfError(With({evidence: ParseJSON(varSelectedCase.Description)},
+                     If(Text(evidence.contractVersion) <> "1",
+                      "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                      With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                       ParseJSON(Text(evidence.originalIntake)),
+                       !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                       If(Text(intake.contractVersion) <> "1",
+                        "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                        "Case ID: " & Text(varSelectedCase.Task) & Char(10) &
+                    "Submission reference: " & Substitute(varSelectedCase.Subject, "Demo agent review | ", "") & Char(10) &
+                    "Maker source ID: " & Coalesce(Text(intake.sourceAgentId), "Not provided") & Char(10) &
+                    "Snapshot source ID: " & Coalesce(Text(evidence.sourceSnapshot.botid), "Not captured") & Char(10) &
+                    "Approval ID: " & Coalesce(Text(evidence.workflow.approvalId), "Not recorded in this case") & Char(10) &
+                    "Flow run ID: " & Coalesce(Text(evidence.workflow.flowRunId), "Not recorded in this case")
+                       )
+                      )
+
+                     )
+                    ), "Case evidence could not be read. Inspect the native case; no review was retried."))
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =522
+                  X: =14
+                  Y: =8
+      - UxCaseTechnicalToggle:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Set(varUxTechnicalExpanded, !Coalesce(varUxTechnicalExpanded, false))
+            Text: =If(Coalesce(varUxTechnicalExpanded, false), "Hide technical references", "Show technical references")
+            Width: =550
+            X: =770
+            Y: =520
+      - UxCaseNativeReview:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Launch("https://make.powerautomate.com/environments/e0e0e0e0-0000-4000-8000-000000000003/approvals/received")
+            Text: ="Open native Approvals"
+            Width: =330
+            X: =40
+            Y: =680
+      - UxCaseRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: |-
+              =IfError(Refresh(Tasks); If(!IsBlank(varSelectedCase.Task), Set(varSelectedCase, LookUp(Filter(Tasks, Category = "capstone.agent-review.v1"), Task = varSelectedCase.Task))), Notify("Case refresh failed: " & FirstError.Message, NotificationType.Error))
+            Text: ="Refresh this case"
+            Width: =280
+            X: =410
+            Y: =680
+      - UxCaseNoReplay:
+          Control: Label@2.5.1
+          Properties:
+            Height: =45
+            Text: ="Inspect retained failures in the native run and Approvals. Do not retry approval creation."
+            Width: =590
+            X: =730
+            Y: =680

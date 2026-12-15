@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<environmentvariabledefinition schemaname="cap_KitOrganizationId">
+  <defaultvalue>e0e0e0e0-0000-4000-8000-000000000004</defaultvalue>
+  <description default="Dataverse organization ID (WhoAmI OrganizationId) that the Curator flow expects.">
+    <label description="Dataverse organization ID (WhoAmI OrganizationId) that the Curator flow expects." languagecode="1033" />
+  </description>
+  <displayname default="Kit Dataverse organization ID">
+    <label description="Kit Dataverse organization ID" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

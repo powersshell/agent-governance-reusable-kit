@@ -3,9 +3,11 @@
 .SYNOPSIS
 Runs every offline check in the kit. No sign-in, no network, no cloud changes.
 .DESCRIPTION
-1. Python unit tests (discovery, generators, Catalog Curator contracts and flows).
+1. Python unit tests (discovery, generators, Catalog Curator contracts and flows,
+   solution package sanitizer).
 2. Plain PowerShell offline test scripts.
-3. Pester tests for the Catalog Curator scripts (needs Pester 5.2.2 or later and,
+3. Pester tests for Deploy-Kit, the solution package build and the Catalog Curator
+   scripts (needs Pester 5.2.2 or later and,
    for some tests, the powershell-yaml module).
 4. Purview site fixtures under Windows PowerShell 5.1 (Windows only).
 5. Optional: .NET plug-in build and tests when a stable .NET 11 SDK is found.
@@ -27,7 +29,8 @@ Push-Location $root
 try {
     if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw 'Python 3.11 or later is required.' }
     foreach ($directory in @('discovery', 'power-platform\generators',
-            'power-platform\catalog-curator\new-curator', 'power-platform\catalog-curator\new-curator\flows')) {
+            'power-platform\catalog-curator\new-curator', 'power-platform\catalog-curator\new-curator\flows',
+            'solution\tools')) {
         Write-Host "== Python: $directory"
         & python -B -m unittest discover -s $directory -p 'test_*.py'
         if ($LASTEXITCODE -ne 0) { $failures.Add("python:$directory") }
@@ -50,6 +53,10 @@ try {
         if (-not (Get-Module powershell-yaml -ListAvailable | Where-Object Version -eq ([version]'0.4.11'))) {
             throw 'The Pester suite needs powershell-yaml 0.4.11: Install-Module powershell-yaml -RequiredVersion 0.4.11 -Scope CurrentUser'
         }
+        Write-Host '== Pester: scripts\tests'
+        $kitResult = Invoke-Pester -Path (Join-Path $root 'scripts\tests') -PassThru -Output Minimal
+        Write-Host "Pester passed $($kitResult.PassedCount) of $($kitResult.TotalCount)."
+        if ($kitResult.FailedCount -or $kitResult.FailedContainers.Count -or $kitResult.PassedCount -eq 0) { $failures.Add('pester:scripts') }
         Write-Host '== Pester: power-platform\catalog-curator\scripts'
         $result = Invoke-Pester -Path (Join-Path $root 'power-platform\catalog-curator\scripts') -PassThru -Output Minimal
         Write-Host "Pester passed $($result.PassedCount) of $($result.TotalCount)."

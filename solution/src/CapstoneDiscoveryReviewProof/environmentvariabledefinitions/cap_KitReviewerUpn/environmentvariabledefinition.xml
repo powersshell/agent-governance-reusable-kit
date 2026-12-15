@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<environmentvariabledefinition schemaname="cap_KitReviewerUpn">
+  <defaultvalue>reviewer@exampletenant.onmicrosoft.com</defaultvalue>
+  <description default="Person who receives the review approval request.">
+    <label description="Person who receives the review approval request." languagecode="1033" />
+  </description>
+  <displayname default="Kit reviewer sign-in name">
+    <label description="Kit reviewer sign-in name" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

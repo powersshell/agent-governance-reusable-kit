@@ -1,0 +1,52 @@
+{
+  "_readme": [
+    "Environment variables that the solution package adds to the cloud flows.",
+    "solution/tools/sanitize_solution_export.py (maintainers only) replaces the example value of each 'configKey' in the flow definitions with a reference to the variable.",
+    "scripts/Build-KitSolution.ps1 writes your value for each variable into the deployment settings file that pac solution import uses.",
+    "None of these values is a secret."
+  ],
+  "variables": [
+    {
+      "schemaName": "cap_KitTenantId",
+      "displayName": "Kit tenant ID",
+      "configKey": "TENANT_ID",
+      "description": "Microsoft Entra tenant ID that the flows expect in evidence and approval responses."
+    },
+    {
+      "schemaName": "cap_KitEnvironmentId",
+      "displayName": "Kit Power Platform environment ID",
+      "configKey": "POWER_PLATFORM_ENVIRONMENT_ID",
+      "description": "Power Platform environment ID that the Curator flow checks in agent and connector evidence."
+    },
+    {
+      "schemaName": "cap_KitOrganizationId",
+      "displayName": "Kit Dataverse organization ID",
+      "configKey": "DATAVERSE_ORGANIZATION_ID",
+      "description": "Dataverse organization ID (WhoAmI OrganizationId) that the Curator flow expects."
+    },
+    {
+      "schemaName": "cap_KitDataverseUrl",
+      "displayName": "Kit Dataverse URL",
+      "configKey": "DATAVERSE_URL",
+      "description": "Dataverse environment URL used by the Dataverse actions in the flows (no trailing slash)."
+    },
+    {
+      "schemaName": "cap_KitOperatorUserId",
+      "displayName": "Kit operator Dataverse user ID",
+      "configKey": "OPERATOR_DATAVERSE_USER_ID",
+      "description": "Dataverse systemuserid that must own review cases before the review flow acts on them."
+    },
+    {
+      "schemaName": "cap_KitStandingPolicyRevisionId",
+      "displayName": "Kit standing policy revision row ID",
+      "configKey": "STANDING_POLICY_REVISION_ID",
+      "description": "Row ID of the cap_standingpolicyrevision record that the review flow evaluates."
+    },
+    {
+      "schemaName": "cap_KitReviewerUpn",
+      "displayName": "Kit reviewer sign-in name",
+      "configKey": "REVIEWER_UPN",
+      "description": "Person who receives the review approval request."
+    }
+  ]
+}

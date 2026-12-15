@@ -1,0 +1,11 @@
+<botcomponent schemaname="cap_catalogcurator_20261208.topic.CuratorBoardIntakeTriage">
+  <componenttype>9</componenttype>
+  <description>Flow-facing: returns one ADVISOR_RECOMMENDATION_V1 text line (risk tier + duplicate flag) for the Workbench review flow. Recommendation only.</description>
+  <iscustomizable>1</iscustomizable>
+  <name>Curator Board Intake Triage</name>
+  <parentbotid>
+    <schemaname>cap_catalogcurator_20261208</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

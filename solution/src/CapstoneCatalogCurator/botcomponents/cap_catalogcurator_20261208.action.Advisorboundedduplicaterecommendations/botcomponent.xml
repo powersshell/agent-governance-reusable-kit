@@ -1,0 +1,10 @@
+<botcomponent schemaname="cap_catalogcurator_20261208.action.Advisorboundedduplicaterecommendations">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Advisor bounded duplicate recommendations</name>
+  <parentbotid>
+    <schemaname>cap_catalogcurator_20261208</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

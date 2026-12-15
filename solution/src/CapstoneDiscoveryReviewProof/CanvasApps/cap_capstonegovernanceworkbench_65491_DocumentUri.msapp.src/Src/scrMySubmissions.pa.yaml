@@ -1,0 +1,329 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrMySubmissions:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - UxMySubmissionsHeading:
+          Control: Label@2.5.1
+          Properties:
+            Height: =45
+            Size: =26
+            Text: ="Demo submissions"
+            Width: =1280
+            X: =40
+            Y: =15
+      - UxMySubmissionsBoundary:
+          Control: Label@2.5.1
+          Properties:
+            Height: =42
+            Size: =15
+            Text: ="Private, single-operator demo. Native Approvals holds the decision; policy authority remains inactive."
+            Width: =1280
+            X: =40
+            Y: =62
+      - UxMySubmissionsNav0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrMakerIntake)
+            Text: ="Submit"
+            Width: =190
+            X: =40
+            Y: =115
+      - UxMySubmissionsNav1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrMySubmissions)
+            Text: ="Submissions"
+            Width: =190
+            X: =245
+            Y: =115
+      - UxMySubmissionsNav2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrBoardPosture)
+            Text: ="Board posture"
+            Width: =190
+            X: =450
+            Y: =115
+      - UxMySubmissionsNav3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrCaseEvidence)
+            Text: ="Case evidence"
+            Width: =190
+            X: =655
+            Y: =115
+      - UxMySubmissionsRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: |-
+              =IfError(Refresh(Tasks), Notify("Queue refresh failed: " & FirstError.Message, NotificationType.Error))
+            Text: ="Refresh"
+            Width: =205
+            X: =1115
+            Y: =115
+      - UxSubmissionsSearch:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Search purpose, source, case or submission reference"
+            Default: =""
+            Height: =44
+            HintText: ="Search purpose, source, case or submission reference..."
+            Width: =1280
+            X: =40
+            Y: =178
+      - UxSubmissionsFilter0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Fill: =If(Coalesce(varUxStatus, "All") = "All", ColorValue("#b11f4b"), ColorValue("#5c5c5c"))
+            Height: =42
+            OnSelect: =Set(varUxStatus, "All")
+            Text: ="All"
+            Width: =204
+            X: =40
+            Y: =235
+      - UxSubmissionsFilter1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Fill: =If(Coalesce(varUxStatus, "All") = "Submitted", ColorValue("#b11f4b"), ColorValue("#5c5c5c"))
+            Height: =42
+            OnSelect: =Set(varUxStatus, "Submitted")
+            Text: ="Submitted"
+            Width: =204
+            X: =254
+            Y: =235
+      - UxSubmissionsFilter2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Fill: =If(Coalesce(varUxStatus, "All") = "Approval pending", ColorValue("#b11f4b"), ColorValue("#5c5c5c"))
+            Height: =42
+            OnSelect: =Set(varUxStatus, "Approval pending")
+            Text: ="Approval pending"
+            Width: =204
+            X: =468
+            Y: =235
+      - UxSubmissionsFilter3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Fill: =If(Coalesce(varUxStatus, "All") = "Approve", ColorValue("#b11f4b"), ColorValue("#5c5c5c"))
+            Height: =42
+            OnSelect: =Set(varUxStatus, "Approve")
+            Text: ="Approve"
+            Width: =204
+            X: =682
+            Y: =235
+      - UxSubmissionsFilter4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Fill: =If(Coalesce(varUxStatus, "All") = "Reject", ColorValue("#b11f4b"), ColorValue("#5c5c5c"))
+            Height: =42
+            OnSelect: =Set(varUxStatus, "Reject")
+            Text: ="Reject"
+            Width: =204
+            X: =896
+            Y: =235
+      - UxSubmissionsFilter5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Fill: =If(Coalesce(varUxStatus, "All") = "Needs attention", ColorValue("#b11f4b"), ColorValue("#5c5c5c"))
+            Height: =42
+            OnSelect: =Set(varUxStatus, "Needs attention")
+            Text: ="Needs attention"
+            Width: =204
+            X: =1110
+            Y: =235
+      - UxSubmissionsState:
+          Control: Label@2.5.1
+          Properties:
+            Live: =Live.Polite
+            Size: =15
+            Text: |-
+              =IfError(If(IsEmpty(Sort(Search(Filter(AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As queueCase, UxPurpose, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                 ParseJSON(Text(evidence.originalIntake)),
+                 !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                 If(Text(intake.contractVersion) <> "1",
+                  "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                  Coalesce(Text(intake.businessPurpose), "Purpose not provided")
+                 )
+                )
+
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxSourceName, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+              Coalesce(Text(evidence.sourceSnapshot.name), "Source snapshot not captured")
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxSourceId, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                 ParseJSON(Text(evidence.originalIntake)),
+                 !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                 If(Text(intake.contractVersion) <> "1",
+                  "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                  Coalesce(Text(intake.sourceAgentId), "")
+                 )
+                )
+
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxCaseId, Text(queueCase.Task)), IsBlank(varUxStatus) || varUxStatus = "All" || 'Sub-Category' = varUxStatus), Trim(UxSubmissionsSearch.Text), Subject, UxPurpose, UxSourceName, UxSourceId, UxCaseId), 'Created On', SortOrder.Descending)), "No matching cases. Clear search or choose All statuses.", Text(CountRows(Sort(Search(Filter(AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As queueCase, UxPurpose, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                 ParseJSON(Text(evidence.originalIntake)),
+                 !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                 If(Text(intake.contractVersion) <> "1",
+                  "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                  Coalesce(Text(intake.businessPurpose), "Purpose not provided")
+                 )
+                )
+
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxSourceName, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+              Coalesce(Text(evidence.sourceSnapshot.name), "Source snapshot not captured")
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxSourceId, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                 ParseJSON(Text(evidence.originalIntake)),
+                 !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                 If(Text(intake.contractVersion) <> "1",
+                  "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                  Coalesce(Text(intake.sourceAgentId), "")
+                 )
+                )
+
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxCaseId, Text(queueCase.Task)), IsBlank(varUxStatus) || varUxStatus = "All" || 'Sub-Category' = varUxStatus), Trim(UxSubmissionsSearch.Text), Subject, UxPurpose, UxSourceName, UxSourceId, UxCaseId), 'Created On', SortOrder.Descending))) & " matching demo cases"), "Queue read failed. Refresh or ask the operator to inspect the connection. " & FirstError.Message)
+            Width: =1280
+            X: =40
+            Y: =287
+      - UxSubmissionsGallery:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            AccessibleLabel: ="Demo submissions. Search or filter recorded status, then use Open case to inspect evidence."
+            Fill: =ColorValue("#ffffff")
+            Height: =300
+            Items: |-
+              =IfError(Sort(Search(Filter(AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As queueCase, UxPurpose, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                 ParseJSON(Text(evidence.originalIntake)),
+                 !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                 If(Text(intake.contractVersion) <> "1",
+                  "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                  Coalesce(Text(intake.businessPurpose), "Purpose not provided")
+                 )
+                )
+
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxSourceName, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+              Coalesce(Text(evidence.sourceSnapshot.name), "Source snapshot not captured")
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxSourceId, IfError(With({evidence: ParseJSON(queueCase.Description)},
+               If(Text(evidence.contractVersion) <> "1",
+                "Case evidence unavailable: unsupported or missing contract version. Inspect the native case.",
+                With({intake: If(!IsBlank(Text(evidence.originalIntake)),
+                 ParseJSON(Text(evidence.originalIntake)),
+                 !IsBlank(Text(evidence.intake.contractVersion)), evidence.intake, evidence)},
+                 If(Text(intake.contractVersion) <> "1",
+                  "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
+                  Coalesce(Text(intake.sourceAgentId), "")
+                 )
+                )
+
+               )
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxCaseId, Text(queueCase.Task)), IsBlank(varUxStatus) || varUxStatus = "All" || 'Sub-Category' = varUxStatus), Trim(UxSubmissionsSearch.Text), Subject, UxPurpose, UxSourceName, UxSourceId, UxCaseId), 'Created On', SortOrder.Descending), AddColumns(FirstN(Filter(Tasks, Category = "capstone.agent-review.v1"), 0), UxPurpose, "", UxSourceName, "", UxSourceId, "", UxCaseId, ""))
+            OnSelect: |-
+              =IfError(Refresh(Tasks); With({confirmed: LookUp(Filter(Tasks, Category = "capstone.agent-review.v1"), Task = ThisItem.Task)}, If(IsBlank(confirmed.Task), Notify("Case is no longer available in the demo scope.", NotificationType.Error), Set(varSelectedCase, confirmed); If(varSelectedCase.Subject = "Demo agent review | " & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Set(varUxTechnicalExpanded, false); Navigate(scrCaseEvidence))), Notify("Case read failed. No submission was retried. " & FirstError.Message, NotificationType.Error))
+            TabIndex: =0
+            TemplatePadding: =6
+            TemplateSize: =128
+            Width: =1280
+            X: =40
+            Y: =338
+          Children:
+            - UxSubmissionsGalleryPurpose:
+                Control: Label@2.5.1
+                Properties:
+                  Height: =42
+                  OnSelect: =Select(Parent)
+                  Overflow: =Overflow.Scroll
+                  Size: =18
+                  Text: =ThisItem.UxPurpose
+                  Width: =1000
+                  X: =16
+                  Y: =8
+            - UxSubmissionsGalleryStatus:
+                Control: Label@2.5.1
+                Properties:
+                  Height: =28
+                  OnSelect: =Select(Parent)
+                  Size: =14
+                  Text: |-
+                    ="Recorded status: " & Coalesce(ThisItem.'Sub-Category', "Status unavailable")
+                  Width: =1000
+                  X: =16
+                  Y: =52
+            - UxSubmissionsGalleryDetail:
+                Control: Label@2.5.1
+                Properties:
+                  Height: =32
+                  OnSelect: =Select(Parent)
+                  Overflow: =Overflow.Scroll
+                  Text: =ThisItem.UxSourceName & " | Created " & Text(ThisItem.'Created On', DateTimeFormat.ShortDateTime)
+                  Width: =1000
+                  X: =16
+                  Y: =84
+            - UxSubmissionsGalleryOpen:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Height: =42
+                  OnSelect: |-
+                    =IfError(Refresh(Tasks); With({confirmed: LookUp(Filter(Tasks, Category = "capstone.agent-review.v1"), Task = ThisItem.Task)}, If(IsBlank(confirmed.Task), Notify("Case is no longer available in the demo scope.", NotificationType.Error), Set(varSelectedCase, confirmed); If(varSelectedCase.Subject = "Demo agent review | " & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Set(varUxTechnicalExpanded, false); Navigate(scrCaseEvidence))), Notify("Case read failed. No submission was retried. " & FirstError.Message, NotificationType.Error))
+                  Text: ="Open case"
+                  Width: =200
+                  X: =1040
+                  Y: =20
+      - UxSubmissionsClear:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Reset(UxSubmissionsSearch); Set(varUxStatus, "All")
+            Text: ="Clear filters"
+            Width: =240
+            X: =40
+            Y: =660
+      - UxSubmissionsNew:
+          Control: Classic/Button@2.2.0
+          Properties:
+            DisplayMode: =If(varSubmitting || varSubmissionUnconfirmed, DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =42
+            OnSelect: =If(varSubmitting || varSubmissionUnconfirmed, Notify("Wait for the current submission or reconcile it by opening the matching case before starting another.", NotificationType.Error), Set(varSubmittedCase, Blank()); Set(varSubmissionId, Blank()); Reset(txtIntakeSource); Reset(txtIntakePurpose); Reset(txtIntakeOutcome); Reset(txtIntakeBoundary); Reset(txtIntakeData); Reset(txtIntakeAutonomy); Reset(txtIntakePeople); Navigate(scrMakerIntake))
+            Text: ="New submission"
+            Width: =280
+            X: =310
+            Y: =660

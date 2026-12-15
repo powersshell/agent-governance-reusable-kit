@@ -1,0 +1,24 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnActivity
+  id: advisorEvidenceDetailsMessage
+  type: Message
+  priority: 100
+  condition: =IsMatch(TrimEnds(System.Activity.Text), "Show evidence details[.]?", MatchOptions.Complete & MatchOptions.IgnoreCase)
+  actions:
+    - kind: ConditionGroup
+      id: checkSavedAdvisorEvidence
+      conditions:
+        - id: missingSavedAdvisorEvidence
+          condition: =IsBlank(Global.LastAdvisorEvidence)
+          actions:
+            - kind: SendActivity
+              id: explainMissingAdvisorEvidence
+              activity: There is no completed catalog comparison in this conversation yet. Try "Review duplicates for Product Checker" or describe an agent you need.
+      elseActions:
+        - kind: SendActivity
+          id: showSavedAdvisorEvidence
+          activity: "Evidence from the last completed source collection in this conversation: {Global.LastAdvisorEvidence}"
+    - kind: CancelAllDialogs
+      id: stopAdvisorEvidenceDetails
+      activityProcessed: true

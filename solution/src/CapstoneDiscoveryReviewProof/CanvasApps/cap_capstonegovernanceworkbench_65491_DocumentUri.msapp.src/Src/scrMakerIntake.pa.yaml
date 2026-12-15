@@ -1,0 +1,301 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrMakerIntake:
+    Properties:
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+    Children:
+      - lblMakerIntakeHeading:
+          Control: Label@2.5.1
+          Properties:
+            Height: =45
+            Size: =26
+            Text: ="Submit an agent for review"
+            Width: =1280
+            X: =40
+            Y: =15
+      - lblMakerIntakeBoundary:
+          Control: Label@2.5.1
+          Properties:
+            Height: =42
+            Size: =16
+            Text: ="Single-operator demo. Native review does not publish an agent or activate policy authority."
+            Width: =1280
+            X: =40
+            Y: =62
+      - btnMakerIntakeNav0:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrMakerIntake)
+            Text: ="Submit"
+            Width: =190
+            X: =40
+            Y: =115
+      - btnMakerIntakeNav1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrMySubmissions)
+            Text: ="Submissions"
+            Width: =190
+            X: =245
+            Y: =115
+      - btnMakerIntakeNav2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrBoardPosture)
+            Text: ="Board posture"
+            Width: =190
+            X: =450
+            Y: =115
+      - btnMakerIntakeNav3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: =Navigate(scrCaseEvidence)
+            Text: ="Case evidence"
+            Width: =190
+            X: =655
+            Y: =115
+      - btnMakerIntakeRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =42
+            OnSelect: |-
+              =IfError(Refresh(Tasks), Notify("Queue refresh failed: " & FirstError.Message, NotificationType.Error))
+            Text: ="Refresh"
+            Width: =205
+            X: =1115
+            Y: =115
+      - lblIntakeSource:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="Source agent ID"
+            Width: =620
+            X: =40
+            Y: =180
+      - txtIntakeSource:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Source agent ID"
+            Default: ="f1f1f1f1-0000-4000-8000-000000000006"
+            Height: =70
+            MaxLength: =36
+            Width: =620
+            X: =40
+            Y: =212
+      - lblIntakePurpose:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="Business purpose"
+            Width: =620
+            X: =700
+            Y: =180
+      - txtIntakePurpose:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Business purpose"
+            Default: =""
+            Height: =70
+            MaxLength: =4000
+            Mode: =TextMode.MultiLine
+            Width: =620
+            X: =700
+            Y: =212
+      - lblIntakeOutcome:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="Expected business outcome"
+            Width: =620
+            X: =40
+            Y: =295
+      - txtIntakeOutcome:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Expected business outcome"
+            Default: =""
+            Height: =70
+            MaxLength: =4000
+            Mode: =TextMode.MultiLine
+            Width: =620
+            X: =40
+            Y: =327
+      - lblIntakeBoundary:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="What should - and shouldn't - this agent be used for?"
+            Width: =620
+            X: =700
+            Y: =295
+      - txtIntakeBoundary:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="What should - and shouldn't - this agent be used for?"
+            Default: =""
+            Height: =70
+            MaxLength: =8000
+            Mode: =TextMode.MultiLine
+            Width: =620
+            X: =700
+            Y: =327
+      - lblIntakeData:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="What data can this agent access?"
+            Width: =620
+            X: =40
+            Y: =410
+      - txtIntakeData:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="What data can this agent access?"
+            Default: =""
+            Height: =70
+            MaxLength: =2000
+            Mode: =TextMode.MultiLine
+            Width: =620
+            X: =40
+            Y: =442
+      - lblIntakeAutonomy:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="What can this agent do without human approval?"
+            Width: =620
+            X: =700
+            Y: =410
+      - txtIntakeAutonomy:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="What can this agent do without human approval?"
+            Default: =""
+            Height: =70
+            MaxLength: =1000
+            Mode: =TextMode.MultiLine
+            Width: =620
+            X: =700
+            Y: =442
+      - lblIntakePeople:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="Decides about people? yes / no / unknown"
+            Width: =620
+            X: =40
+            Y: =525
+      - txtIntakePeople:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Decides about people? yes / no / unknown"
+            Default: =""
+            Height: =70
+            MaxLength: =7
+            Width: =620
+            X: =40
+            Y: =557
+      - lblIntakeSubmissionId:
+          Control: Label@2.5.1
+          Properties:
+            Height: =60
+            Size: =16
+            Text: |-
+              =If(IsBlank(varSubmissionId), "", "Submission ID: " & Text(varSubmissionId))
+            Width: =920
+            X: =400
+            Y: =680
+      - lblIntakeOwner:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="Business owner"
+            Width: =300
+            X: =700
+            Y: =525
+      - txtIntakeOwner:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Business owner"
+            Default: =""
+            Height: =70
+            HintText: ="Accountable person's name"
+            MaxLength: =200
+            Width: =300
+            X: =700
+            Y: =557
+      - lblIntakeSensitivity:
+          Control: Label@2.5.1
+          Properties:
+            Height: =30
+            Size: =16
+            Text: ="Data sensitivity"
+            Width: =300
+            X: =1020
+            Y: =525
+      - txtIntakeSensitivity:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            AccessibleLabel: ="Data sensitivity"
+            Default: =""
+            Height: =70
+            HintText: ="public, internal, confidential or restricted"
+            MaxLength: =12
+            Width: =300
+            X: =1020
+            Y: =557
+      - btnIntakeSubmit:
+          Control: Classic/Button@2.2.0
+          Properties:
+            DisplayMode: =If(varSubmitting || varSubmissionUnconfirmed || !IsBlank(varSubmittedCase.Task), DisplayMode.Disabled, DisplayMode.Edit)
+            Height: =42
+            OnSelect: |-
+              =If(
+               varSubmitting || varSubmissionUnconfirmed || !IsBlank(varSubmittedCase.Task), Notify("Do not resubmit this case. Wait for confirmation or open its case ID.", NotificationType.Error),
+               !Connection.Connected, Notify("No connection. No submission attempted.", NotificationType.Error),
+               IsBlank(Trim(txtIntakeSource.Text)) || IsBlank(Trim(txtIntakePurpose.Text)) || IsBlank(Trim(txtIntakeOutcome.Text)) || IsBlank(Trim(txtIntakeBoundary.Text)) || IsBlank(Trim(txtIntakeData.Text)) || IsBlank(Trim(txtIntakeAutonomy.Text)) || IsBlank(Trim(txtIntakePeople.Text)) || IsBlank(Trim(txtIntakeOwner.Text)) || IsBlank(Trim(txtIntakeSensitivity.Text)), Notify("Complete every field.", NotificationType.Error),
+               !(Lower(Trim(txtIntakeSource.Text)) in ["f1f1f1f1-0000-4000-8000-000000000006", "e0e0e0e0-0000-4000-8000-000000000047"]), Notify("Select an existing in-scope lab source ID.", NotificationType.Error),
+               !(Lower(Trim(txtIntakePeople.Text)) in ["yes", "no", "unknown"]), Notify("People decisions must be yes, no or unknown.", NotificationType.Error),
+               !(Lower(Trim(txtIntakeSensitivity.Text)) in ["public", "internal", "confidential", "restricted"]), Notify("Data sensitivity must be public, internal, confidential or restricted.", NotificationType.Error),
+               Set(varSubmitting, true);
+               Set(varSubmissionId, Coalesce(varSubmissionId, GUID()));
+               IfError(
+                Set(varSubmittedCase, Patch(Tasks, Defaults(Tasks), {
+                 Subject: "Demo agent review | " & Text(varSubmissionId),
+                 Category: "capstone.agent-review.v1", 'Sub-Category': "Submitted",
+                 Description: JSON({contractVersion: 1, sourceAgentId: Lower(Trim(txtIntakeSource.Text)), businessPurpose: Trim(txtIntakePurpose.Text), businessOutcome: Trim(txtIntakeOutcome.Text), usageBoundary: Trim(txtIntakeBoundary.Text), declaredDataAccess: Trim(txtIntakeData.Text), declaredAutonomy: Trim(txtIntakeAutonomy.Text), declaredPeopleDecisions: Lower(Trim(txtIntakePeople.Text)), businessOwner: Trim(txtIntakeOwner.Text), dataSensitivity: Lower(Trim(txtIntakeSensitivity.Text))}, JSONFormat.Compact)
+                }));
+                If(IsBlank(varSubmittedCase.Task) || varSubmittedCase.Subject <> "Demo agent review | " & Text(varSubmissionId),
+                 Error({Kind: ErrorKind.Validation, Message: "Server case ID and submission reference were not confirmed."})
+                );
+                Set(varSelectedCase, varSubmittedCase);
+                Notify("Intake recorded; a review decision is still pending.", NotificationType.Success);
+                Navigate(scrMySubmissions),
+                Set(varSubmissionUnconfirmed, true);
+                Notify("Submission was not confirmed. Do not retry; check submission " & Text(varSubmissionId) & ". " & FirstError.Message, NotificationType.Error)
+               );
+               Set(varSubmitting, false)
+              )
+            Text: ="Submit for native review"
+            Width: =330
+            X: =40
+            Y: =680

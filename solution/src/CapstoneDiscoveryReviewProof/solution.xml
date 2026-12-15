@@ -1,0 +1,112 @@
+<ImportExportXml version="9.2.26111.171" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26111.171" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26111.00171">
+  <SolutionManifest>
+    <UniqueName>CapstoneDiscoveryReviewProof</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="CapstoneDiscoveryReviewProof" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions />
+    <Version>1.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>cap</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="cap" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions>
+        <Description description="cap" languagecode="1033" />
+      </Descriptions>
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>cap</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>72521</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="cap_authorityhead" behavior="0" />
+      <RootComponent type="1" schemaName="cap_boarddecision" behavior="0" />
+      <RootComponent type="1" schemaName="cap_businessscopeversion" behavior="0" />
+      <RootComponent type="1" schemaName="cap_governanceobservation" behavior="0" />
+      <RootComponent type="1" schemaName="cap_policyevaluationreceipt" behavior="0" />
+      <RootComponent type="1" schemaName="cap_sponsorattestation" behavior="0" />
+      <RootComponent type="1" schemaName="cap_standingpolicyrevision" behavior="0" />
+      <RootComponent type="1" schemaName="task" behavior="1" />
+      <RootComponent type="20" id="{e412ec1c-1252-5cad-ae57-20a63071f76f}" behavior="0" />
+      <RootComponent type="20" id="{e37bb1bc-e987-5148-92d6-884f6313036f}" behavior="0" />
+      <RootComponent type="20" id="{e1087753-7b58-5325-a93f-631b56060540}" behavior="0" />
+      <RootComponent type="20" id="{1342c3a2-8ffe-5ccf-b6cc-0a3cb7d8ba92}" behavior="0" />
+      <RootComponent type="20" id="{e0e0e0e0-0000-4000-8000-000000000049}" behavior="0" />
+      <RootComponent type="29" id="{e0e0e0e0-0000-4000-8000-000000000018}" behavior="0" />
+      <RootComponent type="300" schemaName="cap_capstonegovernanceworkbench_65491" behavior="0" />
+      <RootComponent type="380" schemaName="cap_KitTenantId" behavior="0" />
+      <RootComponent type="380" schemaName="cap_KitDataverseUrl" behavior="0" />
+      <RootComponent type="380" schemaName="cap_KitOperatorUserId" behavior="0" />
+      <RootComponent type="380" schemaName="cap_KitStandingPolicyRevisionId" behavior="0" />
+      <RootComponent type="380" schemaName="cap_KitReviewerUpn" behavior="0" />
+    </RootComponents>
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="1" schemaName="bot" displayName="Agent" solution="PowerVirtualAgents (2026.9.3.23439196)">
+          <package appName="CCI Bots" version="2026.9.3.23439196">msdynce_CustomerCareIntelligenceBots_Anchor (2026.9.3.23439196)</package>
+        </Required>
+        <Dependent type="29" displayName="Capstone Workbench - Native Review" id="{e0e0e0e0-0000-4000-8000-000000000018}" />
+      </MissingDependency>
+    </MissingDependencies>
+  </SolutionManifest>
+</ImportExportXml>

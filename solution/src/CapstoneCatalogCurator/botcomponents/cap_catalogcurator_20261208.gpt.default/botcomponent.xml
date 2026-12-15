@@ -1,0 +1,10 @@
+<botcomponent schemaname="cap_catalogcurator_20261208.gpt.default">
+  <componenttype>15</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Agent Governance Advisor</name>
+  <parentbotid>
+    <schemaname>cap_catalogcurator_20261208</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

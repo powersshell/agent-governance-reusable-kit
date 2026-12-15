@@ -7,11 +7,12 @@ build. It does **not** contain any real tenant data. Every tenant, environment,
 object and record ID is an example placeholder that you replace with your own
 values (see [Configure your values](docs/SETUP.md#3-configure-your-values)).
 
-> **Status:** this is a working pattern, not a product. Most cloud steps are
-> guarded scripts that you run one at a time, and a few steps are still manual in
-> the portals. The setup guide says clearly which steps are which. Every script
-> starts in a read-only "preflight" mode and only writes when you pass an
-> explicit `-Authorize...` switch.
+> **Status:** this is a demo pattern, not a product. You deploy it in three
+> steps: fill in one config file, preview with `Deploy-Kit.ps1 -WhatIf`, then
+> run `Deploy-Kit.ps1`. It imports a Power Platform solution package and runs
+> the kit's guarded scripts in order. A few steps still need a person in a
+> portal (licences, admin consent, publishing, label policies, lifecycle
+> settings). The script and the setup guide mark these as ✋ **MANUAL**.
 
 ## What the kit does
 
@@ -77,6 +78,13 @@ azure/
   native-authority-server-tests/   MSTest suite (.NET 11 SDK)
 config/
   environment.template.json        Every value you must supply, with an example
+solution/
+  src/                             Power Platform solution package (source form):
+                                   tables, roles, workbench app, review flow,
+                                   Catalog Curator agent, custom connectors
+  environment-variables.json       Environment variables the package uses
+  connection-references.json       Connection references and the config keys that bind them
+  tools/                           Maintainer tool that cleans a solution export
 discovery/                         Discovery flow/table generators + tests
 docs/
   SETUP.md                         Step-by-step beginner setup guide
@@ -87,6 +95,8 @@ power-platform/
   scripts/                         Guarded PowerShell runners for Dataverse and the workbench
 purview/                           Pilot SharePoint site script, fixtures and notes
 scripts/
+  Deploy-Kit.ps1                   One script that deploys everything, phase by phase
+  Build-KitSolution.ps1            Builds the solution zips and pac settings files
   New-ConfiguredKit.ps1            Writes a copy of the kit with your values filled in
   test-local.ps1                   Runs every offline test
 .github/workflows/validation.yml   CI: the same offline tests + .NET build
@@ -110,21 +120,42 @@ scripts/
 # 1. Prove the kit works on your machine (offline, no sign-in)
 pwsh -NoProfile -File .\scripts\test-local.ps1
 
-# 2. Fill in your values, then write a configured copy
+# 2. Fill in your values (config\environment.json is git-ignored)
 Copy-Item .\config\environment.template.json .\config\environment.json
 #    ...edit config\environment.json...
-pwsh -NoProfile -File .\scripts\New-ConfiguredKit.ps1
 
-# 3. Follow docs\SETUP.md from step 4, running scripts from .local-data\configured-kit
+# 3. Sign in to YOUR tenant with Azure CLI, Az PowerShell and pac, then preview.
+#    -WhatIf makes no calls and changes nothing. It lists missing values and
+#    the manual steps.
+pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1 -WhatIf
+
+# 4. Deploy. It stops at the first problem; fix it, then rerun with -Resume.
+pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1
+pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1 -Resume
 ```
 
+`Deploy-Kit.ps1` runs five phases in order and checks the tenant before each one:
+
+| Phase | What it does |
+| --- | --- |
+| `Preflight` | Checks your values, writes a configured copy, checks Azure CLI and Az PowerShell are on your tenant and subscription |
+| `EntraApps` | Creates the Registry and Defender connector app registrations |
+| `SolutionImport` | Builds the [solution package](solution/README.md) with your values and imports it with `pac` |
+| `PurviewSite` | Creates the locked-down pilot SharePoint site |
+| `Validate` | Read-only checks |
+
+Use `-Phase` to run only some phases, and `-SolutionImportedManually` if you
+imported the zips yourself in Power Apps. After each phase it prints the ✋
+**MANUAL** steps for that phase. The full step-by-step guide, including a
+manual path that runs each script yourself, is in [docs/SETUP.md](docs/SETUP.md).
 ## Safety rules built into the scripts
 
 - **Check the tenant first.** Every cloud runner checks the tenant, the
   signed-in object ID and the token audience before calling an API, and stops if
   anything differs. Run the [context checks](docs/SETUP.md#2-check-you-are-in-the-right-tenant)
   yourself as well.
-- **Read-only by default.** Writes need an explicit `-Authorize...` switch and,
+- **Preview first.** `Deploy-Kit.ps1 -WhatIf` shows the plan without any calls.
+- **Read-only by default.** The individual scripts write only with an explicit `-Authorize...` switch and,
   for later phases, the SHA-256 of the receipt you reviewed.
 - **No blind retries.** Each write has a single-use reservation and a receipt
   under `.local-data\`. If a run stops halfway, reconcile it using the receipt;

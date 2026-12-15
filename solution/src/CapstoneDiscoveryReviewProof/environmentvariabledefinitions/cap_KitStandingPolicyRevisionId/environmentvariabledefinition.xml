@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<environmentvariabledefinition schemaname="cap_KitStandingPolicyRevisionId">
+  <defaultvalue>e0e0e0e0-0000-4000-8000-000000000050</defaultvalue>
+  <description default="Row ID of the cap_standingpolicyrevision record that the review flow evaluates.">
+    <label description="Row ID of the cap_standingpolicyrevision record that the review flow evaluates." languagecode="1033" />
+  </description>
+  <displayname default="Kit standing policy revision row ID">
+    <label description="Kit standing policy revision row ID" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -1,0 +1,10 @@
+<botcomponent schemaname="cap_catalogcurator_20261208.topic.CuratorEverydayRouter">
+  <componenttype>9</componenttype>
+  <iscustomizable>1</iscustomizable>
+  <name>Advisor Everyday Questions</name>
+  <parentbotid>
+    <schemaname>cap_catalogcurator_20261208</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

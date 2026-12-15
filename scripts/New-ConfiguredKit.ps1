@@ -60,6 +60,8 @@ foreach ($key in $template.Keys) {
     if ($entry.derived) { continue }
     $value = if ($config.ContainsKey($key)) { [string]$config[$key].value } else { '' }
     if ([string]::IsNullOrWhiteSpace($value) -or $value -match '^<.*>$') {
+        # Packaged keys are fixed by the solution package; optional keys belong to features you may skip.
+        if ($entry.packaged -or $entry.optional) { $resolved[$key] = $entry.example; continue }
         $missing.Add($key)
         if ($AllowIncomplete) { $resolved[$key] = $entry.example }
         continue
@@ -89,9 +91,17 @@ $replacements = [ordered]@{}
 foreach ($key in $resolved.Keys) {
     if ($resolved[$key] -cne $template[$key].example) { $replacements[$template[$key].example] = $resolved[$key] }
 }
-$roleRule = 'Capstone Authority Scope Submitter'
-$derivedRole = Get-Uuid5 $resolved.TENANT_ID ($resolved.POWER_PLATFORM_ENVIRONMENT_ID + ':' + $resolved.DATAVERSE_BUSINESS_UNIT_ID + ':' + $roleRule)
-$replacements[$template.BOARD_ROLE_ID.example] = $derivedRole
+$derivedRoles = [ordered]@{
+    BOARD_ROLE_ID                        = 'Capstone Authority Scope Submitter'
+    AUTHORITY_BOARD_RECORDER_ROLE_ID     = 'Capstone Authority Human Board Recorder'
+    AUTHORITY_SPONSOR_ROLE_ID            = 'Capstone Authority Human Sponsor'
+    AUTHORITY_PREPARATION_READER_ROLE_ID = 'Capstone Authority Preparation Reader'
+}
+$derivedValues = [ordered]@{}
+foreach ($key in $derivedRoles.Keys) {
+    $derivedValues[$key] = Get-Uuid5 $resolved.TENANT_ID ($resolved.POWER_PLATFORM_ENVIRONMENT_ID + ':' + $resolved.DATAVERSE_BUSINESS_UNIT_ID + ':' + $derivedRoles[$key])
+    $replacements[$template[$key].example] = $derivedValues[$key]
+}
 
 # GUIDs also appear without hyphens (for example in Dataverse names); replace both forms.
 foreach ($example in @($replacements.Keys)) {
@@ -118,18 +128,23 @@ foreach ($relative in $files) {
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { continue }
     $target = Join-Path $output $relative
     $null = New-Item -ItemType Directory -Force -Path (Split-Path $target -Parent)
-    if ($textExtensions -contains [IO.Path]::GetExtension($relative).ToLowerInvariant() -and $pattern) {
+    $extension = [IO.Path]::GetExtension($relative).ToLowerInvariant()
+    # Solution package source also holds extensionless text files (Copilot Studio topic "data").
+    $isText = $textExtensions -contains $extension -or ($relative -like 'solution/src/*/botcomponents/*/data')
+    if ($isText -and $pattern) {
+        $bytes = [IO.File]::ReadAllBytes($source)
+        $hasBom = $bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF
         $text = [IO.File]::ReadAllText($source)
         $new = [regex]::Replace($text, $pattern, $evaluator, 'IgnoreCase')
         if ($new -cne $text) { $changed++ }
-        [IO.File]::WriteAllText($target, $new, [Text.UTF8Encoding]::new($false))
+        [IO.File]::WriteAllText($target, $new, [Text.UTF8Encoding]::new($hasBom))
     } else {
         Copy-Item -LiteralPath $source -Destination $target
     }
 }
 
 Write-Host "Configured copy written to $output ($changed files personalised, $($files.Count) files total)."
-Write-Host "Derived BOARD_ROLE_ID: $derivedRole"
+foreach ($key in $derivedValues.Keys) { Write-Host "Derived ${key}: $($derivedValues[$key])" }
 if ($missing.Count) { Write-Warning ('Still using example values for: ' + ($missing -join ', ')) }
 Write-Warning ('Some Catalog Curator Set-*.ps1 scripts pin a SHA-256 of the exact flow shape they expect. ' +
     'With your IDs the shape hash changes, so the first run stops and prints "Observed shape SHA-256". ' +

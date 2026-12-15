@@ -1,0 +1,19 @@
+# Replacement content for the existing Fallback topic, not a second fallback trigger.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  actions:
+    - kind: ConditionGroup
+      id: conditionGroup_LktzXw
+      conditions:
+        - id: conditionItem_tlGIVo
+          condition: =System.FallbackCount < 3
+          actions:
+            - kind: SendActivity
+              id: sendMessage_QZreqo
+              activity: "I can help you understand an agent, compare it with the shared catalog, or check before you build. Try: 'Tell me about Product Checker', 'Review duplicates for Product Checker', or 'We need an agent that answers product questions for customers'. I provide evidence and suggestions; people make approval decisions."
+      elseActions:
+        - kind: BeginDialog
+          id: 5aXj5M
+          dialog: cap_catalogcurator_20261208.topic.Escalate

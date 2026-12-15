@@ -1,0 +1,1389 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "impersonation": {},
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cap_WorkbenchDataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_approvals": {
+        "impersonation": {},
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cap_WorkbenchApprovals"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      },
+      "shared_microsoftcopilotstudio": {
+        "impersonation": {},
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "cap_WorkbenchAdvisor"
+        },
+        "api": {
+          "name": "shared_microsoftcopilotstudio"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "cap_KitTenantId (cap_KitTenantId)": {
+          "defaultValue": "e0e0e0e0-0000-4000-8000-000000000001",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cap_KitTenantId",
+            "description": "Microsoft Entra tenant ID that the flows expect in evidence and approval responses."
+          }
+        },
+        "cap_KitDataverseUrl (cap_KitDataverseUrl)": {
+          "defaultValue": "https://example-org.crm.dynamics.com",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cap_KitDataverseUrl",
+            "description": "Dataverse environment URL used by the Dataverse actions in the flows (no trailing slash)."
+          }
+        },
+        "cap_KitOperatorUserId (cap_KitOperatorUserId)": {
+          "defaultValue": "e0e0e0e0-0000-4000-8000-000000000006",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cap_KitOperatorUserId",
+            "description": "Dataverse systemuserid that must own review cases before the review flow acts on them."
+          }
+        },
+        "cap_KitStandingPolicyRevisionId (cap_KitStandingPolicyRevisionId)": {
+          "defaultValue": "e0e0e0e0-0000-4000-8000-000000000050",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cap_KitStandingPolicyRevisionId",
+            "description": "Row ID of the cap_standingpolicyrevision record that the review flow evaluates."
+          }
+        },
+        "cap_KitReviewerUpn (cap_KitReviewerUpn)": {
+          "defaultValue": "reviewer@exampletenant.onmicrosoft.com",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cap_KitReviewerUpn",
+            "description": "Person who receives the review approval request."
+          }
+        }
+      },
+      "triggers": {
+        "When_demo_case_is_added": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger"
+            },
+            "parameters": {
+              "subscriptionRequest/message": 1,
+              "subscriptionRequest/entityname": "task",
+              "subscriptionRequest/scope": 1,
+              "subscriptionRequest/filterexpression": "category eq 'capstone.agent-review.v1' and subcategory eq 'Submitted' and statecode eq 0"
+            },
+            "retryPolicy": {
+              "type": "none"
+            }
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "runs": 1
+            }
+          }
+        }
+      },
+      "actions": {
+        "Validate_trigger": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@triggerBody()",
+            "schema": {
+              "type": "object",
+              "required": [
+                "activityid",
+                "subject"
+              ],
+              "properties": {
+                "activityid": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "subject": {
+                  "type": "string",
+                  "minLength": 56,
+                  "maxLength": 56
+                }
+              }
+            }
+          },
+          "runAfter": {}
+        },
+        "Review_processing": {
+          "type": "Scope",
+          "runAfter": {
+            "Validate_trigger": [
+              "Succeeded"
+            ]
+          },
+          "actions": {
+            "Read_case": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItemWithOrganization"
+                },
+                "parameters": {
+                  "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                  "entityName": "tasks",
+                  "recordId": "@body('Validate_trigger')?['activityid']",
+                  "$select": "activityid,subject,category,subcategory,description,statecode,statuscode,_ownerid_value,_createdby_value,createdon",
+                  "x-ms-odata-metadata-full": true
+                },
+                "retryPolicy": {
+                  "type": "none"
+                }
+              },
+              "runAfter": {}
+            },
+            "Validate_case_shape": {
+              "type": "ParseJson",
+              "inputs": {
+                "content": {
+                  "caseId": "@body('Read_case')?['activityid']",
+                  "etag": "@body('Read_case')?['@odata.etag']",
+                  "createdOn": "@body('Read_case')?['createdon']",
+                  "description": "@body('Read_case')?['description']"
+                },
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "caseId",
+                    "etag",
+                    "createdOn",
+                    "description"
+                  ],
+                  "properties": {
+                    "caseId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "etag": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "createdOn": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Read_case": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Check_new_owned_case": {
+              "type": "If",
+              "expression": "@and(equals(body('Read_case')?['activityid'],body('Validate_trigger')?['activityid']),equals(body('Read_case')?['category'],'capstone.agent-review.v1'),equals(body('Read_case')?['_ownerid_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_case')?['_createdby_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_case')?['subject'],body('Validate_trigger')?['subject']),startsWith(body('Validate_trigger')?['subject'],'Demo agent review | '),not(empty(body('Read_case')?['@odata.etag'])),not(equals(body('Read_case')?['@odata.etag'],'*')),equals(body('Read_case')?['subcategory'],'Submitted'),equals(body('Read_case')?['statecode'],0),equals(body('Read_case')?['statuscode'],2))",
+              "actions": {
+                "Original_case": {
+                  "type": "Compose",
+                  "inputs": "@body('Read_case')",
+                  "runAfter": {}
+                },
+                "Parse_intake": {
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": "@outputs('Original_case')?['description']",
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "sourceAgentId",
+                        "businessPurpose",
+                        "businessOutcome",
+                        "usageBoundary",
+                        "declaredDataAccess",
+                        "declaredAutonomy",
+                        "declaredPeopleDecisions",
+                        "contractVersion"
+                      ],
+                      "properties": {
+                        "sourceAgentId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 36,
+                          "enum": [
+                            "f1f1f1f1-0000-4000-8000-000000000006",
+                            "e0e0e0e0-0000-4000-8000-000000000047",
+                            "e0e0e0e0-0000-4000-8000-000000000048"
+                          ]
+                        },
+                        "businessPurpose": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "businessOutcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "successMeasure": {
+                          "type": "string",
+                          "maxLength": 2000
+                        },
+                        "usageBoundary": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8000
+                        },
+                        "declaredDataAccess": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        },
+                        "declaredAutonomy": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "declaredPeopleDecisions": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 7,
+                          "enum": [
+                            "yes",
+                            "no",
+                            "unknown"
+                          ]
+                        },
+                        "contractVersion": {
+                          "type": "integer",
+                          "enum": [
+                            1
+                          ]
+                        },
+                        "businessOwner": {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "dataSensitivity": {
+                          "type": "string",
+                          "maxLength": 12,
+                          "enum": [
+                            "public",
+                            "internal",
+                            "confidential",
+                            "restricted",
+                            "unknown"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "runAfter": {
+                    "Original_case": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Read_source": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "GetItemWithOrganization"
+                    },
+                    "parameters": {
+                      "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                      "entityName": "bots",
+                      "recordId": "@body('Parse_intake')?['sourceAgentId']",
+                      "$select": "botid,name,modifiedon"
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {
+                    "Parse_intake": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Validate_source": {
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": "@body('Read_source')",
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "botid",
+                        "name",
+                        "modifiedon"
+                      ],
+                      "properties": {
+                        "botid": {
+                          "type": "string",
+                          "enum": [
+                            "f1f1f1f1-0000-4000-8000-000000000006",
+                            "e0e0e0e0-0000-4000-8000-000000000047",
+                            "e0e0e0e0-0000-4000-8000-000000000048"
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "modifiedon": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Read_source": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Source_snapshot": {
+                  "type": "Compose",
+                  "inputs": {
+                    "botid": "@body('Validate_source')?['botid']",
+                    "name": "@body('Validate_source')?['name']",
+                    "modifiedon": "@body('Validate_source')?['modifiedon']"
+                  },
+                  "runAfter": {
+                    "Validate_source": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Advisor_triage": {
+                  "type": "Scope",
+                  "runAfter": {
+                    "Source_snapshot": [
+                      "Succeeded"
+                    ]
+                  },
+                  "actions": {
+                    "Advisor_input": {
+                      "type": "Compose",
+                      "runAfter": {},
+                      "inputs": {
+                        "caseId": "@body('Validate_trigger')?['activityid']",
+                        "agentName": "@outputs('Source_snapshot')?['name']",
+                        "declaredDataAccess": "@body('Parse_intake')?['declaredDataAccess']",
+                        "dataSensitivity": "@coalesce(body('Parse_intake')?['dataSensitivity'],'unknown')",
+                        "declaredAutonomy": "@body('Parse_intake')?['declaredAutonomy']",
+                        "declaredPeopleDecisions": "@body('Parse_intake')?['declaredPeopleDecisions']",
+                        "businessOwner": "@coalesce(body('Parse_intake')?['businessOwner'],'')"
+                      }
+                    },
+                    "Ask_advisor": {
+                      "type": "OpenApiConnectionWebhook",
+                      "runAfter": {
+                        "Advisor_input": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_microsoftcopilotstudio",
+                          "connectionName": "shared_microsoftcopilotstudio",
+                          "operationId": "ExecuteCopilotAsyncV2"
+                        },
+                        "parameters": {
+                          "Copilot": "cap_catalogcurator_20261208",
+                          "body/message": "@concat('Board intake triage v1:', string(outputs('Advisor_input')))"
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      },
+                      "limit": {
+                        "timeout": "PT10M"
+                      }
+                    },
+                    "Advisor_text": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Ask_advisor": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": "@if(greater(length(coalesce(body('Ask_advisor')?['responses'],createArray())),0), join(body('Ask_advisor')?['responses'], decodeUriComponent('%0A')), string(coalesce(body('Ask_advisor')?['lastResponse'],'')))"
+                    },
+                    "Advisor_parsed": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Advisor_text": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": "@json(substring(outputs('Advisor_text'), add(indexOf(outputs('Advisor_text'),'ADVISOR_RECOMMENDATION_V1 {'),26), add(sub(lastIndexOf(outputs('Advisor_text'),'}'), add(indexOf(outputs('Advisor_text'),'ADVISOR_RECOMMENDATION_V1 {'),26)),1)))"
+                    }
+                  }
+                },
+                "Advisor_valid": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Advisor_triage": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut",
+                      "Skipped"
+                    ]
+                  },
+                  "inputs": "@and(equals(actions('Advisor_parsed')?['status'],'Succeeded'), equals(string(coalesce(actions('Advisor_parsed')?['outputs']?['caseId'],'')),body('Validate_trigger')?['activityid']), contains(createArray('low','medium','high'), string(coalesce(actions('Advisor_parsed')?['outputs']?['riskTier'],''))), contains(createArray('yes','no','unknown'), string(coalesce(actions('Advisor_parsed')?['outputs']?['duplicateFlag'],''))))"
+                },
+                "Advisor_recommendation": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Advisor_valid": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "callStatus": "@coalesce(actions('Ask_advisor')?['status'],'NotRun')",
+                    "riskTier": "@if(outputs('Advisor_valid'), string(actions('Advisor_parsed')?['outputs']?['riskTier']), 'unknown')",
+                    "riskReason": "@if(outputs('Advisor_valid'), if(greater(length(string(coalesce(actions('Advisor_parsed')?['outputs']?['riskReason'],''))),220), concat(substring(string(coalesce(actions('Advisor_parsed')?['outputs']?['riskReason'],'')),0,217),'...'), string(coalesce(actions('Advisor_parsed')?['outputs']?['riskReason'],''))), 'Advisor result missing or unreadable, so the case goes to the board.')",
+                    "duplicateFlag": "@if(outputs('Advisor_valid'), string(actions('Advisor_parsed')?['outputs']?['duplicateFlag']), 'unknown')",
+                    "duplicateNote": "@if(outputs('Advisor_valid'), if(greater(length(string(coalesce(actions('Advisor_parsed')?['outputs']?['duplicateNote'],''))),160), concat(substring(string(coalesce(actions('Advisor_parsed')?['outputs']?['duplicateNote'],'')),0,157),'...'), string(coalesce(actions('Advisor_parsed')?['outputs']?['duplicateNote'],''))), 'Not checked.')",
+                    "role": "Recommendation only; board policy or the board decides."
+                  }
+                },
+                "Read_board_rule": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "GetItemWithOrganization"
+                    },
+                    "parameters": {
+                      "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                      "entityName": "cap_standingpolicyrevisions",
+                      "recordId": "@parameters('cap_KitStandingPolicyRevisionId (cap_KitStandingPolicyRevisionId)')",
+                      "$select": "cap_standingpolicyrevisionid,cap_name,cap_policyrevision,cap_disposition,cap_rulehash"
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {
+                    "Advisor_recommendation": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Policy_checks": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Read_board_rule": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "inputs": {
+                    "boardRuleActive": "@and(equals(actions('Read_board_rule')?['status'],'Succeeded'), equals(actions('Read_board_rule')?['outputs']?['body']?['cap_disposition'],'active'), equals(actions('Read_board_rule')?['outputs']?['body']?['cap_policyrevision'],'board-lowrisk-v1'))",
+                    "peopleDecisionsNo": "@equals(toLower(string(body('Parse_intake')?['declaredPeopleDecisions'])),'no')",
+                    "ownerNamed": "@not(empty(trim(coalesce(body('Parse_intake')?['businessOwner'],''))))",
+                    "lowSensitivityData": "@contains(createArray('public','internal'), toLower(coalesce(body('Parse_intake')?['dataSensitivity'],'unknown')))",
+                    "advisorRiskLow": "@equals(outputs('Advisor_recommendation')?['riskTier'],'low')",
+                    "noDuplicateFlagged": "@equals(outputs('Advisor_recommendation')?['duplicateFlag'],'no')"
+                  }
+                },
+                "Why_routed": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Policy_checks": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@createArray(if(outputs('Policy_checks')?['peopleDecisionsNo'],'','Decides about people (or unknown)'), if(outputs('Policy_checks')?['ownerNamed'],'','No business owner named'), if(outputs('Policy_checks')?['lowSensitivityData'],'','Data not public/internal'), if(outputs('Policy_checks')?['advisorRiskLow'],'',concat('Advisor risk: ',outputs('Advisor_recommendation')?['riskTier'])), if(outputs('Policy_checks')?['noDuplicateFlagged'],'',concat('Duplicate check: ',outputs('Advisor_recommendation')?['duplicateFlag'])), if(outputs('Policy_checks')?['boardRuleActive'],'','Board rule not active'))",
+                    "where": "@not(equals(item(),''))"
+                  }
+                },
+                "Policy_evaluation": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Why_routed": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "rule": "board-lowrisk-v1",
+                    "ruleRecordId": "@parameters('cap_KitStandingPolicyRevisionId (cap_KitStandingPolicyRevisionId)')",
+                    "autoApprove": "@and(outputs('Policy_checks')?['boardRuleActive'],outputs('Policy_checks')?['peopleDecisionsNo'],outputs('Policy_checks')?['ownerNamed'],outputs('Policy_checks')?['lowSensitivityData'],outputs('Policy_checks')?['advisorRiskLow'],outputs('Policy_checks')?['noDuplicateFlagged'])",
+                    "route": "@if(and(outputs('Policy_checks')?['boardRuleActive'],outputs('Policy_checks')?['peopleDecisionsNo'],outputs('Policy_checks')?['ownerNamed'],outputs('Policy_checks')?['lowSensitivityData'],outputs('Policy_checks')?['advisorRiskLow'],outputs('Policy_checks')?['noDuplicateFlagged']),'Auto-approved (board policy)','Board review')",
+                    "whyRouted": "@body('Why_routed')",
+                    "evaluatedAt": "@utcNow()"
+                  }
+                },
+                "Pending_packet": {
+                  "type": "Compose",
+                  "inputs": {
+                    "contractVersion": 1,
+                    "intake": "@body('Parse_intake')",
+                    "workflow": {
+                      "state": "Approval pending",
+                      "flowRunId": "@workflow()?['run']?['name']",
+                      "startedAt": "@utcNow()",
+                      "singleOperatorDemo": true,
+                      "authoritativePolicyDecision": false
+                    },
+                    "sourceSnapshot": "@outputs('Source_snapshot')",
+                    "advisor": "@outputs('Advisor_recommendation')",
+                    "policy": "@outputs('Policy_evaluation')"
+                  },
+                  "runAfter": {
+                    "Policy_evaluation": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Claim_case": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecordWithOrganization"
+                    },
+                    "parameters": {
+                      "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                      "entityName": "tasks",
+                      "recordId": "@body('Validate_trigger')?['activityid']",
+                      "If-Match": "@body('Read_case')?['@odata.etag']",
+                      "item/subcategory": "Approval pending",
+                      "item/description": "@string(outputs('Pending_packet'))",
+                      "item/statecode": 0,
+                      "item/statuscode": 3
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {
+                    "Pending_packet": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Read_pending_case": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "GetItemWithOrganization"
+                    },
+                    "parameters": {
+                      "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                      "entityName": "tasks",
+                      "recordId": "@body('Validate_trigger')?['activityid']",
+                      "$select": "activityid,subject,category,subcategory,description,statecode,statuscode,_ownerid_value,_createdby_value,createdon",
+                      "x-ms-odata-metadata-full": true
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {
+                    "Claim_case": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Verify_pending_case": {
+                  "type": "If",
+                  "expression": "@and(equals(body('Read_pending_case')?['activityid'],body('Validate_trigger')?['activityid']),equals(body('Read_pending_case')?['category'],'capstone.agent-review.v1'),equals(body('Read_pending_case')?['_ownerid_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_pending_case')?['_createdby_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_pending_case')?['subject'],body('Validate_trigger')?['subject']),startsWith(body('Validate_trigger')?['subject'],'Demo agent review | '),not(empty(body('Read_pending_case')?['@odata.etag'])),not(equals(body('Read_pending_case')?['@odata.etag'],'*')),equals(body('Read_pending_case')?['subcategory'],'Approval pending'),equals(body('Read_pending_case')?['statecode'],0),equals(body('Read_pending_case')?['statuscode'],3),equals(body('Read_pending_case')?['description'],string(outputs('Pending_packet'))),equals(body('Read_pending_case')?['createdon'],outputs('Original_case')?['createdon']),equals(outputs('Source_snapshot')?['botid'],body('Parse_intake')?['sourceAgentId']))",
+                  "actions": {
+                    "Board_policy_route": {
+                      "type": "If",
+                      "runAfter": {},
+                      "expression": "@equals(outputs('Policy_evaluation')?['autoApprove'],true)",
+                      "actions": {
+                        "Receipt_evidence": {
+                          "type": "Compose",
+                          "runAfter": {},
+                          "inputs": {
+                            "contractVersion": 1,
+                            "caseId": "@body('Validate_trigger')?['activityid']",
+                            "sourceAgentId": "@body('Parse_intake')?['sourceAgentId']",
+                            "sourceSnapshot": "@outputs('Source_snapshot')",
+                            "rule": {
+                              "recordId": "@parameters('cap_KitStandingPolicyRevisionId (cap_KitStandingPolicyRevisionId)')",
+                              "revision": "@actions('Read_board_rule')?['outputs']?['body']?['cap_policyrevision']",
+                              "ruleHash": "@actions('Read_board_rule')?['outputs']?['body']?['cap_rulehash']"
+                            },
+                            "checks": "@outputs('Policy_checks')",
+                            "advisor": "@outputs('Advisor_recommendation')",
+                            "outcome": "Auto-approved (board policy)",
+                            "appliedBy": "Capstone Workbench - Native Review flow",
+                            "flowRunId": "@workflow()?['run']?['name']",
+                            "evaluatedAt": "@outputs('Policy_evaluation')?['evaluatedAt']"
+                          }
+                        },
+                        "Create_policy_receipt": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "CreateRecordWithOrganization"
+                            },
+                            "parameters": {
+                              "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                              "entityName": "cap_policyevaluationreceipts",
+                              "item/cap_name": "@concat('Auto-approve receipt | ',body('Validate_trigger')?['activityid'])",
+                              "item/cap_requestid": "@body('Validate_trigger')?['activityid']",
+                              "item/cap_policyrevision": "board-lowrisk-v1",
+                              "item/cap_policyrevisionid": "@parameters('cap_KitStandingPolicyRevisionId (cap_KitStandingPolicyRevisionId)')",
+                              "item/cap_sourcebotid": "@body('Parse_intake')?['sourceAgentId']",
+                              "item/cap_evaluatedatutc": "@outputs('Policy_evaluation')?['evaluatedAt']",
+                              "item/cap_evidencejson": "@string(outputs('Receipt_evidence'))",
+                              "item/cap_tenantid": "@parameters('cap_KitTenantId (cap_KitTenantId)')",
+                              "item/cap_environmentid": "@workflow()?['tags']?['environmentName']",
+                              "item/cap_evaluatorappid": "@workflow()?['name']"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Receipt_evidence": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Auto_packet": {
+                          "type": "Compose",
+                          "runAfter": {
+                            "Create_policy_receipt": [
+                              "Succeeded"
+                            ]
+                          },
+                          "inputs": {
+                            "contractVersion": 1,
+                            "intake": "@body('Parse_intake')",
+                            "advisor": "@outputs('Advisor_recommendation')",
+                            "policy": "@outputs('Policy_evaluation')",
+                            "receiptId": "@body('Create_policy_receipt')?['cap_policyevaluationreceiptid']",
+                            "workflow": {
+                              "state": "Auto-approved (board policy)",
+                              "flowRunId": "@workflow()?['run']?['name']",
+                              "completedAt": "@utcNow()",
+                              "singleOperatorDemo": true,
+                              "decidedBy": "Board rule board-lowrisk-v1 applied by flow; Advisor only recommended"
+                            },
+                            "sourceSnapshot": "@outputs('Source_snapshot')"
+                          }
+                        },
+                        "Auto_approve_case": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "UpdateOnlyRecordWithOrganization"
+                            },
+                            "parameters": {
+                              "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                              "entityName": "tasks",
+                              "recordId": "@body('Validate_trigger')?['activityid']",
+                              "If-Match": "@body('Read_pending_case')?['@odata.etag']",
+                              "item/subcategory": "Auto-approved (board policy)",
+                              "item/description": "@string(outputs('Auto_packet'))",
+                              "item/statecode": 1,
+                              "item/statuscode": 5
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Auto_packet": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Read_auto_case": {
+                          "type": "OpenApiConnection",
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                              "connectionName": "shared_commondataserviceforapps",
+                              "operationId": "GetItemWithOrganization"
+                            },
+                            "parameters": {
+                              "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                              "entityName": "tasks",
+                              "recordId": "@body('Validate_trigger')?['activityid']",
+                              "$select": "activityid,subcategory,description,statecode,statuscode"
+                            },
+                            "retryPolicy": {
+                              "type": "none"
+                            }
+                          },
+                          "runAfter": {
+                            "Auto_approve_case": [
+                              "Succeeded"
+                            ]
+                          }
+                        },
+                        "Verify_auto_projection": {
+                          "type": "If",
+                          "runAfter": {
+                            "Read_auto_case": [
+                              "Succeeded"
+                            ]
+                          },
+                          "expression": "@and(equals(body('Read_auto_case')?['activityid'],body('Validate_trigger')?['activityid']),equals(body('Read_auto_case')?['subcategory'],'Auto-approved (board policy)'),equals(body('Read_auto_case')?['statecode'],1),equals(body('Read_auto_case')?['statuscode'],5),equals(body('Read_auto_case')?['description'],string(outputs('Auto_packet'))))",
+                          "actions": {
+                            "Auto_projection_verified": {
+                              "type": "Compose",
+                              "runAfter": {},
+                              "inputs": {
+                                "caseId": "@body('Validate_trigger')?['activityid']",
+                                "outcome": "Auto-approved (board policy)",
+                                "receiptId": "@body('Create_policy_receipt')?['cap_policyevaluationreceiptid']"
+                              }
+                            }
+                          },
+                          "else": {
+                            "actions": {
+                              "Auto_projection_mismatch": {
+                                "type": "Compose",
+                                "runAfter": {},
+                                "inputs": "Auto-approval readback differs; inspect this run."
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {
+                          "Native_review": {
+                            "type": "OpenApiConnectionWebhook",
+                            "inputs": {
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals",
+                                "connectionName": "shared_approvals",
+                                "operationId": "StartAndWaitForAnApproval"
+                              },
+                              "parameters": {
+                                "approvalType": "Basic",
+                                "WebhookApprovalCreationInput/assignedTo": "@parameters('cap_KitReviewerUpn (cap_KitReviewerUpn)')",
+                                "WebhookApprovalCreationInput/title": "@concat('Agent review: ',outputs('Source_snapshot')?['name'])",
+                                "WebhookApprovalCreationInput/details": "@concat('The board needs to decide whether this agent can go into the catalogue.',decodeUriComponent('%0A%0A'),'Why it came to the board: ',join(outputs('Policy_evaluation')?['whyRouted'],'; '),decodeUriComponent('%0A%0A'),'Advisor recommendation (advice only, not a decision): ',outputs('Advisor_recommendation')?['riskTier'],' risk - ',outputs('Advisor_recommendation')?['riskReason'],decodeUriComponent('%0A'),'Duplicate check: ',outputs('Advisor_recommendation')?['duplicateNote'],decodeUriComponent('%0A%0A'),'Agent: ',outputs('Source_snapshot')?['name'],decodeUriComponent('%0A'),'Purpose: ',coalesce(body('Parse_intake')?['businessPurpose'],''),decodeUriComponent('%0A'),'Business owner: ',coalesce(body('Parse_intake')?['businessOwner'],'not named'),decodeUriComponent('%0A'),'Data it uses: ',coalesce(body('Parse_intake')?['declaredDataAccess'],''),' (',coalesce(body('Parse_intake')?['dataSensitivity'],'unknown'),')',decodeUriComponent('%0A'),'Decides about people: ',coalesce(body('Parse_intake')?['declaredPeopleDecisions'],'unknown'),decodeUriComponent('%0A%0A'),'Case reference: ',body('Validate_trigger')?['activityid'])",
+                                "WebhookApprovalCreationInput/enableNotifications": true,
+                                "WebhookApprovalCreationInput/enableReassignment": false
+                              },
+                              "retryPolicy": {
+                                "type": "none"
+                              }
+                            },
+                            "runAfter": {},
+                            "limit": {
+                              "timeout": "PT30M"
+                            }
+                          },
+                          "Validate_decision": {
+                            "type": "ParseJson",
+                            "inputs": {
+                              "content": "@body('Native_review')",
+                              "schema": {
+                                "type": "object",
+                                "properties": {
+                                  "responses": {
+                                    "description": "All of the responses",
+                                    "x-ms-visibility": "Advanced",
+                                    "x-ms-summary": "Responses",
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "responder": {
+                                          "x-ms-visibility": "Advanced",
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "description": "The ID of the approver",
+                                              "x-ms-visibility": "Advanced",
+                                              "x-ms-summary": "Approver ID",
+                                              "type": "string",
+                                              "enum": [
+                                                "e0e0e0e0-0000-4000-8000-000000000005"
+                                              ]
+                                            },
+                                            "displayName": {
+                                              "description": "The name of the approver",
+                                              "x-ms-visibility": "Advanced",
+                                              "x-ms-summary": "Approver name",
+                                              "type": "string"
+                                            },
+                                            "email": {
+                                              "description": "The email address of the approver",
+                                              "x-ms-visibility": "Advanced",
+                                              "x-ms-summary": "Approver email",
+                                              "type": "string",
+                                              "format": "email"
+                                            },
+                                            "tenantId": {
+                                              "description": "The tenant ID of the approver",
+                                              "x-ms-visibility": "Advanced",
+                                              "x-ms-summary": "Approver tenant ID",
+                                              "type": "string",
+                                              "enum": [
+                                                "e0e0e0e0-0000-4000-8000-000000000001"
+                                              ]
+                                            },
+                                            "userPrincipalName": {
+                                              "description": "The principal name of the approver",
+                                              "x-ms-visibility": "Advanced",
+                                              "x-ms-summary": "Approver user principal name",
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "tenantId"
+                                          ]
+                                        },
+                                        "requestDate": {
+                                          "description": "Date the approval request was sent",
+                                          "x-ms-visibility": "Advanced",
+                                          "x-ms-summary": "Request date",
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
+                                        "responseDate": {
+                                          "description": "Date the approval response was sent",
+                                          "x-ms-visibility": "Advanced",
+                                          "x-ms-summary": "Response date",
+                                          "type": "string",
+                                          "format": "date-time"
+                                        },
+                                        "approverResponse": {
+                                          "description": "The response from the approver",
+                                          "x-ms-visibility": "Advanced",
+                                          "x-ms-summary": "Approver response",
+                                          "type": "string",
+                                          "enum": [
+                                            "Approve",
+                                            "Reject"
+                                          ]
+                                        },
+                                        "comments": {
+                                          "description": "Comments added by the approver",
+                                          "x-ms-visibility": "Advanced",
+                                          "x-ms-summary": "Comments",
+                                          "type": "string"
+                                        },
+                                        "additionalFields": {
+                                          "description": "Additional fields populated by the approver",
+                                          "x-ms-visibility": "Advanced",
+                                          "x-ms-summary": "Response additional fields",
+                                          "type": "object",
+                                          "additionalProperties": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "responder",
+                                        "approverResponse",
+                                        "responseDate"
+                                      ]
+                                    },
+                                    "minItems": 1,
+                                    "maxItems": 1
+                                  },
+                                  "responseSummary": {
+                                    "description": "A summary of the responses",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Response summary",
+                                    "type": "string"
+                                  },
+                                  "completionDate": {
+                                    "description": "Date the approval was completed",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Completion date",
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "minLength": 1
+                                  },
+                                  "outcome": {
+                                    "description": "The outcome of the approval",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Outcome",
+                                    "type": "string",
+                                    "enum": [
+                                      "Approve",
+                                      "Reject"
+                                    ]
+                                  },
+                                  "name": {
+                                    "description": "The name of the approval",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Approval ID",
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "title": {
+                                    "description": "The title of the approval",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Title",
+                                    "type": "string"
+                                  },
+                                  "details": {
+                                    "description": "Additional details about the request",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Details",
+                                    "type": "string"
+                                  },
+                                  "itemLink": {
+                                    "description": "A link to the item to approve",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Item link",
+                                    "type": "string"
+                                  },
+                                  "itemLinkDescription": {
+                                    "description": "Description of the link to the item",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Item link description",
+                                    "type": "string"
+                                  },
+                                  "requestDate": {
+                                    "description": "Date the approval request was sent",
+                                    "x-ms-visibility": "Important",
+                                    "x-ms-summary": "Request date",
+                                    "type": "string",
+                                    "format": "date-time"
+                                  },
+                                  "partnerMetadata": {
+                                    "description": "The metadata required for the partner integration through which the approval was created.",
+                                    "x-ms-visibility": "Advanced",
+                                    "x-ms-summary": "PartnerMetadata",
+                                    "type": "string"
+                                  },
+                                  "partnerId": {
+                                    "description": "The Id required for partner integration through which the approval was created.",
+                                    "x-ms-visibility": "Advanced",
+                                    "x-ms-summary": "PartnerId",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "outcome",
+                                  "responses",
+                                  "completionDate"
+                                ]
+                              }
+                            },
+                            "runAfter": {
+                              "Native_review": [
+                                "Succeeded"
+                              ]
+                            }
+                          },
+                          "Read_case_after_decision": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                "connectionName": "shared_commondataserviceforapps",
+                                "operationId": "GetItemWithOrganization"
+                              },
+                              "parameters": {
+                                "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                                "entityName": "tasks",
+                                "recordId": "@body('Validate_trigger')?['activityid']",
+                                "$select": "activityid,subject,category,subcategory,description,statecode,statuscode,_ownerid_value,_createdby_value,createdon",
+                                "x-ms-odata-metadata-full": true
+                              },
+                              "retryPolicy": {
+                                "type": "none"
+                              }
+                            },
+                            "runAfter": {
+                              "Validate_decision": [
+                                "Succeeded"
+                              ]
+                            }
+                          },
+                          "Read_source_after_decision": {
+                            "type": "OpenApiConnection",
+                            "inputs": {
+                              "host": {
+                                "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                "connectionName": "shared_commondataserviceforapps",
+                                "operationId": "GetItemWithOrganization"
+                              },
+                              "parameters": {
+                                "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                                "entityName": "bots",
+                                "recordId": "@body('Parse_intake')?['sourceAgentId']",
+                                "$select": "botid,name,modifiedon"
+                              },
+                              "retryPolicy": {
+                                "type": "none"
+                              }
+                            },
+                            "runAfter": {
+                              "Read_case_after_decision": [
+                                "Succeeded"
+                              ]
+                            }
+                          },
+                          "Check_fresh_decision": {
+                            "type": "If",
+                            "expression": "@and(equals(body('Read_case_after_decision')?['activityid'],body('Validate_trigger')?['activityid']),equals(body('Read_case_after_decision')?['category'],'capstone.agent-review.v1'),equals(body('Read_case_after_decision')?['_ownerid_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_case_after_decision')?['_createdby_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_case_after_decision')?['subject'],body('Validate_trigger')?['subject']),startsWith(body('Validate_trigger')?['subject'],'Demo agent review | '),not(empty(body('Read_case_after_decision')?['@odata.etag'])),not(equals(body('Read_case_after_decision')?['@odata.etag'],'*')),equals(body('Read_case_after_decision')?['subcategory'],'Approval pending'),equals(body('Read_case_after_decision')?['statecode'],0),equals(body('Read_case_after_decision')?['statuscode'],3),equals(body('Read_case_after_decision')?['description'],string(outputs('Pending_packet'))),equals(body('Read_case_after_decision')?['createdon'],outputs('Original_case')?['createdon']),equals(body('Read_source_after_decision')?['botid'],outputs('Source_snapshot')?['botid']),equals(body('Read_source_after_decision')?['modifiedon'],outputs('Source_snapshot')?['modifiedon']),equals(body('Read_source_after_decision')?['name'],outputs('Source_snapshot')?['name']),equals(body('Validate_decision')?['title'],concat('Agent review: ',outputs('Source_snapshot')?['name'])),equals(body('Validate_decision')?['outcome'],first(body('Validate_decision')?['responses'])?['approverResponse']))",
+                            "actions": {
+                              "Decision_packet": {
+                                "type": "Compose",
+                                "inputs": {
+                                  "contractVersion": 1,
+                                  "intake": "@body('Parse_intake')",
+                                  "workflow": {
+                                    "state": "@body('Validate_decision')?['outcome']",
+                                    "flowRunId": "@workflow()?['run']?['name']",
+                                    "singleOperatorDemo": true,
+                                    "authoritativePolicyDecision": false,
+                                    "approvalId": "@body('Validate_decision')?['name']",
+                                    "completedAt": "@body('Validate_decision')?['completionDate']",
+                                    "responderId": "@first(body('Validate_decision')?['responses'])?['responder']?['id']",
+                                    "decidedBy": "@first(body('Validate_decision')?['responses'])?['responder']?['displayName']",
+                                    "comments": "@substring(coalesce(first(body('Validate_decision')?['responses'])?['comments'],''),0,min(length(coalesce(first(body('Validate_decision')?['responses'])?['comments'],'')),200))"
+                                  },
+                                  "sourceSnapshot": "@outputs('Source_snapshot')",
+                                  "advisor": "@removeProperty(outputs('Advisor_recommendation'),'role')",
+                                  "policy": "@outputs('Policy_evaluation')"
+                                },
+                                "runAfter": {}
+                              },
+                              "Project_decision": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "host": {
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                    "connectionName": "shared_commondataserviceforapps",
+                                    "operationId": "UpdateOnlyRecordWithOrganization"
+                                  },
+                                  "parameters": {
+                                    "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                                    "entityName": "tasks",
+                                    "recordId": "@body('Validate_trigger')?['activityid']",
+                                    "If-Match": "@body('Read_case_after_decision')?['@odata.etag']",
+                                    "item/subcategory": "@body('Validate_decision')?['outcome']",
+                                    "item/description": "@if(lessOrEquals(length(string(outputs('Decision_packet'))),2000),string(outputs('Decision_packet')),string(setProperty(setProperty(outputs('Decision_packet'),'intake',removeProperty(removeProperty(outputs('Decision_packet')?['intake'],'usageBoundary'),'declaredAutonomy')),'workflow',setProperty(outputs('Decision_packet')?['workflow'],'comments','(full comment in Teams Approvals)'))))",
+                                    "item/statecode": 1,
+                                    "item/statuscode": 5
+                                  },
+                                  "retryPolicy": {
+                                    "type": "none"
+                                  }
+                                },
+                                "runAfter": {
+                                  "Decision_packet": [
+                                    "Succeeded"
+                                  ]
+                                }
+                              },
+                              "Read_final_case": {
+                                "type": "OpenApiConnection",
+                                "inputs": {
+                                  "host": {
+                                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                                    "connectionName": "shared_commondataserviceforapps",
+                                    "operationId": "GetItemWithOrganization"
+                                  },
+                                  "parameters": {
+                                    "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                                    "entityName": "tasks",
+                                    "recordId": "@body('Validate_trigger')?['activityid']",
+                                    "$select": "activityid,subject,category,subcategory,description,statecode,statuscode,_ownerid_value,_createdby_value,createdon",
+                                    "x-ms-odata-metadata-full": true
+                                  },
+                                  "retryPolicy": {
+                                    "type": "none"
+                                  }
+                                },
+                                "runAfter": {
+                                  "Project_decision": [
+                                    "Succeeded"
+                                  ]
+                                }
+                              },
+                              "Verify_final_projection": {
+                                "type": "If",
+                                "expression": "@and(equals(body('Read_final_case')?['activityid'],body('Validate_trigger')?['activityid']),equals(body('Read_final_case')?['category'],'capstone.agent-review.v1'),equals(body('Read_final_case')?['_ownerid_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_final_case')?['_createdby_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_final_case')?['subject'],body('Validate_trigger')?['subject']),startsWith(body('Validate_trigger')?['subject'],'Demo agent review | '),not(empty(body('Read_final_case')?['@odata.etag'])),not(equals(body('Read_final_case')?['@odata.etag'],'*')),equals(body('Read_final_case')?['subcategory'],body('Validate_decision')?['outcome']),equals(body('Read_final_case')?['statecode'],1),equals(body('Read_final_case')?['statuscode'],5),equals(body('Read_final_case')?['description'],string(outputs('Decision_packet'))))",
+                                "actions": {
+                                  "Projection_verified": {
+                                    "type": "Compose",
+                                    "inputs": {
+                                      "caseId": "@body('Validate_trigger')?['activityid']",
+                                      "approvalId": "@body('Validate_decision')?['name']",
+                                      "outcome": "@body('Validate_decision')?['outcome']",
+                                      "policyAuthorityActivated": false
+                                    },
+                                    "runAfter": {}
+                                  }
+                                },
+                                "else": {
+                                  "actions": {
+                                    "Final_projection_mismatch": {
+                                      "type": "Compose",
+                                      "inputs": {
+                                        "reviewAccepted": false,
+                                        "code": "ProjectionReadbackMismatch",
+                                        "message": "Native Task projection readback differs; inspect this run."
+                                      },
+                                      "runAfter": {}
+                                    }
+                                  }
+                                },
+                                "runAfter": {
+                                  "Read_final_case": [
+                                    "Succeeded"
+                                  ]
+                                }
+                              }
+                            },
+                            "else": {
+                              "actions": {
+                                "Stale_or_unbound_decision": {
+                                  "type": "Compose",
+                                  "inputs": {
+                                    "reviewAccepted": false,
+                                    "code": "ReviewEvidenceChanged",
+                                    "message": "Case/source evidence or native decision binding changed; no decision projected."
+                                  },
+                                  "runAfter": {}
+                                }
+                              }
+                            },
+                            "runAfter": {
+                              "Read_source_after_decision": [
+                                "Succeeded"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Pending_projection_mismatch": {
+                        "type": "Compose",
+                        "inputs": {
+                          "reviewAccepted": false,
+                          "code": "PendingReadbackMismatch",
+                          "message": "Pending case was not confirmed; no approval is requested."
+                        },
+                        "runAfter": {}
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Read_pending_case": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Ignored_case_reason": {
+                    "type": "Compose",
+                    "inputs": "Duplicate, changed or out-of-scope case; no approval request or write.",
+                    "runAfter": {}
+                  },
+                  "Ignore_case": {
+                    "type": "Terminate",
+                    "inputs": {
+                      "runStatus": "Cancelled"
+                    },
+                    "runAfter": {
+                      "Ignored_case_reason": [
+                        "Succeeded"
+                      ]
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Validate_case_shape": [
+                  "Succeeded"
+                ]
+              }
+            }
+          }
+        },
+        "Handle_review_result": {
+          "type": "Scope",
+          "runAfter": {
+            "Review_processing": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Check_review_completed": {
+              "type": "If",
+              "expression": "@not(or(equals(actions('Projection_verified')?['status'],'Succeeded'),equals(actions('Auto_projection_verified')?['status'],'Succeeded')))",
+              "actions": {
+                "Read_attention_case": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "GetItemWithOrganization"
+                    },
+                    "parameters": {
+                      "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                      "entityName": "tasks",
+                      "recordId": "@body('Validate_trigger')?['activityid']",
+                      "$select": "activityid,subject,category,subcategory,description,statecode,statuscode,_ownerid_value,_createdby_value,createdon",
+                      "x-ms-odata-metadata-full": true
+                    },
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "Check_attention_ownership": {
+                  "type": "If",
+                  "expression": "@and(equals(body('Read_attention_case')?['activityid'],body('Validate_trigger')?['activityid']),equals(body('Read_attention_case')?['category'],'capstone.agent-review.v1'),equals(body('Read_attention_case')?['_ownerid_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_attention_case')?['_createdby_value'],parameters('cap_KitOperatorUserId (cap_KitOperatorUserId)')),equals(body('Read_attention_case')?['subject'],body('Validate_trigger')?['subject']),startsWith(body('Validate_trigger')?['subject'],'Demo agent review | '),not(empty(body('Read_attention_case')?['@odata.etag'])),not(equals(body('Read_attention_case')?['@odata.etag'],'*')),equals(actions('Original_case')?['outputs']?['activityid'],body('Validate_trigger')?['activityid']),equals(body('Read_attention_case')?['statecode'],0),or(and(equals(body('Read_attention_case')?['subcategory'],'Submitted'),equals(body('Read_attention_case')?['description'],actions('Original_case')?['outputs']?['description'])),and(equals(body('Read_attention_case')?['subcategory'],'Approval pending'),equals(body('Read_attention_case')?['description'],string(actions('Pending_packet')?['outputs'])))))",
+                  "actions": {
+                    "Attention_packet": {
+                      "type": "Compose",
+                      "inputs": {
+                        "contractVersion": 1,
+                        "originalIntake": "@actions('Original_case')?['outputs']?['description']",
+                        "advisor": "@actions('Advisor_recommendation')?['outputs']",
+                        "policy": "@actions('Policy_evaluation')?['outputs']",
+                        "workflow": {
+                          "state": "Needs attention",
+                          "flowRunId": "@workflow()?['run']?['name']",
+                          "observedAt": "@utcNow()",
+                          "singleOperatorDemo": true,
+                          "authoritativePolicyDecision": false,
+                          "reason": "Review failed, timed out or failed a correlation/freshness check. Do not retry approval creation. Inspect the native flow run and Approvals."
+                        }
+                      },
+                      "runAfter": {}
+                    },
+                    "Mark_needs_attention": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateOnlyRecordWithOrganization"
+                        },
+                        "parameters": {
+                          "organization": "@parameters('cap_KitDataverseUrl (cap_KitDataverseUrl)')",
+                          "entityName": "tasks",
+                          "recordId": "@body('Validate_trigger')?['activityid']",
+                          "If-Match": "@body('Read_attention_case')?['@odata.etag']",
+                          "item/subcategory": "Needs attention",
+                          "item/description": "@string(outputs('Attention_packet'))",
+                          "item/statecode": 0,
+                          "item/statuscode": 7
+                        },
+                        "retryPolicy": {
+                          "type": "none"
+                        }
+                      },
+                      "runAfter": {
+                        "Attention_packet": [
+                          "Succeeded"
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Attention_conflict": {
+                        "type": "Compose",
+                        "inputs": "Case is no longer this run's unchanged intake/pending projection; no overwrite attempted.",
+                        "runAfter": {}
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Read_attention_case": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Review_failed": {
+                  "type": "Terminate",
+                  "inputs": {
+                    "runStatus": "Failed",
+                    "runError": {
+                      "code": "ReviewIncomplete",
+                      "message": "Review incomplete. Inspect native run and case; never automatically recreate an approval."
+                    }
+                  },
+                  "runAfter": {
+                    "Check_attention_ownership": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            }
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

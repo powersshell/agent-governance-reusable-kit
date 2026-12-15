@@ -6,3 +6,6 @@
 *.html text eol=lf
 *.yml text eol=lf
 .githooks/* text eol=lf
+# Keep exported Power Platform solution source byte-for-byte (line endings included).
+solution/src/** -text
+

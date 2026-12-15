@@ -1,0 +1,8 @@
+<botcomponent_workflowset>
+  <botcomponent_workflow botcomponentid.schemaname="cap_catalogcurator_20261208.action.CapstoneCuratorRegistryLookup" workflowid.workflowid="e0e0e0e0-0000-4000-8000-000000000024">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+  <botcomponent_workflow botcomponentid.schemaname="cap_catalogcurator_20261208.topic.CuratorExplicitDuplicateReview" workflowid.workflowid="e0e0e0e0-0000-4000-8000-000000000024">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+</botcomponent_workflowset>

@@ -1,0 +1,26 @@
+{
+  "ClientPerFileChecksums": {
+    "AppCheckerResult.sarif": "C8_GORCm7pITet8Xy5tsTZ5IHKbBu7khsxnykIffqLvNbM=",
+    "Controls\\1.json": "C8_kxhFpFUkn9uWTWJkqBbxL0mGbsy3KYc5X4dyWEYlrRg=",
+    "Controls\\163.json": "C8_tM7q3eThBCWJab3VvGdPbTiEjEujoVO3ttRyG0p9y94=",
+    "Controls\\32.json": "C8_clMCpdXPxmUKeHfygWlMNJvcm2gRYjP3Mnrf+O8KqFg=",
+    "Controls\\4.json": "C8_1EXT17NPsG1WybNrQCX5EP+vdg1tPh+QHqi0TBKTi/U=",
+    "Controls\\56.json": "C8_oFAtYdLwx1zYM4jWZyJg5QDshk2aLnHDJDzt2vna8Bc=",
+    "Header.json": "C8_qRjQkMVgiQE9+19xkdVII/AHHWTdeHU9XNDHjfbGmyA=",
+    "Properties.json": "C8_oEaoEYOjvV2tGfi9vph2m3FnpPMjg1+cytXhP6Xtfdk=",
+    "References\\DataSources.json": "C8_em6k9n6RgN655Qzxey+WeQxeJ5yJ+YA215203Eei7ns=",
+    "References\\ModernThemes.json": "C8_KDQJ/3t27vgKx25iCQB/PGqxkWE34ZB7Eyb+RxNxY0k=",
+    "References\\QualifiedValues.json": "C8_e4EzCOolDu9RNqoVQpMtqZEP3xUyiEasz2pn6LiiILA=",
+    "References\\Resources.json": "C8_s+se9qfOYnCKwfIt6gbv1FGBHW47JCt5d/CkUpqbcjk=",
+    "References\\Templates.json": "C8_IYLtugR5YmAtEgMKCjp2QpDmHvCMH/mW4DFbqB1y898=",
+    "References\\Themes.json": "C8_DwkkMNV1j+tD94nbLPmC4Lq2wvPVfUT0BRPDe6aP2rM=",
+    "Resources\\PublishInfo.json": "C8_heuss4aEiwvp4PHwPShtwRhhIVgayFze5hdubHYxDJw=",
+    "Src\\_EditorState.pa.yaml": "C8_HxEbVSOsTqPvxTI/UdOJQzpzvvdVJOICKxnT0eVwUd8=",
+    "Src\\App.pa.yaml": "C8_Of2vjx58WvEclxa6mWGfdn5dalL+gh0AkDnKnWnmIFs=",
+    "Src\\scrBoardPosture.pa.yaml": "C8_bJekf5YzIkRqtj4uP7/myaUyT8gtgquuQnBLGM6NoCM=",
+    "Src\\scrCaseEvidence.pa.yaml": "C8_em8T2ICqDVHvW+0/N0ZkeLoBRAjkyfOX1+793QsFtTc=",
+    "Src\\scrMakerIntake.pa.yaml": "C8_9oH5NoqqHis9k4+N5ywmPbK0ZFS94cNqr0seUFK0bmc=",
+    "Src\\scrMySubmissions.pa.yaml": "C8_ilIUW7FdGY+hq33YeLOEg9PY03Wq9H3VCOZC1TWxnnI="
+  },
+  "ClientStampedChecksum": "C8_Pu6+3MjHgWNISO4wcQ+RcfOSil1Sx4LTy3qSYd+77Jw="
+}

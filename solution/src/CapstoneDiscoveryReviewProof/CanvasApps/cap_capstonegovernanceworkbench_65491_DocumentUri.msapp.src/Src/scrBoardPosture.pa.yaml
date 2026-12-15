@@ -1,0 +1,1161 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrBoardPosture:
+    Properties:
+      Fill: =ColorValue("#f7f4ef")
+      LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
+      OnVisible: |-
+        =ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON("{}"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON("{}")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', "Unknown"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), "Source " & Left(Coalesce(Text(i.sourceAgentId), "unknown"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), "Purpose not provided"), bcOwner: Trim(Coalesce(Text(i.businessOwner), "")), bcSensitivity: Coalesce(Text(i.dataSensitivity), "not given"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), "unknown"), bcRisk: Coalesce(Text(j.advisor.riskTier), "not assessed"), bcReason: Coalesce(Text(j.advisor.riskReason), "The Advisor has not assessed this case yet."), bcDup: Coalesce(Text(j.advisor.duplicateFlag), "unknown"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), ""), bcRoute: Coalesce(Text(j.policy.route), "Not evaluated"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), "; "), ""), bcReceipt: Coalesce(Text(j.receiptId), ""), bcApprovalId: Coalesce(Text(j.workflow.approvalId), "")})))), Notify("Board data could not be read: " & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)
+    Children:
+      - bpTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =20
+            Text: ="AI Governance Board – Agent posture"
+            Width: =700
+            X: =24
+            Y: =10
+      - bpNavSubmit:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Color: =ColorValue("#242424")
+            Fill: =ColorValue("#ffffff")
+            Height: =34
+            HoverColor: =ColorValue("#242424")
+            HoverFill: =ColorValue("#f5f5f5")
+            OnSelect: =Navigate(scrMakerIntake)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: ="Submit"
+            Width: =112
+            X: =890
+            Y: =16
+      - bpNavSubs:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Color: =ColorValue("#242424")
+            Fill: =ColorValue("#ffffff")
+            Height: =34
+            HoverColor: =ColorValue("#242424")
+            HoverFill: =ColorValue("#f5f5f5")
+            OnSelect: =Navigate(scrMySubmissions)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: ="Submissions"
+            Width: =112
+            X: =1010
+            Y: =16
+      - bpNavEvidence:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Color: =ColorValue("#242424")
+            Fill: =ColorValue("#ffffff")
+            Height: =34
+            HoverColor: =ColorValue("#242424")
+            HoverFill: =ColorValue("#f5f5f5")
+            OnSelect: =Navigate(scrCaseEvidence)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: ="Case evidence"
+            Width: =112
+            X: =1130
+            Y: =16
+      - bpRefresh:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Color: =ColorValue("#ffffff")
+            Fill: =ColorValue("#b11f4b")
+            Height: =34
+            HoverColor: =ColorValue("#ffffff")
+            HoverFill: =ColorValue("#9a1a41")
+            OnSelect: |-
+              =ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON("{}"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON("{}")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', "Unknown"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), "Source " & Left(Coalesce(Text(i.sourceAgentId), "unknown"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), "Purpose not provided"), bcOwner: Trim(Coalesce(Text(i.businessOwner), "")), bcSensitivity: Coalesce(Text(i.dataSensitivity), "not given"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), "unknown"), bcRisk: Coalesce(Text(j.advisor.riskTier), "not assessed"), bcReason: Coalesce(Text(j.advisor.riskReason), "The Advisor has not assessed this case yet."), bcDup: Coalesce(Text(j.advisor.duplicateFlag), "unknown"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), ""), bcRoute: Coalesce(Text(j.policy.route), "Not evaluated"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), "; "), ""), bcReceipt: Coalesce(Text(j.receiptId), ""), bcApprovalId: Coalesce(Text(j.workflow.approvalId), "")})))), Notify("Board data could not be read: " & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: ="Refresh"
+            Width: =96
+            X: =1250
+            Y: =16
+      - bpKpiBoxWaiting:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#b11f4b")
+            BorderThickness: =1
+            Fill: =ColorValue("#fbeef2")
+            Height: =96
+            Width: =252
+            X: =24
+            Y: =80
+      - bpKpiLblWaiting:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =24
+            Size: =10
+            Text: ="WAITING FOR THE BOARD"
+            Width: =230
+            X: =38
+            Y: =86
+      - bpKpiValWaiting:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#b11f4b")
+            FontWeight: =FontWeight.Semibold
+            Size: =24
+            Text: =Text(CountRows(Filter(colBoardCases, bcStatus = "Approval pending")))
+            Width: =230
+            X: =38
+            Y: =108
+      - bpKpiSubWaiting:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#6f6f6f")
+            Height: =24
+            Size: =10
+            Text: =Text(CountRows(Filter(colBoardCases, bcStatus = "Approval pending" && bcPeople <> "no"))) & " decide about people"
+            Width: =230
+            X: =38
+            Y: =146
+      - bpKpiBoxAuto:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Fill: =ColorValue("#ffffff")
+            Height: =96
+            Width: =252
+            X: =290
+            Y: =80
+      - bpKpiLblAuto:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =24
+            Size: =10
+            Text: ="AUTO-APPROVED"
+            Width: =230
+            X: =304
+            Y: =86
+      - bpKpiValAuto:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Size: =24
+            Text: =Text(CountRows(Filter(colBoardCases, bcStatus = "Auto-approved (board policy)")))
+            Width: =230
+            X: =304
+            Y: =108
+      - bpKpiSubAuto:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#6f6f6f")
+            Height: =24
+            Size: =10
+            Text: ="by board rule board-lowrisk-v1"
+            Width: =230
+            X: =304
+            Y: =146
+      - bpKpiBoxInfo:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Fill: =ColorValue("#ffffff")
+            Height: =96
+            Width: =252
+            X: =556
+            Y: =80
+      - bpKpiLblInfo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =24
+            Size: =10
+            Text: ="NEEDS INFO / ATTENTION"
+            Width: =230
+            X: =570
+            Y: =86
+      - bpKpiValInfo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Size: =24
+            Text: =Text(CountRows(Filter(colBoardCases, bcStatus = "Needs attention" || bcStatus = "Submitted")))
+            Width: =230
+            X: =570
+            Y: =108
+      - bpKpiSubInfo:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#6f6f6f")
+            Height: =24
+            Size: =10
+            Text: ="flow could not finish or not started"
+            Width: =230
+            X: =570
+            Y: =146
+      - bpKpiBoxOwner:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Fill: =ColorValue("#ffffff")
+            Height: =96
+            Width: =252
+            X: =822
+            Y: =80
+      - bpKpiLblOwner:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =24
+            Size: =10
+            Text: ="OWNER GAPS"
+            Width: =230
+            X: =836
+            Y: =86
+      - bpKpiValOwner:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Size: =24
+            Text: =Text(CountRows(Filter(colBoardCases, IsBlank(bcOwner))))
+            Width: =230
+            X: =836
+            Y: =108
+      - bpKpiSubOwner:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#6f6f6f")
+            Height: =24
+            Size: =10
+            Text: ="cases with no named business owner"
+            Width: =230
+            X: =836
+            Y: =146
+      - bpKpiBoxDup:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Fill: =ColorValue("#ffffff")
+            Height: =96
+            Width: =252
+            X: =1088
+            Y: =80
+      - bpKpiLblDup:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =24
+            Size: =10
+            Text: ="DUPLICATES / REUSE"
+            Width: =230
+            X: =1102
+            Y: =86
+      - bpKpiValDup:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Size: =24
+            Text: =Text(CountRows(Filter(colBoardCases, bcDup = "yes")))
+            Width: =230
+            X: =1102
+            Y: =108
+      - bpKpiSubDup:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#6f6f6f")
+            Height: =24
+            Size: =10
+            Text: ="Advisor flagged possible overlap"
+            Width: =230
+            X: =1102
+            Y: =146
+      - bpRoutePanel:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Fill: =ColorValue("#ffffff")
+            Height: =196
+            Width: =700
+            X: =24
+            Y: =188
+      - bpRouteTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            Size: =14
+            Text: ="How submissions were routed"
+            Width: =660
+            X: =40
+            Y: =194
+      - bpRouteTotals:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =26
+            Size: =12
+            Text: =Text(CountRows(colBoardCases)) & " submitted   ·   " & Text(CountRows(Filter(colBoardCases, bcRisk <> "not assessed"))) & " assessed by the Advisor   ·   " & Text(CountRows(Filter(colBoardCases, bcStatus in ["Auto-approved (board policy)", "Approve", "Reject"]))) & " decided"
+            Width: =660
+            X: =40
+            Y: =246
+      - bpSegAuto:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#16a34a")
+            Height: =26
+            Width: =660 * CountRows(Filter(colBoardCases, bcStatus = "Auto-approved (board policy)")) / Max(1, CountRows(colBoardCases))
+            X: =40
+            Y: =282
+      - bpSegBoard:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#b11f4b")
+            Height: =26
+            Width: =660 * CountRows(Filter(colBoardCases, bcStatus in ["Approve", "Reject"])) / Max(1, CountRows(colBoardCases))
+            X: =bpSegAuto.X + bpSegAuto.Width
+            Y: =282
+      - bpSegOpen:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#f59e0b")
+            Height: =26
+            Width: =660 * CountRows(Filter(colBoardCases, bcStatus = "Approval pending")) / Max(1, CountRows(colBoardCases))
+            X: =bpSegBoard.X + bpSegBoard.Width
+            Y: =282
+      - bpSegHeld:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#919191")
+            Height: =26
+            Width: =660 * CountRows(Filter(colBoardCases, bcStatus in ["Needs attention", "Submitted"])) / Max(1, CountRows(colBoardCases))
+            X: =bpSegOpen.X + bpSegOpen.Width
+            Y: =282
+      - bpLegDotAuto:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#16a34a")
+            Height: =12
+            Width: =12
+            X: =40
+            Y: =324
+      - bpLegAuto:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =28
+            Size: =11
+            Text: ="Auto-approved" & " " & Text(CountRows(Filter(colBoardCases, bcStatus = "Auto-approved (board policy)")))
+            Width: =148
+            X: =56
+            Y: =316
+      - bpLegDotBoard:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#b11f4b")
+            Height: =12
+            Width: =12
+            X: =206
+            Y: =324
+      - bpLegBoard:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =28
+            Size: =11
+            Text: ="Board decided" & " " & Text(CountRows(Filter(colBoardCases, bcStatus in ["Approve", "Reject"])))
+            Width: =148
+            X: =222
+            Y: =316
+      - bpLegDotOpen:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#f59e0b")
+            Height: =12
+            Width: =12
+            X: =372
+            Y: =324
+      - bpLegOpen:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =28
+            Size: =11
+            Text: ="Waiting for board" & " " & Text(CountRows(Filter(colBoardCases, bcStatus = "Approval pending")))
+            Width: =148
+            X: =388
+            Y: =316
+      - bpLegDotHeld:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#919191")
+            Height: =12
+            Width: =12
+            X: =538
+            Y: =324
+      - bpLegHeld:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =28
+            Size: =11
+            Text: ="Needs attention" & " " & Text(CountRows(Filter(colBoardCases, bcStatus in ["Needs attention", "Submitted"])))
+            Width: =148
+            X: =554
+            Y: =316
+      - bpRouteFoot:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =28
+            Size: =10
+            Text: ="Green = within policy (rule board-lowrisk-v1). Rose/amber = a person decides in Teams Approvals. Grey = held for information or a flow problem."
+            Width: =660
+            X: =40
+            Y: =348
+      - bpWhyPanel:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Fill: =ColorValue("#ffffff")
+            Height: =196
+            Width: =604
+            X: =738
+            Y: =188
+      - bpWhyTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            Size: =14
+            Text: ="Why agents needed a person"
+            Width: =560
+            X: =754
+            Y: =194
+      - bpWhyHint:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =24
+            Size: =10
+            Text: ="Reasons the board rule sent a case to the board (a case can have several)."
+            Width: =560
+            X: =754
+            Y: =220
+      - bpWhyLblPeople:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =24
+            Size: =11
+            Text: ="Decides about people"
+            Width: =220
+            X: =754
+            Y: =248
+      - bpWhyTrackPeople:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#f5f5f5")
+            Height: =12
+            Width: =300
+            X: =980
+            Y: =254
+      - bpWhyBarPeople:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#b11f4b")
+            Height: =12
+            Width: =300 * CountRows(Filter(colBoardCases, "Decides about people" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))
+            X: =980
+            Y: =254
+      - bpWhyCntPeople:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =11
+            Text: =Text(CountRows(Filter(colBoardCases, "Decides about people" in bcWhy)))
+            Width: =44
+            X: =1290
+            Y: =248
+      - bpWhyLblData:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =24
+            Size: =11
+            Text: ="Data not public/internal"
+            Width: =220
+            X: =754
+            Y: =274
+      - bpWhyTrackData:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#f5f5f5")
+            Height: =12
+            Width: =300
+            X: =980
+            Y: =280
+      - bpWhyBarData:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#b11f4b")
+            Height: =12
+            Width: =300 * CountRows(Filter(colBoardCases, "Data not public/internal" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))
+            X: =980
+            Y: =280
+      - bpWhyCntData:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =11
+            Text: =Text(CountRows(Filter(colBoardCases, "Data not public/internal" in bcWhy)))
+            Width: =44
+            X: =1290
+            Y: =274
+      - bpWhyLblRisk:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =24
+            Size: =11
+            Text: ="Advisor risk above low"
+            Width: =220
+            X: =754
+            Y: =300
+      - bpWhyTrackRisk:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#f5f5f5")
+            Height: =12
+            Width: =300
+            X: =980
+            Y: =306
+      - bpWhyBarRisk:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#b11f4b")
+            Height: =12
+            Width: =300 * CountRows(Filter(colBoardCases, "Advisor risk:" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))
+            X: =980
+            Y: =306
+      - bpWhyCntRisk:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =11
+            Text: =Text(CountRows(Filter(colBoardCases, "Advisor risk:" in bcWhy)))
+            Width: =44
+            X: =1290
+            Y: =300
+      - bpWhyLblOwner:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =24
+            Size: =11
+            Text: ="No business owner named"
+            Width: =220
+            X: =754
+            Y: =326
+      - bpWhyTrackOwner:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#f5f5f5")
+            Height: =12
+            Width: =300
+            X: =980
+            Y: =332
+      - bpWhyBarOwner:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#b11f4b")
+            Height: =12
+            Width: =300 * CountRows(Filter(colBoardCases, "No business owner" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))
+            X: =980
+            Y: =332
+      - bpWhyCntOwner:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =11
+            Text: =Text(CountRows(Filter(colBoardCases, "No business owner" in bcWhy)))
+            Width: =44
+            X: =1290
+            Y: =326
+      - bpWhyLblDup:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =24
+            Size: =11
+            Text: ="Possible duplicate / not checked"
+            Width: =220
+            X: =754
+            Y: =352
+      - bpWhyTrackDup:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#f5f5f5")
+            Height: =12
+            Width: =300
+            X: =980
+            Y: =358
+      - bpWhyBarDup:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =ColorValue("#b11f4b")
+            Height: =12
+            Width: =300 * CountRows(Filter(colBoardCases, "Duplicate check:" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))
+            X: =980
+            Y: =358
+      - bpWhyCntDup:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =11
+            Text: =Text(CountRows(Filter(colBoardCases, "Duplicate check:" in bcWhy)))
+            Width: =44
+            X: =1290
+            Y: =352
+      - bpQueuePanel:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Fill: =ColorValue("#ffffff")
+            Height: =362
+            Width: =1318
+            X: =24
+            Y: =396
+      - bpQueueTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =28
+            Size: =14
+            Text: ="Board queue"
+            X: =40
+            Y: =402
+      - bpQueueHint:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =24
+            Size: =10
+            Text: ="Select a row to see the Advisor's recommendation and the policy outcome. Decisions are made in Teams Approvals, never by the Advisor."
+            Width: =1120
+            X: =200
+            Y: =404
+      - bpQhAgent:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            FontWeight: =FontWeight.Semibold
+            Height: =22
+            Size: =9
+            Text: ="AGENT"
+            Width: =200
+            X: =40
+            Y: =432
+      - bpQhOwner:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            FontWeight: =FontWeight.Semibold
+            Height: =22
+            Size: =9
+            Text: ="BUSINESS OWNER"
+            Width: =170
+            X: =244
+            Y: =432
+      - bpQhRisk:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            FontWeight: =FontWeight.Semibold
+            Height: =22
+            Size: =9
+            Text: ="RISK"
+            Width: =80
+            X: =418
+            Y: =432
+      - bpQhAdvisor:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            FontWeight: =FontWeight.Semibold
+            Height: =22
+            Size: =9
+            Text: ="ADVISOR RECOMMENDATION"
+            Width: =420
+            X: =502
+            Y: =432
+      - bpQhStatus:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            FontWeight: =FontWeight.Semibold
+            Height: =22
+            Size: =9
+            Text: ="STATUS / WHY ROUTED"
+            Width: =230
+            X: =926
+            Y: =432
+      - bpQhWhen:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            FontWeight: =FontWeight.Semibold
+            Height: =22
+            Size: =9
+            Text: ="SUBMITTED"
+            Width: =170
+            X: =1160
+            Y: =432
+      - bpQueueGallery:
+          Control: Gallery@2.15.0
+          Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+          Properties:
+            Height: =296
+            Items: =Sort(colBoardCases, bcCreated, SortOrder.Descending)
+            OnSelect: =Set(varBoardCase, ThisItem); Set(varBoardShowDetail, true)
+            TemplateFill: =If(ThisItem.IsSelected && varBoardShowDetail, ColorValue("#fbeef2"), ColorValue("#ffffff"))
+            TemplateSize: =58
+            Width: =1302
+            X: =32
+            Y: =456
+          Children:
+            - bpQgAgent:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue("#242424")
+                  FontWeight: =FontWeight.Semibold
+                  Height: =26
+                  OnSelect: =Select(Parent)
+                  Size: =11
+                  Text: =ThisItem.bcAgent
+                  Width: =196
+                  Wrap: =false
+                  X: =8
+                  Y: =6
+            - bpQgPurpose:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue("#5c5c5c")
+                  Height: =22
+                  OnSelect: =Select(Parent)
+                  Size: =9
+                  Text: =ThisItem.bcPurpose
+                  Width: =196
+                  Wrap: =false
+                  X: =8
+                  Y: =30
+            - bpQgOwner:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =If(IsBlank(ThisItem.bcOwner), ColorValue("#dc2626"), ColorValue("#242424"))
+                  Height: =26
+                  OnSelect: =Select(Parent)
+                  Size: =11
+                  Text: =If(IsBlank(ThisItem.bcOwner), "— not named", ThisItem.bcOwner)
+                  Width: =170
+                  X: =212
+                  Y: =6
+            - bpQgRisk:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =ColorValue("#ffffff")
+                  Fill: =Switch(ThisItem.bcRisk, "low", ColorValue("#16a34a"), "medium", ColorValue("#f59e0b"), "high", ColorValue("#b11f4b"), ColorValue("#919191"))
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  OnSelect: =Select(Parent)
+                  Size: =10
+                  Text: =If(ThisItem.bcRisk = "not assessed", "n/a", Proper(ThisItem.bcRisk))
+                  Width: =76
+                  X: =386
+                  Y: =12
+            - bpQgAdvisor:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue("#242424")
+                  Height: =50
+                  OnSelect: =Select(Parent)
+                  Size: =10
+                  Text: =ThisItem.bcReason
+                  VerticalAlign: =VerticalAlign.Top
+                  Width: =420
+                  X: =470
+                  Y: =4
+            - bpQgStatus:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =If(ThisItem.bcStatus = "Auto-approved (board policy)", ColorValue("#16a34a"), ThisItem.bcStatus = "Approval pending", ColorValue("#b11f4b"), ColorValue("#242424"))
+                  FontWeight: =FontWeight.Semibold
+                  Height: =26
+                  OnSelect: =Select(Parent)
+                  Size: =11
+                  Text: =ThisItem.bcStatus
+                  Width: =230
+                  X: =894
+                  Y: =6
+            - bpQgWhy:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue("#5c5c5c")
+                  Height: =22
+                  OnSelect: =Select(Parent)
+                  Size: =9
+                  Text: =If(IsBlank(ThisItem.bcWhy), ThisItem.bcRoute, ThisItem.bcWhy)
+                  Width: =230
+                  X: =894
+                  Y: =30
+            - bpQgWhen:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =ColorValue("#5c5c5c")
+                  Height: =26
+                  OnSelect: =Select(Parent)
+                  Size: =10
+                  Text: =Text(ThisItem.bcCreated, "dd mmm hh:mm")
+                  X: =1128
+                  Y: =6
+            - bpQgLine:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =ColorValue("#eeeeee")
+                  Height: =1
+                  Width: =Parent.TemplateWidth
+                  Y: =Parent.TemplateHeight - 1
+      - bpDetShade:
+          Control: Rectangle@2.3.0
+          Properties:
+            Fill: =RGBA(0,0,0,0.18)
+            Height: =768
+            OnSelect: =Set(varBoardShowDetail, false)
+            Visible: =varBoardShowDetail
+            Width: =896
+      - bpDetPanel:
+          Control: Rectangle@2.3.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Fill: =ColorValue("#ffffff")
+            Height: =768
+            Visible: =varBoardShowDetail
+            Width: =470
+            X: =896
+      - bpDetTitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =34
+            Size: =17
+            Text: =varBoardCase.bcAgent
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =14
+      - bpDetCase:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =22
+            Size: =9
+            Text: ="Case " & varBoardCase.bcId
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =48
+      - bpDetClose:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Color: =ColorValue("#242424")
+            Fill: =ColorValue("#ffffff")
+            Height: =32
+            HoverColor: =ColorValue("#242424")
+            HoverFill: =ColorValue("#f5f5f5")
+            OnSelect: =Set(varBoardShowDetail, false)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: ="Close"
+            Visible: =varBoardShowDetail
+            Width: =80
+            X: =1270
+            Y: =14
+      - bpDetH1:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#b11f4b")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =9
+            Text: ="ADVISOR ASSESSMENT (RECOMMENDATION ONLY)"
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =82
+      - bpDetRisk:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =30
+            Text: |-
+              ="Risk: " & Proper(varBoardCase.bcRisk) & "   ·   Duplicate check: " & varBoardCase.bcDup
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =106
+      - bpDetReason:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =96
+            Size: =11
+            Text: =varBoardCase.bcReason
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =136
+      - bpDetDup:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =60
+            Size: =10
+            Text: =varBoardCase.bcDupNote
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =232
+      - bpDetH2:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#b11f4b")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =9
+            Text: ="BOARD RULE OUTCOME"
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =300
+      - bpDetRoute:
+          Control: Label@2.5.1
+          Properties:
+            Color: =If(varBoardCase.bcRoute = "Auto-approved (board policy)", ColorValue("#16a34a"), ColorValue("#242424"))
+            FontWeight: =FontWeight.Semibold
+            Height: =30
+            Text: =varBoardCase.bcRoute
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =324
+      - bpDetWhy:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =66
+            Size: =11
+            Text: |-
+              =If(IsBlank(varBoardCase.bcWhy), If(varBoardCase.bcRoute = "Auto-approved (board policy)", "All five conditions of rule board-lowrisk-v1 were met.", "Not evaluated yet."), "Why it came to the board: " & varBoardCase.bcWhy)
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =354
+      - bpDetReceipt:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Size: =9
+            Text: |-
+              =If(IsBlank(varBoardCase.bcReceipt), "", "Policy receipt: " & varBoardCase.bcReceipt)
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =420
+      - bpDetH3:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#b11f4b")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =9
+            Text: ="MAKER DECLARATIONS"
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =466
+      - bpDetDecl:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            Height: =110
+            Size: =11
+            Text: |-
+              ="Owner: " & If(IsBlank(varBoardCase.bcOwner), "not named", varBoardCase.bcOwner) & Char(10) & "Data sensitivity: " & varBoardCase.bcSensitivity & Char(10) & "Decides about people: " & varBoardCase.bcPeople & Char(10) & "Purpose: " & varBoardCase.bcPurpose
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =490
+      - bpDetH4:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#b11f4b")
+            FontWeight: =FontWeight.Semibold
+            Height: =24
+            Size: =9
+            Text: ="DECISION"
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =606
+      - bpDetStatus:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#242424")
+            FontWeight: =FontWeight.Semibold
+            Height: =30
+            Text: =varBoardCase.bcStatus
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =630
+      - bpDetNote:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =56
+            Size: =10
+            Text: ="The Advisor doesn't approve its own recommendation. A board member decides in Teams Approvals; low-risk cases are approved only by the board's rule."
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =varBoardShowDetail
+            Width: =430
+            X: =916
+            Y: =662
+      - bpDetApprovals:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Color: =ColorValue("#ffffff")
+            Fill: =ColorValue("#b11f4b")
+            Height: =34
+            HoverColor: =ColorValue("#ffffff")
+            HoverFill: =ColorValue("#9a1a41")
+            OnSelect: =Launch("https://make.powerautomate.com/environments/e0e0e0e0-0000-4000-8000-000000000003/approvals/received")
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: ="Open in Approvals"
+            Visible: =varBoardShowDetail
+            Width: =200
+            X: =916
+            Y: =722
+      - bpDetEvidence:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =ColorValue("#dedede")
+            BorderThickness: =1
+            Color: =ColorValue("#242424")
+            Fill: =ColorValue("#ffffff")
+            Height: =34
+            HoverColor: =ColorValue("#242424")
+            HoverFill: =ColorValue("#f5f5f5")
+            OnSelect: =Set(varSelectedCase, LookUp(Tasks, Task = GUID(varBoardCase.bcId))); Set(varBoardShowDetail, false); Navigate(scrCaseEvidence)
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            Size: =12
+            Text: ="Full case evidence"
+            Visible: =varBoardShowDetail
+            Width: =200
+            X: =1126
+            Y: =722
+      - bpSubtitle:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =22
+            Size: =10
+            Text: ="The Governance Advisor recommends; the board's rule decides whether a person must look. Live from Dataverse (demo data)."
+            Width: =800
+            X: =24
+            Y: =48
+      - bpRouteHint:
+          Control: Label@2.5.1
+          Properties:
+            Color: =ColorValue("#5c5c5c")
+            Height: =22
+            Size: =9
+            Text: |-
+              ="Board rule: auto-approve only if low risk, owner named, public/internal data, no people decisions, no duplicate."
+            Width: =660
+            X: =40
+            Y: =220
