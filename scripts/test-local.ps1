@@ -83,7 +83,7 @@ try {
         & pwsh -NoProfile -File (Join-Path $root 'power-platform\scripts\Test-NativeAuthorityServerLocal.ps1') -DotNetPath $dotnet.Source
         if ($LASTEXITCODE -ne 0) { $failures.Add('dotnet:native-authority') }
     } else {
-        Write-Warning '.NET SDK 11 not found; C# plug-in tests were not run (the CI workflow runs them).'
+        Write-Warning '.NET SDK 11 not found; C# plug-in tests were not run. Install .NET SDK 11 to run them.'
     }
 
     $files = @(Get-ChildItem -LiteralPath $root -Filter '*.ps1' -Recurse -File |

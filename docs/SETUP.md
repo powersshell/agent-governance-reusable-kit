@@ -698,9 +698,8 @@ makes the decision.
 | Workbench | Step 6c `Verify` and `Read-WorkSurfaceRuntime.ps1` | Yes (read-only) |
 | Curator | Copilot Studio test pane: ask for a duplicate review and a classification | Yes |
 
-CI runs the same offline tests on every pull request
-(`.github/workflows/validation.yml`). To run them before every local commit,
-use `git config core.hooksPath .githooks`.
+To run the offline tests automatically before every local commit, use
+`git config core.hooksPath .githooks`.
 
 ---
 

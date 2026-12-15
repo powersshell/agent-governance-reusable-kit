@@ -99,7 +99,6 @@ scripts/
   Build-KitSolution.ps1            Builds the solution zips and pac settings files
   New-ConfiguredKit.ps1            Writes a copy of the kit with your values filled in
   test-local.ps1                   Runs every offline test
-.github/workflows/validation.yml   CI: the same offline tests + .NET build
 .githooks/pre-commit               Optional: run the offline tests before each commit
 ```
 
