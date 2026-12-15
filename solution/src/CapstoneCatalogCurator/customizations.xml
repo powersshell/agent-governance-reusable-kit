@@ -2,7 +2,7 @@
   <Entities></Entities>
   <Roles></Roles>
   <Workflows>
-    <Workflow WorkflowId="{e0e0e0e0-0000-4000-8000-000000000024}" Name="Capstone Curator Registry Lookup" Description="Draft only: read-only Agent 365 Registry lookup. Do not publish until the existing connection is verified and the bounded evidence response is complete.">
+    <Workflow WorkflowId="{e0e0e0e0-0000-4000-8000-000000000024}" Name="Governance Advisor Registry Lookup" Description="Draft only: read-only Agent 365 Registry lookup. Do not publish until the existing connection is verified and the bounded evidence response is complete.">
       <JsonFileName>/Workflows/CapstoneCuratorRegistryLookup-E0E0E0E0-0000-4000-8000-000000000024.json</JsonFileName>
       <Type>1</Type>
       <Subprocess>0</Subprocess>
@@ -25,7 +25,7 @@
       <ModernFlowType>1</ModernFlowType>
       <PrimaryEntity>none</PrimaryEntity>
       <LocalizedNames>
-        <LocalizedName languagecode="1033" description="Capstone Curator Registry Lookup" />
+        <LocalizedName languagecode="1033" description="Governance Advisor Registry Lookup" />
       </LocalizedNames>
       <Descriptions>
         <Description languagecode="1033" description="Draft only: read-only Agent 365 Registry lookup. Do not publish until the existing connection is verified and the bounded evidence response is complete." />
@@ -44,7 +44,7 @@
     <Connector>
       <connectorid>e0e0e0e0-0000-4000-8000-000000000026</connectorid>
       <description>Read-only raw Registry operations. A list response is one page, not a complete catalog. The continuation header requires the companion connector script; never use it with a codeless connector.</description>
-      <displayname>Capstone Registry Read</displayname>
+      <displayname>Agent Registry Read</displayname>
       <iconbrandcolor>#007ee5</iconbrandcolor>
       <name>new_capstone-20registry-20read</name>
       <connectortype>1</connectortype>
@@ -56,7 +56,7 @@
     <Connector>
       <connectorid>e0e0e0e0-0000-4000-8000-000000000027</connectorid>
       <description>Read-only Defender agent evidence. Separate bounded inventory and validated exact-source lookup; native indicators do not establish overall risk, protection or complete coverage.</description>
-      <displayname>Capstone Defender Read</displayname>
+      <displayname>Agent Defender Read</displayname>
       <iconbrandcolor>#007ee5</iconbrandcolor>
       <name>new_capstone-20defender-20read</name>
       <connectortype>1</connectortype>
@@ -70,7 +70,7 @@
     <Connector>
       <connectorid>e0e0e0e0-0000-4000-8000-000000000046</connectorid>
       <description>Three constrained audit-query operations. Latest reads one exact-name saved snapshot using unverified server OData options; no arbitrary query, URI, time window, name, content or inventory operation.</description>
-      <displayname>Capstone Purview Read</displayname>
+      <displayname>Agent Purview Read</displayname>
       <iconbrandcolor>#5C2D91</iconbrandcolor>
       <name>cap_capstone-20purview-20read</name>
       <connectortype>1</connectortype>
@@ -132,7 +132,7 @@
   </AIModels>
   <connectionreferences>
     <connectionreference connectionreferencelogicalname="cap_CapstoneCuratorRegistryRead">
-      <connectionreferencedisplayname>Capstone Curator Registry Read</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Advisor Registry Read</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_new-5fcapstone-20registry-20read-5fe0e0e0e000000043</connectorid>
       <customconnectorid>
         <connectorid>e0e0e0e0-0000-4000-8000-000000000026</connectorid>
@@ -143,7 +143,7 @@
       <statuscode>1</statuscode>
     </connectionreference>
     <connectionreference connectionreferencelogicalname="cap_CuratorConfigurationRead">
-      <connectionreferencedisplayname>Capstone Curator Configuration Read</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Advisor Configuration Read</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
       <iscustomizable>1</iscustomizable>
       <promptingbehavior>0</promptingbehavior>
@@ -151,7 +151,7 @@
       <statuscode>1</statuscode>
     </connectionreference>
     <connectionreference connectionreferencelogicalname="cap_CuratorDefenderRead">
-      <connectionreferencedisplayname>Capstone Curator Defender Read</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Advisor Defender Read</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_new-5fcapstone-20defender-20read-5fe0e0e0e000000043</connectorid>
       <customconnectorid>
         <connectorid>e0e0e0e0-0000-4000-8000-000000000027</connectorid>
@@ -162,7 +162,7 @@
       <statuscode>1</statuscode>
     </connectionreference>
     <connectionreference connectionreferencelogicalname="cap_CuratorPurviewRead">
-      <connectionreferencedisplayname>Capstone Curator Purview Read</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Advisor Purview Read</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_capstone-20purview-20read-5fe0e0e0e000000043-5fe0e0e0e000000044</connectorid>
       <customconnectorid>
         <connectorid>e0e0e0e0-0000-4000-8000-000000000046</connectorid>

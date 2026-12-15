@@ -187,9 +187,9 @@ than that person has.
 
 | Connector | What it reads (Microsoft Graph) | Permission on its app registration (delegated) | The signed-in person also needs |
 | --- | --- | --- | --- |
-| **Registry Read** | Agent 365 catalog: [`GET /v1.0/copilot/admin/catalog/packages`](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list) | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 licence in the tenant |
-| **Defender Read** | Defender advanced hunting: [`POST /v1.0/security/runHuntingQuery`](https://learn.microsoft.com/graph/api/security-security-runhuntingquery) ([`AgentsInfo`](https://learn.microsoft.com/defender-xdr/advanced-hunting-agentsinfo-table) table) | `ThreatHunting.Read.All` | Access to advanced hunting in Microsoft Defender, for example the Security Reader role |
-| **Purview Read** | Purview audit search: [`/v1.0/security/auditLog/queries`](https://learn.microsoft.com/graph/api/security-auditcoreroot-post-auditlogqueries) | `AuditLogsQuery.Read.All` | Permission to search the audit log in Microsoft Purview, for example the Audit Reader role |
+| **Agent Registry Read** | Agent 365 catalog: [`GET /v1.0/copilot/admin/catalog/packages`](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list) | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 licence in the tenant |
+| **Agent Defender Read** | Defender advanced hunting: [`POST /v1.0/security/runHuntingQuery`](https://learn.microsoft.com/graph/api/security-security-runhuntingquery) ([`AgentsInfo`](https://learn.microsoft.com/defender-xdr/advanced-hunting-agentsinfo-table) table) | `ThreatHunting.Read.All` | Access to advanced hunting in Microsoft Defender, for example the Security Reader role |
+| **Agent Purview Read** | Purview audit search: [`/v1.0/security/auditLog/queries`](https://learn.microsoft.com/graph/api/security-auditcoreroot-post-auditlogqueries) | `AuditLogsQuery.Read.All` | Permission to search the audit log in Microsoft Purview, for example the Audit Reader role |
 
 Global Administrator covers all three, but for real use give the connection
 owner only the roles in the last column.
@@ -249,9 +249,9 @@ the connector after import):
    Output in `.local-data\solution-build`: a `.zip` and a `.settings.json` for
    each solution.
 
-4. **Import, in this order:** the Workbench solution
-   (`CapstoneDiscoveryReviewProof`) first, then the Advisor solution
-   (`CapstoneCatalogCurator`). Either:
+4. **Import, in this order:** the **Agent Governance Workbench** solution
+   (`CapstoneDiscoveryReviewProof`) first, then the **Agent Governance
+   Advisor** solution (`CapstoneCatalogCurator`). Either:
    - In the browser: [Power Apps](https://make.powerapps.com) > **Solutions** >
      **Import solution**, choose the zip, and pick or create connections when asked.
    - Or with the [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction):
@@ -337,10 +337,10 @@ The `AgentsInfo` table is in preview, and its column names may change.
   into a clean environment**. Use a sandbox environment first.
 - The kit was built and tested with one account in every role. Split roles
   across people before any real use.
-- Inside Power Platform, the components keep their original technical names,
-  which start with "Capstone" (for example the solution
-  `CapstoneDiscoveryReviewProof` and the app *Capstone Governance Workbench*).
-  Search for the words used in this README, such as "Native Review".
+- Display names are plain, but some internal names still start with
+  "Capstone" (solution unique names such as `CapstoneDiscoveryReviewProof`,
+  connector IDs, and the five security roles). They are left unchanged
+  because other parts depend on them. See [solution/README.md](solution/README.md).
 
 ## References
 

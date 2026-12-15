@@ -13477,7 +13477,7 @@
     </Role>
   </Roles>
   <Workflows>
-    <Workflow WorkflowId="{e0e0e0e0-0000-4000-8000-000000000018}" Name="Capstone Workbench - Native Review" Description="Private single-operator demo review; Task projections are non-authoritative. Keep Off except during separately approved execution.">
+    <Workflow WorkflowId="{e0e0e0e0-0000-4000-8000-000000000018}" Name="Governance Workbench - Native Review" Description="Private single-operator demo review; Task projections are non-authoritative. Keep Off except during separately approved execution.">
       <JsonFileName>/Workflows/CapstoneWorkbench-NativeReview-E0E0E0E0-0000-4000-8000-000000000018.json</JsonFileName>
       <Type>1</Type>
       <Subprocess>0</Subprocess>
@@ -13500,7 +13500,7 @@
       <ModernFlowType>0</ModernFlowType>
       <PrimaryEntity>none</PrimaryEntity>
       <LocalizedNames>
-        <LocalizedName languagecode="1033" description="Capstone Workbench - Native Review" />
+        <LocalizedName languagecode="1033" description="Governance Workbench - Native Review" />
       </LocalizedNames>
       <Descriptions>
         <Description languagecode="1033" description="Private single-operator demo review; Task projections are non-authoritative. Keep Off except during separately approved execution." />
@@ -14460,7 +14460,7 @@
       <IsCdsUpgraded>0</IsCdsUpgraded>
       <GalleryItemId xsi:nil="true"></GalleryItemId>
       <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
-      <DisplayName>Capstone Governance Workbench</DisplayName>
+      <DisplayName>Governance Workbench</DisplayName>
       <Description></Description>
       <CommitMessage></CommitMessage>
       <Publisher></Publisher>
@@ -14486,7 +14486,7 @@
   </CanvasApps>
   <connectionreferences>
     <connectionreference connectionreferencelogicalname="cap_DiscoveryMakerDataverse">
-      <connectionreferencedisplayname>Capstone Discovery maker Dataverse</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Workbench maker Dataverse</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
       <description>Bounded pilot metadata/own-observation path; no approval authority.</description>
       <iscustomizable>1</iscustomizable>
@@ -14495,7 +14495,7 @@
       <statuscode>1</statuscode>
     </connectionreference>
     <connectionreference connectionreferencelogicalname="cap_sharedapprovals_9b61d">
-      <connectionreferencedisplayname>Standard approvals CapstoneDiscoveryReviewProof-9b61d</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Workbench maker approvals</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_approvals</connectorid>
       <iscustomizable>1</iscustomizable>
       <promptingbehavior>0</promptingbehavior>
@@ -14503,7 +14503,7 @@
       <statuscode>1</statuscode>
     </connectionreference>
     <connectionreference connectionreferencelogicalname="cap_UnattendedReviewMakerCopilotStudio">
-      <connectionreferencedisplayname>Capstone Unattended Review maker Copilot Studio</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Workbench maker Copilot Studio</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_microsoftcopilotstudio</connectorid>
       <description>Wonda-owned Copilot Studio reference for the approved Off-only unattended review draft. No activation or runtime authorization.</description>
       <iscustomizable>1</iscustomizable>
@@ -14512,7 +14512,7 @@
       <statuscode>1</statuscode>
     </connectionreference>
     <connectionreference connectionreferencelogicalname="cap_WorkbenchAdvisor">
-      <connectionreferencedisplayname>Capstone Workbench Advisor (Copilot Studio)</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Workbench Advisor (Copilot Studio)</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_microsoftcopilotstudio</connectorid>
       <description>Lets the Native Review flow ask the Governance Advisor for a recommendation.</description>
       <iscustomizable>1</iscustomizable>
@@ -14521,7 +14521,7 @@
       <statuscode>1</statuscode>
     </connectionreference>
     <connectionreference connectionreferencelogicalname="cap_WorkbenchApprovals">
-      <connectionreferencedisplayname>Capstone Workbench Standard Approvals</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Workbench Standard Approvals</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_approvals</connectorid>
       <description>Existing explicitly approved setup-owned connection; staging sends no requests.</description>
       <iscustomizable>1</iscustomizable>
@@ -14530,7 +14530,7 @@
       <statuscode>1</statuscode>
     </connectionreference>
     <connectionreference connectionreferencelogicalname="cap_WorkbenchDataverse">
-      <connectionreferencedisplayname>Capstone Workbench Dataverse</connectionreferencedisplayname>
+      <connectionreferencedisplayname>Governance Workbench Dataverse</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
       <description>Dedicated workbench demo binding; no protected authority operations.</description>
       <iscustomizable>1</iscustomizable>

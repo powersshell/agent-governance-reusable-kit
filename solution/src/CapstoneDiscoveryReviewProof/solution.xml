@@ -2,7 +2,7 @@
   <SolutionManifest>
     <UniqueName>CapstoneDiscoveryReviewProof</UniqueName>
     <LocalizedNames>
-      <LocalizedName description="CapstoneDiscoveryReviewProof" languagecode="1033" />
+      <LocalizedName description="Agent Governance Workbench" languagecode="1033" />
     </LocalizedNames>
     <Descriptions />
     <Version>1.0</Version>
@@ -105,7 +105,7 @@
         <Required type="1" schemaName="bot" displayName="Agent" solution="PowerVirtualAgents (2026.9.3.23439196)">
           <package appName="CCI Bots" version="2026.9.3.23439196">msdynce_CustomerCareIntelligenceBots_Anchor (2026.9.3.23439196)</package>
         </Required>
-        <Dependent type="29" displayName="Capstone Workbench - Native Review" id="{e0e0e0e0-0000-4000-8000-000000000018}" />
+        <Dependent type="29" displayName="Governance Workbench - Native Review" id="{e0e0e0e0-0000-4000-8000-000000000018}" />
       </MissingDependency>
     </MissingDependencies>
   </SolutionManifest>

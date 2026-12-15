@@ -1,17 +1,22 @@
 # Power Platform solutions
 
 This folder holds the components as **two unmanaged Power Platform solutions
-in source form**. They keep their original technical names, which start with
-"Capstone". `scripts\Build-KitSolution.ps1`
+in source form**. `scripts\Build-KitSolution.ps1`
 turns each folder under `src\` into a zip file you can import.
 
-| Solution | What is inside |
+| Solution (display name / unique name) | What is inside |
 | --- | --- |
-| `CapstoneDiscoveryReviewProof` | The **Capstone Governance Workbench** canvas app (the dashboard), the **Capstone Workbench - Native Review** approval flow (Approvals, 30-minute timeout), the governance Dataverse tables and forms, 5 security roles, connection references and environment variables. |
-| `CapstoneCatalogCurator` | The **Agent Governance Advisor** agent (Copilot Studio) with its instructions and topics, the **Capstone Curator Registry Lookup** flow, 3 read-only custom connectors (Agent Registry, Defender, Purview), connection references and environment variables. |
+| **Agent Governance Workbench** / `CapstoneDiscoveryReviewProof` | The **Governance Workbench** canvas app (the dashboard), the **Governance Workbench - Native Review** approval flow (Approvals, 30-minute timeout), the governance Dataverse tables and forms, 5 security roles, connection references and environment variables. |
+| **Agent Governance Advisor** / `CapstoneCatalogCurator` | The **Agent Governance Advisor** agent (Copilot Studio) with its instructions and topics, the **Governance Advisor Registry Lookup** flow, 3 read-only custom connectors (Agent Registry Read, Agent Defender Read, Agent Purview Read), connection references and environment variables. |
 
-Import **CapstoneDiscoveryReviewProof first**, then **CapstoneCatalogCurator**.
+Import the **Workbench solution first**, then the **Advisor solution**.
 The full steps are in the [main README](../README.md#deploy-it).
+
+Display names are plain, but some internal names still start with "Capstone":
+the solution unique names, folder and file names, connector IDs, the `cap_`
+table prefix and the five security role names. Other parts depend on those
+exact names (the setup script, for example, derives role IDs from the role
+names), so they are deliberately unchanged.
 
 Every tenant, environment, record and connection ID in `src\` is an example
 placeholder. `scripts\New-ConfiguredKit.ps1` swaps them for your values before

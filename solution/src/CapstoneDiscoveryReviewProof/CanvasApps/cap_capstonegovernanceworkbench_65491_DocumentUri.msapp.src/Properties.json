@@ -120,7 +120,7 @@
   "LocalConnectionReferences": "{}",
   "LocalDatabaseReferences": "{\r\n  \"default.cds\": {\r\n    \"dataSources\": {\r\n      \"Tasks\": {\r\n        \"entitySetName\": \"tasks\",\r\n        \"logicalName\": \"task\"\r\n      }\r\n    },\r\n    \"instanceUrl\": \"https://example-org.crm.dynamics.com/\",\r\n    \"environmentVariableName\": \"\",\r\n    \"state\": \"Configured\",\r\n    \"webApiVersion\": \"v9.0\"\r\n  }\r\n}",
   "ManualOfflineProfileId": "",
-  "Name": "Capstone Governance Workbench",
+  "Name": "Governance Workbench",
   "OriginatingVersion": "1.349",
   "ParserErrorCount": 0,
   "ShowStatusBar": false

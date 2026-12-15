@@ -1,7 +1,7 @@
 <botcomponent schemaname="cap_catalogcurator_20261208.action.CapstoneCuratorRegistryLookup">
   <componenttype>9</componenttype>
   <iscustomizable>0</iscustomizable>
-  <name>Capstone Curator Registry Lookup</name>
+  <name>Governance Advisor Registry Lookup</name>
   <parentbotid>
     <schemaname>cap_catalogcurator_20261208</schemaname>
   </parentbotid>

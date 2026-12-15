@@ -653,7 +653,7 @@
                             "checks": "@outputs('Policy_checks')",
                             "advisor": "@outputs('Advisor_recommendation')",
                             "outcome": "Auto-approved (board policy)",
-                            "appliedBy": "Capstone Workbench - Native Review flow",
+                            "appliedBy": "Governance Workbench - Native Review flow",
                             "flowRunId": "@workflow()?['run']?['name']",
                             "evaluatedAt": "@outputs('Policy_evaluation')?['evaluatedAt']"
                           }
