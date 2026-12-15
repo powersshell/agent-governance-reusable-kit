@@ -1,11 +1,10 @@
 {
   "_readme": [
     "Copy this file to config/environment.json (git-ignored) and replace every value \"<...>\" with your own.",
-    "'example' is the placeholder that appears in the kit's scripts, tests and docs. Do not edit it.",
-    "Then run: pwsh -File scripts/New-ConfiguredKit.ps1  (writes a configured copy under .local-data/configured-kit).",
-    "Values that you have not created yet (for example the Curator bot ID) can be filled in later; re-render after each change.",
-    "Keys marked 'packaged' are fixed by the Power Platform solution package in solution/src; leave them as '<...>' unless you rebuilt that component yourself.",
-    "Keys marked 'optional' can stay as '<...>' when you do not use that feature; the example value is then kept.",
+    "The \"example\" value is the placeholder used in the solution files. Do not edit it.",
+    "Then run: pwsh -File scripts/New-ConfiguredKit.ps1  (writes a personalised copy under .local-data/configured-kit).",
+    "Keys marked \"packaged\" are fixed by the solution package; leave them as \"<...>\".",
+    "Keys marked \"optional\" can stay as \"<...>\"; the example value is then kept.",
     "Never put passwords, client secrets or tokens in this file. None of the keys below is a secret."
   ],
   "values": {
@@ -13,11 +12,6 @@
       "example": "e0e0e0e0-0000-4000-8000-000000000001",
       "value": "<TENANT_ID>",
       "description": "Microsoft Entra tenant ID"
-    },
-    "SUBSCRIPTION_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000002",
-      "value": "<SUBSCRIPTION_ID>",
-      "description": "Azure subscription used for Az PowerShell / Azure CLI context checks"
     },
     "POWER_PLATFORM_ENVIRONMENT_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000003",
@@ -44,91 +38,11 @@
       "value": "<DATAVERSE_BUSINESS_UNIT_ID>",
       "description": "Dataverse root business unit ID"
     },
-    "MAKER_OBJECT_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000008",
-      "value": "<MAKER_OBJECT_ID>",
-      "description": "Entra object ID of the maker who owns the source agents"
-    },
-    "MAKER_DATAVERSE_USER_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000009",
-      "value": "<MAKER_DATAVERSE_USER_ID>",
-      "description": "Dataverse systemuserid of the maker"
-    },
-    "PILOT_SECURITY_GROUP_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000010",
-      "value": "<PILOT_SECURITY_GROUP_ID>",
-      "description": "Entra security group that is allowed to use the pilot agents"
-    },
-    "TEAMS_TEAM_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000011",
-      "value": "<TEAMS_TEAM_ID>",
-      "description": "Microsoft Teams team that receives review notifications"
-    },
-    "SOURCE_AGENT_1_BOT_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000012",
-      "value": "<SOURCE_AGENT_1_BOT_ID>",
-      "description": "First source (governed) Copilot Studio agent bot ID"
-    },
-    "SOURCE_AGENT_2_BOT_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000013",
-      "value": "<SOURCE_AGENT_2_BOT_ID>",
-      "description": "Second source (governed) Copilot Studio agent bot ID"
-    },
-    "DISCOVERY_BOT_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000014",
-      "value": "<DISCOVERY_BOT_ID>",
-      "description": "Copilot Studio agent that hosts the discovery tool/flow"
-    },
-    "CATALOG_CURATOR_BOT_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000015",
-      "value": "<CATALOG_CURATOR_BOT_ID>",
-      "description": "Catalog Curator agent bot ID (created in Copilot Studio)"
-    },
-    "GOVERNANCE_SOLUTION_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000016",
-      "value": "<GOVERNANCE_SOLUTION_ID>",
-      "description": "Unmanaged solution that holds the governance tables/flows"
-    },
-    "SOLUTION_PUBLISHER_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000017",
-      "value": "<SOLUTION_PUBLISHER_ID>",
-      "description": "Publisher of the governance solution (prefix cap)"
-    },
     "WORKBENCH_REVIEW_FLOW_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000018",
       "value": "<WORKBENCH_REVIEW_FLOW_ID>",
       "description": "Workbench review (approval) cloud flow workflow ID",
       "packaged": true
-    },
-    "WORKBENCH_APP_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000019",
-      "value": "<WORKBENCH_APP_ID>",
-      "description": "Workbench canvas app ID"
-    },
-    "WORKBENCH_DATAVERSE_CONNECTION_REFERENCE_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000020",
-      "value": "<WORKBENCH_DATAVERSE_CONNECTION_REFERENCE_ID>",
-      "description": "Connection reference (Dataverse) used by the review flow"
-    },
-    "WORKBENCH_SECOND_CONNECTION_REFERENCE_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000021",
-      "value": "<WORKBENCH_SECOND_CONNECTION_REFERENCE_ID>",
-      "description": "Second connection reference used by the review flow (see Invoke-WorkSurfaceReviewStaging.ps1)"
-    },
-    "DATAVERSE_CONNECTION_SUFFIX": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000022",
-      "value": "<DATAVERSE_CONNECTION_SUFFIX>",
-      "description": "GUID part of the shared Dataverse connection name (shared-commondataser-<GUID>)"
-    },
-    "APPROVALS_CONNECTION_SUFFIX": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000023",
-      "value": "<APPROVALS_CONNECTION_SUFFIX>",
-      "description": "GUID part of the shared Approvals connection name (shared-approvals-<GUID>)"
-    },
-    "WORKBENCH_APPROVALS_CONNECTION_ID": {
-      "example": "e0e0e0e0000040008000000000000040",
-      "value": "<WORKBENCH_APPROVALS_CONNECTION_ID>",
-      "description": "Name (32 hex characters, no hyphens) of the existing Approvals connection the review flow uses. Find it in Power Automate > Connections > the connection's URL."
     },
     "CURATOR_CLASSIFICATION_FLOW_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000024",
@@ -164,16 +78,6 @@
       "value": "<DEFENDER_CONNECTOR_APP_CLIENT_ID>",
       "description": "Entra app (client) ID behind the Defender connector"
     },
-    "REGISTRY_CONNECTION_NAME": {
-      "example": "e0e0e0e0-0000-4000-8000-0000-00000041",
-      "value": "<REGISTRY_CONNECTION_NAME>",
-      "description": "Name of the Registry custom-connector connection (Power Automate > Connections; the platform format is 8-4-4-4-8 hex)"
-    },
-    "DEFENDER_CONNECTION_NAME": {
-      "example": "e0e0e0e0-0000-4000-8000-0000-00000042",
-      "value": "<DEFENDER_CONNECTION_NAME>",
-      "description": "Name of the Defender custom-connector connection (same format as REGISTRY_CONNECTION_NAME)"
-    },
     "CUSTOM_CONNECTOR_API_SUFFIX": {
       "example": "e0e0e0e000000043",
       "value": "<CUSTOM_CONNECTOR_API_SUFFIX>",
@@ -186,46 +90,11 @@
       "description": "Second 16-hex suffix on the Purview audit connector API name (optional; only if you use the Purview feed)",
       "packaged": true
     },
-    "CURATOR_SOLUTION_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000030",
-      "value": "<CURATOR_SOLUTION_ID>",
-      "description": "Solution that contains the Curator agent and flows"
-    },
-    "AUDIT_TABLE_METADATA_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000031",
-      "value": "<AUDIT_TABLE_METADATA_ID>",
-      "description": "Metadata ID of the authority audit table (created by Invoke-NativeAuthorityAuthoring.ps1)"
-    },
-    "AUDIT_LOOKUP_ATTRIBUTE_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000032",
-      "value": "<AUDIT_LOOKUP_ATTRIBUTE_ID>",
-      "description": "Metadata ID of the audit lookup column"
-    },
-    "AUDIT_RELATIONSHIP_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000033",
-      "value": "<AUDIT_RELATIONSHIP_ID>",
-      "description": "Metadata ID of the audit relationship"
-    },
-    "BOARD_TABLE_METADATA_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000034",
-      "value": "<BOARD_TABLE_METADATA_ID>",
-      "description": "Metadata ID of the board decision table"
-    },
-    "OBSERVED_TABLE_METADATA_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000035",
-      "value": "<OBSERVED_TABLE_METADATA_ID>",
-      "description": "Metadata ID referenced in a generator comment"
-    },
-    "POLICY_RECEIPT_TABLE_METADATA_ID": {
-      "example": "e0e0e0e0-0000-4000-8000-000000000036",
-      "value": "<POLICY_RECEIPT_TABLE_METADATA_ID>",
-      "description": "Metadata ID of the policy schema table checked by Invoke-PolicySchemaStaging.ps1"
-    },
     "BOARD_ROLE_ID": {
       "example": "e412ec1c-1252-5cad-ae57-20a63071f76f",
       "value": "<DERIVED>",
       "derived": true,
-      "description": "Do not set. Computed by New-ConfiguredKit.ps1 as uuid5(TENANT_ID, POWER_PLATFORM_ENVIRONMENT_ID + ':' + DATAVERSE_BUSINESS_UNIT_ID + ':Capstone Authority Scope Submitter'), the same rule prepare_native_authority_backend.py uses."
+      "description": "Do not set. Computed by New-ConfiguredKit.ps1 as uuid5(TENANT_ID, POWER_PLATFORM_ENVIRONMENT_ID + ':' + DATAVERSE_BUSINESS_UNIT_ID + ':Capstone Authority Scope Submitter')."
     },
     "PURVIEW_CONFIDENTIAL_LABEL_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000038",
@@ -266,7 +135,7 @@
     "STANDING_POLICY_REVISION_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000050",
       "value": "<STANDING_POLICY_REVISION_ID>",
-      "description": "Row ID of the cap_standingpolicyrevision record that the review flow evaluates (create the row after importing the solution; see docs/SETUP.md step 5)"
+      "description": "Row ID of the cap_standingpolicyrevision record that the review flow evaluates (create the row after importing the solution; see README, After import, step 3)"
     },
     "REVIEWER_UPN": {
       "example": "reviewer@exampletenant.onmicrosoft.com",
@@ -320,6 +189,36 @@
       "value": "<DERIVED>",
       "derived": true,
       "description": "Do not set. Computed by New-ConfiguredKit.ps1 as uuid5(TENANT_ID, POWER_PLATFORM_ENVIRONMENT_ID + ':' + DATAVERSE_BUSINESS_UNIT_ID + ':Capstone Authority Preparation Reader'), the same rule as BOARD_ROLE_ID."
+    },
+    "DATAVERSE_CONNECTION_SUFFIX": {
+      "example": "e0e0e0e0-0000-4000-8000-000000000022",
+      "value": "<DATAVERSE_CONNECTION_SUFFIX>",
+      "description": "GUID part of the shared Dataverse connection name (shared-commondataser-<GUID>) (optional: binds the connection during import; otherwise pick it after import)",
+      "optional": true
+    },
+    "APPROVALS_CONNECTION_SUFFIX": {
+      "example": "e0e0e0e0-0000-4000-8000-000000000023",
+      "value": "<APPROVALS_CONNECTION_SUFFIX>",
+      "description": "GUID part of the shared Approvals connection name (shared-approvals-<GUID>) (optional: binds the connection during import; otherwise pick it after import)",
+      "optional": true
+    },
+    "WORKBENCH_APPROVALS_CONNECTION_ID": {
+      "example": "e0e0e0e0000040008000000000000040",
+      "value": "<WORKBENCH_APPROVALS_CONNECTION_ID>",
+      "description": "Name (32 hex characters, no hyphens) of the existing Approvals connection the review flow uses. Find it in Power Automate > Connections > the connection's URL. (optional: binds the connection during import; otherwise pick it after import)",
+      "optional": true
+    },
+    "REGISTRY_CONNECTION_NAME": {
+      "example": "e0e0e0e0-0000-4000-8000-0000-00000041",
+      "value": "<REGISTRY_CONNECTION_NAME>",
+      "description": "Name of the Registry custom-connector connection (Power Automate > Connections; the platform format is 8-4-4-4-8 hex) (optional: binds the connection during import; otherwise pick it after import)",
+      "optional": true
+    },
+    "DEFENDER_CONNECTION_NAME": {
+      "example": "e0e0e0e0-0000-4000-8000-0000-00000042",
+      "value": "<DEFENDER_CONNECTION_NAME>",
+      "description": "Name of the Defender custom-connector connection (same format as REGISTRY_CONNECTION_NAME) (optional: binds the connection during import; otherwise pick it after import)",
+      "optional": true
     }
   }
 }

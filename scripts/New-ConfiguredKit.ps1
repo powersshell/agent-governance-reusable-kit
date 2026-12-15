@@ -146,7 +146,4 @@ foreach ($relative in $files) {
 Write-Host "Configured copy written to $output ($changed files personalised, $($files.Count) files total)."
 foreach ($key in $derivedValues.Keys) { Write-Host "Derived ${key}: $($derivedValues[$key])" }
 if ($missing.Count) { Write-Warning ('Still using example values for: ' + ($missing -join ', ')) }
-Write-Warning ('Some Catalog Curator Set-*.ps1 scripts pin a SHA-256 of the exact flow shape they expect. ' +
-    'With your IDs the shape hash changes, so the first run stops and prints "Observed shape SHA-256". ' +
-    'Review the source flow, then update that constant in the configured copy. See docs/SETUP.md.')
-Write-Host 'Run the offline tests in the source kit (scripts\test-local.ps1), not in the configured copy.'
+Write-Host "Next: pwsh -File scripts\Build-KitSolution.ps1 -SourceDirectory `"$output\solution\src`""

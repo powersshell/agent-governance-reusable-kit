@@ -1,7 +1,7 @@
 {
   "_readme": [
     "Environment variables that the solution package adds to the cloud flows.",
-    "solution/tools/sanitize_solution_export.py (maintainers only) replaces the example value of each 'configKey' in the flow definitions with a reference to the variable.",
+    "The flow definitions read these variables instead of fixed IDs.",
     "scripts/Build-KitSolution.ps1 writes your value for each variable into the deployment settings file that pac solution import uses.",
     "None of these values is a secret."
   ],

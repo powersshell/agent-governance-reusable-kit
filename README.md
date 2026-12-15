@@ -1,170 +1,119 @@
 # Agent Governance Reusable Kit
 
-A starter kit for keeping AI agents under control in a Microsoft 365 tenant,
-also called "stopping agent sprawl". It contains the reusable scripts, agent
-definitions, Dataverse schema tooling and tests that came out of a working lab
-build. It does **not** contain any real tenant data. Every tenant, environment,
-object and record ID is an example placeholder that you replace with your own
-values (see [Configure your values](docs/SETUP.md#3-configure-your-values)).
+The working pieces from an agent-governance demo ("stopping agent sprawl") in a
+Microsoft 365 tenant, packaged so you can import them into your own Power
+Platform environment.
 
-> **Status:** this is a demo pattern, not a product. You deploy it in three
-> steps: fill in one config file, preview with `Deploy-Kit.ps1 -WhatIf`, then
-> run `Deploy-Kit.ps1`. It imports a Power Platform solution package and runs
-> the kit's guarded scripts in order. A few steps still need a person in a
-> portal (licences, admin consent, publishing, label policies, lifecycle
-> settings). The script and the setup guide mark these as ✋ **MANUAL**.
+It contains exactly what ran in the lab tenant:
 
-## What the kit does
+| Piece | What it does |
+| --- | --- |
+| **Agent Governance Advisor** (Copilot Studio agent) | You name one agent. The Advisor looks it up in the Microsoft 365 Agent Registry (and, if connected, Defender and Purview), checks it against the other known agents for possible duplicates, and explains its risk class: what data it touches, how autonomous it is, and whether it makes decisions about people. |
+| **Capstone Governance Workbench** (canvas app) | The dashboard. Shows agents that are waiting for review and the board's decisions, and lets a reviewer send a case for approval. Runs as a Power App or a private Teams tab. |
+| **Capstone Workbench - Native Review** (cloud flow) | The approval flow. Sends a Teams/Outlook approval to the reviewer and writes the decision back to Dataverse. If nobody answers in 30 minutes, the run ends and the request needs to be sent again. |
+| **Capstone Curator Registry Lookup** (cloud flow) | Called by the Advisor to read the Agent Registry through a read-only custom connector. |
+| **Purview pilot site script** (optional) | Creates a private, locked-down SharePoint site for testing sensitivity labels. See [`purview/`](purview/). |
 
-| Capability | What it gives you | Where |
-| --- | --- | --- |
-| **Discovery** | Builds an "off" Power Automate flow and Dataverse table that record which approved agents exist, and checks agent responses offline | [`discovery/`](discovery/) |
-| **Risk classification** | A Copilot Studio agent definition that applies a written AI-risk policy to an agent description | [`power-platform/risk-classifier/`](power-platform/risk-classifier/) |
-| **Catalog Curator** (duplicate review and classification) | A Copilot Studio agent that reads the Microsoft 365 Agent Registry (and, optionally, Defender and Purview evidence), finds possible duplicate agents and explains the risk class. Includes instructions, topics, custom connectors, flows and import scripts | [`power-platform/catalog-curator/`](power-platform/catalog-curator/) |
-| **Native authority / policy decision server** | A Dataverse plug-in (C#, .NET Framework 4.8) that makes the allow/hold/deny decision inside Dataverse, so no separate web service is needed. Includes the decision contract and more than 200 synthetic tests | [`azure/native-authority-server/`](azure/native-authority-server/) |
-| **Dataverse schema** | Generators and guarded runners that create the governance tables, relationships, security role and standing-policy schema | [`power-platform/generators/`](power-platform/generators/), [`power-platform/scripts/`](power-platform/scripts/) |
-| **Workbench review app and approval flow** | Generates the controls for a canvas "workbench" app (in a private Teams tab) and its Approvals-based review flow, then stages and enables them safely | [`power-platform/generators/`](power-platform/generators/), [`power-platform/scripts/`](power-platform/scripts/) |
-| **Purview classification** | Creates a private, locked-down pilot SharePoint site for labelled content and documents the label and policy setup | [`purview/`](purview/) |
-| **Lifecycle** | Handled by **native** features: Microsoft Entra lifecycle policies and Agent 365 admin actions (block, reassign or delete agents). There is no custom lifecycle bot | [`docs/SETUP.md`](docs/SETUP.md#10-native-lifecycle-entra--agent-365) |
+Lifecycle actions (block, reassign or delete an agent) use the **built-in**
+Microsoft Entra lifecycle policies and Agent 365 admin actions. The kit has no
+custom lifecycle bot.
 
-## Architecture
+> **Status:** a demo pattern, not a product. It contains no real tenant data:
+> every ID is an example placeholder that you replace with your own.
 
-```mermaid
-flowchart LR
-    subgraph M365["Microsoft 365 tenant"]
-        REG["Agent 365 / Agent Registry"]
-        DEF["Microsoft Defender<br/>(AI agent inventory)"]
-        PV["Microsoft Purview<br/>labels + audit"]
-        ENTRA["Microsoft Entra ID<br/>app registrations, groups,<br/>lifecycle policies"]
-        SP["SharePoint pilot site"]
-    end
-
-    subgraph PP["Power Platform environment (Dataverse)"]
-        CUR["Catalog Curator agent<br/>(Copilot Studio)"]
-        RISK["Risk Classifier agent<br/>(Copilot Studio)"]
-        DISC["Discovery flow (off by default)"]
-        DV[("Dataverse governance tables<br/>cases, policies, decisions")]
-        PLUG["Native authority plug-in<br/>(.NET 4.8, runs in Dataverse)"]
-        WB["Workbench canvas app<br/>(private Teams tab)"]
-        FLOW["Review flow<br/>(Approvals, 30 min timeout)"]
-    end
-
-    REG -- "custom connector (read)" --> CUR
-    DEF -- "custom connector (read)" --> CUR
-    PV -- "audit read" --> CUR
-    CUR --> RISK
-    DISC --> DV
-    WB -- "submit case" --> DV
-    DV --> FLOW
-    FLOW -- "approve / reject" --> DV
-    DV -- "every write checked by" --> PLUG
-    ENTRA -. "sign-in, connector apps,<br/>pilot group" .-> PP
-    PV -. "sensitivity label" .-> SP
-```
-
-The decision logic runs **inside Dataverse** as a plug-in, so the kit does not
-deploy an Azure web app, function or virtual machine. Azure's part is Microsoft
-Entra ID (sign-in, app registrations for the custom connectors, security
-groups and lifecycle policies) and the Az PowerShell / Azure CLI session the
-scripts use to get scoped tokens. Everything runs in the cloud; no local web
-server or `localhost` sign-in callback is needed.
-
-## Folder map
+## What is in the repo
 
 ```text
-azure/
-  DEPLOYMENT-PLAN.md               How the pieces are deployed, in order
-  native-authority-server/         Dataverse plug-in source + POLICY-DECISION-CONTRACT.md
-  native-authority-server-tests/   MSTest suite (.NET 11 SDK)
-config/
-  environment.template.json        Every value you must supply, with an example
-solution/
-  src/                             Power Platform solution package (source form):
-                                   tables, roles, workbench app, review flow,
-                                   Catalog Curator agent, custom connectors
-  environment-variables.json       Environment variables the package uses
-  connection-references.json       Connection references and the config keys that bind them
-  tools/                           Maintainer tool that cleans a solution export
-discovery/                         Discovery flow/table generators + tests
-docs/
-  SETUP.md                         Step-by-step beginner setup guide
-power-platform/
-  catalog-curator/                 Curator agent: drafts/, new-curator/ (agent, connectors, flows), scripts/
-  generators/                      Python generators for schema, workbench app and review flow
-  risk-classifier/                 Risk Classifier agent definitions (.mcs.yml)
-  scripts/                         Guarded PowerShell runners for Dataverse and the workbench
-purview/                           Pilot SharePoint site script, fixtures and notes
-scripts/
-  Deploy-Kit.ps1                   One script that deploys everything, phase by phase
-  Build-KitSolution.ps1            Builds the solution zips and pac settings files
-  New-ConfiguredKit.ps1            Writes a copy of the kit with your values filled in
-  test-local.ps1                   Runs every offline test
-.githooks/pre-commit               Optional: run the offline tests before each commit
+config/environment.template.json   the values you fill in (no secrets)
+scripts/New-ConfiguredKit.ps1      puts your values into a copy of the kit
+scripts/Build-KitSolution.ps1      turns the solution source into importable zips
+solution/src/                      the two Power Platform solutions (source form)
+purview/                           optional pilot-site script and its offline test
 ```
 
-## Prerequisites (short version)
+See [`solution/README.md`](solution/README.md) for what each solution holds.
 
-- Windows 10/11 with **PowerShell 7.2+** and **Windows PowerShell 5.1**
-- **Python 3.11+**
-- **Az PowerShell** (`Az.Accounts`), **Azure CLI**, **Power Platform CLI (`pac`)**
-- **Pester 5.2.2+** and **powershell-yaml 0.4.11** (exact version; only for the offline tests)
-- **.NET SDK 11** (only to build and test the plug-in) and the .NET Framework 4.8 targeting pack
-- SharePoint Online Management Shell (only for the Purview site step)
-- A Power Platform environment **with Dataverse**, Copilot Studio, and the
-  admin roles and licences listed in [docs/SETUP.md](docs/SETUP.md#1-what-you-need)
+## Before you start
 
-## Quick start
+- A Power Platform environment **with Dataverse**, and rights to import
+  solutions (System Administrator or System Customizer).
+- Copilot Studio and Power Apps/Power Automate licences for the person
+  importing and using it. The Advisor's flows use the Dataverse and Approvals
+  connectors.
+- To read the Agent Registry, Defender or Purview: an Entra app registration for
+  each custom connector you plan to use, with admin consent for its read-only
+  permissions.
+- PowerShell 7.2 or later on Windows, macOS or Linux. Nothing runs on
+  `localhost`; all sign-in happens in the Microsoft cloud portals.
 
-```powershell
-# 1. Prove the kit works on your machine (offline, no sign-in)
-pwsh -NoProfile -File .\scripts\test-local.ps1
+## Deploy it
 
-# 2. Fill in your values (config\environment.json is git-ignored)
-Copy-Item .\config\environment.template.json .\config\environment.json
-#    ...edit config\environment.json...
+1. **Fill in your values.** Copy `config\environment.template.json` to
+   `config\environment.json` (Git ignores this file) and replace each
+   `"<...>"`. Each key has a description and says where to find the value.
+   Keys marked `packaged` or `optional` can stay as `"<...>"`.
 
-# 3. Sign in to YOUR tenant with Azure CLI, Az PowerShell and pac, then preview.
-#    -WhatIf makes no calls and changes nothing. It lists missing values and
-#    the manual steps.
-pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1 -WhatIf
+2. **Make your personalised copy.**
 
-# 4. Deploy. It stops at the first problem; fix it, then rerun with -Resume.
-pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1
-pwsh -NoProfile -File .\scripts\Deploy-Kit.ps1 -Resume
-```
+   ```powershell
+   pwsh -File .\scripts\New-ConfiguredKit.ps1
+   ```
 
-`Deploy-Kit.ps1` runs five phases in order and checks the tenant before each one:
+   This writes a copy to `.local-data\configured-kit` with the placeholders
+   replaced by your values. The original files are not changed.
 
-| Phase | What it does |
-| --- | --- |
-| `Preflight` | Checks your values, writes a configured copy, checks Azure CLI and Az PowerShell are on your tenant and subscription |
-| `EntraApps` | Creates the Registry and Defender connector app registrations |
-| `SolutionImport` | Builds the [solution package](solution/README.md) with your values and imports it with `pac` |
-| `PurviewSite` | Creates the locked-down pilot SharePoint site |
-| `Validate` | Read-only checks |
+3. **Build the zips.**
 
-Use `-Phase` to run only some phases, and `-SolutionImportedManually` if you
-imported the zips yourself in Power Apps. After each phase it prints the ✋
-**MANUAL** steps for that phase. The full step-by-step guide, including a
-manual path that runs each script yourself, is in [docs/SETUP.md](docs/SETUP.md).
-## Safety rules built into the scripts
+   ```powershell
+   pwsh -File .\scripts\Build-KitSolution.ps1 -SourceDirectory .\.local-data\configured-kit\solution\src
+   ```
 
-- **Check the tenant first.** Every cloud runner checks the tenant, the
-  signed-in object ID and the token audience before calling an API, and stops if
-  anything differs. Run the [context checks](docs/SETUP.md#2-check-you-are-in-the-right-tenant)
-  yourself as well.
-- **Preview first.** `Deploy-Kit.ps1 -WhatIf` shows the plan without any calls.
-- **Read-only by default.** The individual scripts write only with an explicit `-Authorize...` switch and,
-  for later phases, the SHA-256 of the receipt you reviewed.
-- **No blind retries.** Each write has a single-use reservation and a receipt
-  under `.local-data\`. If a run stops halfway, reconcile it using the receipt;
-  do not rerun.
-- **No secrets in files.** Tokens are only held in memory, and receipts store
-  IDs and hashes, not content.
+   Output in `.local-data\solution-build`: a `.zip` and a `.settings.json` for
+   each solution.
+
+4. **Import, in this order:** `CapstoneDiscoveryReviewProof` first, then
+   `CapstoneCatalogCurator`. Either:
+   - In the browser: [Power Apps](https://make.powerapps.com) > **Solutions** >
+     **Import solution**, choose the zip, and pick or create connections when asked.
+   - Or with the [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction):
+
+     ```powershell
+     pac solution import --path .local-data\solution-build\CapstoneDiscoveryReviewProof.zip `
+         --settings-file .local-data\solution-build\CapstoneDiscoveryReviewProof.settings.json
+     ```
+
+## After import (manual steps)
+
+1. **Connections.** In each solution, open **Connection references** and pick
+   a connection for any that are empty (Dataverse, Approvals, and the custom
+   connectors you use).
+2. **Custom connectors.** Open each one, check the host and API name, and enter
+   your app registration's client ID and secret. Secrets are never stored in
+   this repo.
+3. **Standing policy row.** The Workbench needs one active row in the
+   *Standing Policy Revision* table. Create it in the table, then put its row ID
+   in the `cap_KitStandingPolicyRevisionId` environment variable.
+4. **Turn on the flows.** Turn on *Capstone Workbench - Native Review* and
+   *Capstone Curator Registry Lookup*.
+5. **Security roles.** Give the reviewer the Workbench roles (in the demo one
+   person held every role).
+6. **Publish the Advisor.** In Copilot Studio, open *Agent Governance
+   Advisor*, check authentication, select **Publish**, and add it to Teams if
+   you want.
+7. **Share the Workbench** app with reviewers, or add it as a Teams tab.
+8. **Purview (optional).** Run the pilot-site script in [`purview/`](purview/),
+   then create the sensitivity label and label policy in the Microsoft Purview
+   portal.
+9. **Lifecycle.** Set Microsoft Entra lifecycle policies and use Agent 365
+   admin actions for block, reassign and delete.
+
+## Known limits
+
+- The zips are rebuilt from cleaned source and **have not yet been imported
+  into a clean environment**. Use a sandbox environment first.
+- The demo used one account for every role. Split roles across people before
+  any real use.
 
 ## Licence
 
-Released under the [MIT License](LICENSE).
-
-Microsoft product names are used only to describe compatibility. This kit is
-not a Microsoft product and is provided as is, without warranty.
+[MIT](LICENSE)

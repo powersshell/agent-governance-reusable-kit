@@ -6,7 +6,7 @@
 > `Initialize-PersonalCareSite.ps1`. The dated notes are background from the lab
 > build. This script creates and locks down the pilot SharePoint site only. The
 > sensitivity label, label policy and library defaults are **manual** steps in
-> the Microsoft Purview portal - see `docs/SETUP.md`, step 8.
+> the Microsoft Purview portal - see the main [README](../README.md#after-import-manual-steps).
 
 
 `Initialize-PersonalCareSite.ps1` runs only in **Windows PowerShell 5.1**
