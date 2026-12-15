@@ -333,7 +333,7 @@
             "RuleProviderType": "Unknown"
           },
           {
-            "InvariantScript": "\"Showing reviews since 14 Dec 2026 (demo period). Earlier test cases are hidden, not deleted.\"",
+            "InvariantScript": "\"Showing reviews since 14 Dec 2026. Earlier test cases are hidden, not deleted.\"",
             "Property": "Text",
             "RuleProviderType": "Unknown"
           },
@@ -7629,7 +7629,7 @@
                 "RuleProviderType": "Unknown"
               },
               {
-                "InvariantScript": "Set(varSelectedCase, LookUp(Tasks, Task = GUID(ThisItem.bcId))); If(varSelectedCase.Subject = \"Demo agent review | \" & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Navigate(scrCaseEvidence)",
+                "InvariantScript": "Set(varSelectedCase, LookUp(Tasks, Task = GUID(ThisItem.bcId))); If(varSelectedCase.Subject = \"Agent review | \" & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Navigate(scrCaseEvidence)",
                 "Property": "OnSelect",
                 "RuleProviderType": "Unknown"
               },
@@ -8036,7 +8036,7 @@
               },
               {
                 "Category": "Behavior",
-                "InvariantScript": "Set(varSelectedCase, LookUp(Tasks, Task = GUID(ThisItem.bcId))); If(varSelectedCase.Subject = \"Demo agent review | \" & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Navigate(scrCaseEvidence)",
+                "InvariantScript": "Set(varSelectedCase, LookUp(Tasks, Task = GUID(ThisItem.bcId))); If(varSelectedCase.Subject = \"Agent review | \" & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Navigate(scrCaseEvidence)",
                 "Property": "OnSelect",
                 "RuleProviderType": "Unknown"
               }

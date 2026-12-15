@@ -25,7 +25,7 @@ Screens:
           Properties:
             Height: =42
             Size: =15
-            Text: ="Private, single-operator demo. Native Approvals holds the decision; policy authority remains inactive."
+            Text: ="Single-operator setup. Native Approvals holds the decision; policy authority remains inactive."
             Width: =1280
             X: =40
             Y: =62
@@ -281,7 +281,7 @@ Screens:
                        If(Text(intake.contractVersion) <> "1",
                         "Intake unavailable: unsupported or missing contract version. Inspect the native case.",
                         "Case ID: " & Text(varSelectedCase.Task) & Char(10) &
-                    "Submission reference: " & Substitute(varSelectedCase.Subject, "Demo agent review | ", "") & Char(10) &
+                    "Submission reference: " & Substitute(varSelectedCase.Subject, "Agent review | ", "") & Char(10) &
                     "Maker source ID: " & Coalesce(Text(intake.sourceAgentId), "Not provided") & Char(10) &
                     "Snapshot source ID: " & Coalesce(Text(evidence.sourceSnapshot.botid), "Not captured") & Char(10) &
                     "Approval ID: " & Coalesce(Text(evidence.workflow.approvalId), "Not recorded in this case") & Char(10) &

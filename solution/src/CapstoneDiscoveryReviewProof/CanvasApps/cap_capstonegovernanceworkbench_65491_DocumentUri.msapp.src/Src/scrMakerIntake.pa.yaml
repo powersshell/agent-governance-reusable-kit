@@ -25,7 +25,7 @@ Screens:
           Properties:
             Height: =42
             Size: =16
-            Text: ="Single-operator demo. Native review does not publish an agent or activate policy authority."
+            Text: ="Single-operator setup. Native review does not publish an agent or activate policy authority."
             Width: =1280
             X: =40
             Y: =62
@@ -280,11 +280,11 @@ Screens:
                Set(varSubmissionId, Coalesce(varSubmissionId, GUID()));
                IfError(
                 Set(varSubmittedCase, Patch(Tasks, Defaults(Tasks), {
-                 Subject: "Demo agent review | " & Text(varSubmissionId),
+                 Subject: "Agent review | " & Text(varSubmissionId),
                  Category: "capstone.agent-review.v1", 'Sub-Category': "Submitted",
                  Description: JSON({contractVersion: 1, sourceAgentId: Lower(Trim(txtIntakeSource.Text)), businessPurpose: Trim(txtIntakePurpose.Text), businessOutcome: Trim(txtIntakeOutcome.Text), usageBoundary: Trim(txtIntakeBoundary.Text), declaredDataAccess: Trim(txtIntakeData.Text), declaredAutonomy: Trim(txtIntakeAutonomy.Text), declaredPeopleDecisions: Lower(Trim(txtIntakePeople.Text)), businessOwner: Trim(txtIntakeOwner.Text), dataSensitivity: Lower(Trim(txtIntakeSensitivity.Text))}, JSONFormat.Compact)
                 }));
-                If(IsBlank(varSubmittedCase.Task) || varSubmittedCase.Subject <> "Demo agent review | " & Text(varSubmissionId),
+                If(IsBlank(varSubmittedCase.Task) || varSubmittedCase.Subject <> "Agent review | " & Text(varSubmissionId),
                  Error({Kind: ErrorKind.Validation, Message: "Server case ID and submission reference were not confirmed."})
                 );
                 Set(varSelectedCase, varSubmittedCase);

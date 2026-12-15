@@ -1144,7 +1144,7 @@ Screens:
             Color: =ColorValue("#5c5c5c")
             Height: =22
             Size: =10
-            Text: ="The Governance Advisor recommends; the board's rule decides whether a person must look. Live from Dataverse (demo data)."
+            Text: ="The Governance Advisor recommends; the board's rule decides whether a person must look. Live from Dataverse."
             Width: =800
             X: =24
             Y: =48

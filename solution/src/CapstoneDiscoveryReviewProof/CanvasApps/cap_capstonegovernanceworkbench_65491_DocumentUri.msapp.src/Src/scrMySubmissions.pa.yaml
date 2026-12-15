@@ -16,7 +16,7 @@ Screens:
           Properties:
             Height: =45
             Size: =26
-            Text: ="Demo submissions"
+            Text: ="My submissions"
             Width: =1280
             X: =40
             Y: =15
@@ -25,7 +25,7 @@ Screens:
           Properties:
             Height: =42
             Size: =15
-            Text: ="Private, single-operator demo. Native Approvals holds the decision; policy authority remains inactive."
+            Text: ="Single-operator setup. Native Approvals holds the decision; policy authority remains inactive."
             Width: =1280
             X: =40
             Y: =62
@@ -213,7 +213,7 @@ Screens:
                 )
 
                )
-              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxCaseId, Text(queueCase.Task)), IsBlank(varUxStatus) || varUxStatus = "All" || 'Sub-Category' = varUxStatus), Trim(UxSubmissionsSearch.Text), Subject, UxPurpose, UxSourceName, UxSourceId, UxCaseId), 'Created On', SortOrder.Descending))) & " matching demo cases"), "Queue read failed. Refresh or ask the operator to inspect the connection. " & FirstError.Message)
+              ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxCaseId, Text(queueCase.Task)), IsBlank(varUxStatus) || varUxStatus = "All" || 'Sub-Category' = varUxStatus), Trim(UxSubmissionsSearch.Text), Subject, UxPurpose, UxSourceName, UxSourceId, UxCaseId), 'Created On', SortOrder.Descending))) & " matching cases"), "Queue read failed. Refresh or ask the operator to inspect the connection. " & FirstError.Message)
             Width: =1280
             X: =40
             Y: =287
@@ -221,7 +221,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
           Properties:
-            AccessibleLabel: ="Demo submissions. Search or filter recorded status, then use Open case to inspect evidence."
+            AccessibleLabel: ="My submissions. Search or filter recorded status, then use Open case to inspect evidence."
             Fill: =ColorValue("#ffffff")
             Height: =300
             Items: |-
@@ -258,7 +258,7 @@ Screens:
                )
               ), "Case evidence could not be read. Inspect the native case; no review was retried."), UxCaseId, Text(queueCase.Task)), IsBlank(varUxStatus) || varUxStatus = "All" || 'Sub-Category' = varUxStatus), Trim(UxSubmissionsSearch.Text), Subject, UxPurpose, UxSourceName, UxSourceId, UxCaseId), 'Created On', SortOrder.Descending), AddColumns(FirstN(Filter(Tasks, Category = "capstone.agent-review.v1"), 0), UxPurpose, "", UxSourceName, "", UxSourceId, "", UxCaseId, ""))
             OnSelect: |-
-              =IfError(Refresh(Tasks); With({confirmed: LookUp(Filter(Tasks, Category = "capstone.agent-review.v1"), Task = ThisItem.Task)}, If(IsBlank(confirmed.Task), Notify("Case is no longer available in the demo scope.", NotificationType.Error), Set(varSelectedCase, confirmed); If(varSelectedCase.Subject = "Demo agent review | " & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Set(varUxTechnicalExpanded, false); Navigate(scrCaseEvidence))), Notify("Case read failed. No submission was retried. " & FirstError.Message, NotificationType.Error))
+              =IfError(Refresh(Tasks); With({confirmed: LookUp(Filter(Tasks, Category = "capstone.agent-review.v1"), Task = ThisItem.Task)}, If(IsBlank(confirmed.Task), Notify("Case is no longer available.", NotificationType.Error), Set(varSelectedCase, confirmed); If(varSelectedCase.Subject = "Agent review | " & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Set(varUxTechnicalExpanded, false); Navigate(scrCaseEvidence))), Notify("Case read failed. No submission was retried. " & FirstError.Message, NotificationType.Error))
             TabIndex: =0
             TemplatePadding: =6
             TemplateSize: =128
@@ -303,7 +303,7 @@ Screens:
                 Properties:
                   Height: =42
                   OnSelect: |-
-                    =IfError(Refresh(Tasks); With({confirmed: LookUp(Filter(Tasks, Category = "capstone.agent-review.v1"), Task = ThisItem.Task)}, If(IsBlank(confirmed.Task), Notify("Case is no longer available in the demo scope.", NotificationType.Error), Set(varSelectedCase, confirmed); If(varSelectedCase.Subject = "Demo agent review | " & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Set(varUxTechnicalExpanded, false); Navigate(scrCaseEvidence))), Notify("Case read failed. No submission was retried. " & FirstError.Message, NotificationType.Error))
+                    =IfError(Refresh(Tasks); With({confirmed: LookUp(Filter(Tasks, Category = "capstone.agent-review.v1"), Task = ThisItem.Task)}, If(IsBlank(confirmed.Task), Notify("Case is no longer available.", NotificationType.Error), Set(varSelectedCase, confirmed); If(varSelectedCase.Subject = "Agent review | " & Text(varSubmissionId), Set(varSubmissionUnconfirmed, false); Set(varSubmittedCase, varSelectedCase)); Set(varUxTechnicalExpanded, false); Navigate(scrCaseEvidence))), Notify("Case read failed. No submission was retried. " & FirstError.Message, NotificationType.Error))
                   Text: ="Open case"
                   Width: =200
                   X: =1040

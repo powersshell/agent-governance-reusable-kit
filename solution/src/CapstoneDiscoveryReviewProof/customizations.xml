@@ -13477,7 +13477,7 @@
     </Role>
   </Roles>
   <Workflows>
-    <Workflow WorkflowId="{e0e0e0e0-0000-4000-8000-000000000018}" Name="Governance Workbench - Native Review" Description="Private single-operator demo review; Task projections are non-authoritative. Keep Off except during separately approved execution.">
+    <Workflow WorkflowId="{e0e0e0e0-0000-4000-8000-000000000018}" Name="Governance Workbench - Native Review" Description="Single-operator review; Task projections are non-authoritative. Keep Off except during separately approved execution.">
       <JsonFileName>/Workflows/CapstoneWorkbench-NativeReview-E0E0E0E0-0000-4000-8000-000000000018.json</JsonFileName>
       <Type>1</Type>
       <Subprocess>0</Subprocess>
@@ -13503,7 +13503,7 @@
         <LocalizedName languagecode="1033" description="Governance Workbench - Native Review" />
       </LocalizedNames>
       <Descriptions>
-        <Description languagecode="1033" description="Private single-operator demo review; Task projections are non-authoritative. Keep Off except during separately approved execution." />
+        <Description languagecode="1033" description="Single-operator review; Task projections are non-authoritative. Keep Off except during separately approved execution." />
       </Descriptions>
     </Workflow>
   </Workflows>
@@ -14532,7 +14532,7 @@
     <connectionreference connectionreferencelogicalname="cap_WorkbenchDataverse">
       <connectionreferencedisplayname>Governance Workbench Dataverse</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps</connectorid>
-      <description>Dedicated workbench demo binding; no protected authority operations.</description>
+      <description>Dedicated workbench binding; no protected authority operations.</description>
       <iscustomizable>1</iscustomizable>
       <promptingbehavior>0</promptingbehavior>
       <statecode>0</statecode>

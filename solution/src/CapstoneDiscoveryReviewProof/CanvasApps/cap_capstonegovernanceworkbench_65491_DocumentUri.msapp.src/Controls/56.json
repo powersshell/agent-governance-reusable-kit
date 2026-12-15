@@ -3224,7 +3224,7 @@
           },
           {
             "Category": "Data",
-            "InvariantScript": "\"The Advisor recommends; the board decides. Showing reviews since 14 Dec 2026 (demo period).\"",
+            "InvariantScript": "\"The Advisor recommends; the board decides. Showing reviews since 14 Dec 2026.\"",
             "Property": "Text",
             "RuleProviderType": "User"
           },
