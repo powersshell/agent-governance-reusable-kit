@@ -170,7 +170,8 @@ See [`solution/README.md`](solution/README.md) for what each solution holds.
 - A **Microsoft Agent 365** licence in the tenant. Microsoft requires it for
   the catalog API that the Registry connector reads.
 - Microsoft Defender (for its advanced hunting `AgentsInfo` table) and
-  Microsoft Purview Audit, for the extra risk signals the Advisor reads.
+  Microsoft Purview Audit, for the extra risk signals the Advisor reads. See
+  [Defender setup](#defender-setup-security-for-ai).
 - Three Entra app registrations with admin consent. See
   [Permissions](#permissions-for-the-registry-defender-and-purview-connectors).
 - PowerShell 7.2 or later on Windows, macOS or Linux. Nothing runs on
@@ -290,6 +291,38 @@ the connector after import):
    [Agent 365 admin actions](https://learn.microsoft.com/microsoft-agent-365/admin/manage-copilot-agents-integrated-apps)
    for block, reassign and delete.
 
+## Defender setup (Security for AI)
+
+The Advisor and the optional alerts below read Defender's AI agent inventory.
+Check these settings in the
+[Defender portal](https://security.microsoft.com) under **Settings >
+Security for AI > Get started**. You need the Security Administrator role.
+See
+[Enable security for AI agents](https://learn.microsoft.com/defender-xdr/security-for-ai/get-started-defender-security-for-ai).
+
+1. **Agent discovery.** This turns on by itself once the tenant is onboarded
+   to Agent 365, and the **Agent 365** step shows **Done**. It fills the
+   `AgentsInfo` table. If the **Enable** toggle is off, the Advisor gets no
+   Defender data.
+2. **Microsoft 365 app connector.** This is a Defender for Cloud Apps
+   connector. Select the **Microsoft 365 connector** step and turn on at
+   least *Microsoft Entra ID Management events* and *Microsoft 365
+   activities*, then select **Connect Microsoft 365**. Without it, alerts
+   and incidents about Copilot Studio agents don't appear in Defender.
+3. **Real-time protection (recommended for production).** Defender can check
+   each tool, topic and knowledge step a Copilot Studio agent takes before it
+   runs. Microsoft is turning this on automatically in **audit** mode
+   (alerts only); this started as a preview in November 2026. Keep audit
+   mode first. Add blocking rules only after you've reviewed the alerts,
+   because a false positive stops the agent mid-conversation. It covers
+   Copilot Studio agents built on the standard agent setup that have an
+   Entra agent ID. See
+   [Protect AI agents in real time](https://learn.microsoft.com/defender-xdr/security-for-ai/ai-agent-real-time-protection).
+
+The kit doesn't need real-time protection. Defender protects agents while
+they run; the kit governs whether an agent should exist and who is
+accountable for it.
+
 ## Optional: Defender alerts in the board's Teams channel
 
 Microsoft Defender already keeps an inventory of AI agents. You can let it
@@ -353,6 +386,8 @@ helps with:
   and [agent lifecycle policies](https://learn.microsoft.com/entra/id-governance/agent-lifecycle-policies)
 - [AgentsInfo table in Defender advanced hunting](https://learn.microsoft.com/defender-xdr/advanced-hunting-agentsinfo-table)
 - [Run a hunting query with Microsoft Graph](https://learn.microsoft.com/graph/api/security-security-runhuntingquery)
+- [Enable security for AI agents in Defender](https://learn.microsoft.com/defender-xdr/security-for-ai/get-started-defender-security-for-ai)
+  and [real-time protection](https://learn.microsoft.com/defender-xdr/security-for-ai/ai-agent-real-time-protection)
 - [Create custom detection rules in Defender](https://learn.microsoft.com/defender-xdr/custom-detection-rules)
 - [Get Defender incident notifications by email](https://learn.microsoft.com/defender-xdr/m365d-notifications-incidents)
 - [Create an audit log query with Microsoft Graph](https://learn.microsoft.com/graph/api/security-auditcoreroot-post-auditlogqueries)
