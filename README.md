@@ -134,7 +134,7 @@ pwsh -NoProfile -File .\scripts\New-ConfiguredKit.ps1
 
 ## Licence
 
-`<LICENCE: choose a licence before publishing, for example MIT>`
+Released under the [MIT License](LICENSE).
 
 Microsoft product names are used only to describe compatibility. This kit is
 not a Microsoft product and is provided as is, without warranty.
