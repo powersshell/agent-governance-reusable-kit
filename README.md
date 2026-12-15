@@ -63,6 +63,7 @@ flowchart LR
     NR -- "writes decision" --> DV
     DV -- "dashboard counts" --> WB
     ENTRA -. "sign-in and consent" .-> CC
+    DEF -. "optional: new or risky agent alert,<br/>emailed to the board channel" .-> board
 ```
 
 Everything runs in Microsoft's cloud services. There is no web server, Azure
@@ -205,6 +206,45 @@ the connector after import):
    portal.
 9. **Lifecycle.** Set Microsoft Entra lifecycle policies and use Agent 365
    admin actions for block, reassign and delete.
+
+## Optional: Defender alerts in the board's Teams channel
+
+Microsoft Defender already keeps an inventory of AI agents. You can let it
+**detect** new or risky agents and tell the board in Teams. The board still
+**decides** through the Workbench, the Advisor and the approval. These steps
+are done in the portals; nothing is in the solution zips.
+
+1. **Detection rule.** In the Defender portal, open **Advanced hunting**, run
+   this query, then select **Create detection rule**. In the demo we used:
+   every 24 hours, severity *Medium*, no automatic actions.
+
+   ```kusto
+   AgentsInfo
+   | where Timestamp > ago(1d)
+   | summarize arg_max(Timestamp, *) by AgentId
+   | where LifecycleStatus != "Deleted"
+   | extend RiskLevel = tostring(AgentRisk.riskLevel)
+   | where CreatedDateTime > ago(1d) or RiskLevel in ("high", "medium")
+   | project Timestamp, AgentId, Name, Platform, PublishedStatus, CreatedDateTime, RiskLevel
+   ```
+
+   Alert title: `AI agent needs governance review: {{Name}}`. There is no
+   "AI agent" entity type, so leave entity mapping empty. The alert
+   description can use at most three `{{column}}` values.
+2. **Channel email.** In Teams, open the board channel, select
+   **More channel options > Get email address** and copy it.
+3. **Email notification.** In the Defender portal, open **Settings >
+   Microsoft Defender XDR > Email notifications > Cases**, and add a rule.
+   Sources: *Custom detection* (under Microsoft Defender XDR, and under
+   Defender for Endpoint). Severity: *Medium* and *High*. Recipient: the
+   channel email. Use **Send test email** to check it arrives.
+4. **Inventory tab.** In the channel, select **+ > Link** and add
+   `https://security.microsoft.com/ai-inventory?viewid=agentsView&tid=<your-tenant-id>`.
+   Defender cannot be shown inside Teams, so the tab opens it in the browser.
+   Add the tab in Teams itself: a tab created through Microsoft Graph did not
+   appear in the new Teams client.
+
+The `AgentsInfo` table is in preview, and its column names may change.
 
 ## Known limits
 
