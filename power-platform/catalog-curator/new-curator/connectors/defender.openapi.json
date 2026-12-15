@@ -1,0 +1,67 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Capstone Defender Read",
+    "description": "Fixed read-only Advanced Hunting operation. Configuration facts are not native Defender posture risk. The 201-row sentinel and seven-day window do not establish complete enterprise coverage.",
+    "version": "1.0"
+  },
+  "host": "graph.microsoft.com",
+  "basePath": "/",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "paths": {
+    "/v1.0/security/runHuntingQuery": {
+      "post": {
+        "operationId": "ReadDefenderConfiguration",
+        "summary": "Read bounded Defender agent configuration evidence",
+        "parameters": [{
+          "name": "body",
+          "in": "body",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["Query", "Timespan"],
+            "properties": {
+              "Query": {
+                "type": "string",
+                "x-ms-visibility": "internal",
+                "default": "AgentsInfo | where Timestamp > ago(7d) | summarize arg_max(Timestamp, *) by AgentId | where LifecycleStatus != \"Deleted\" | project Timestamp, AgentId, AgentName, Platform, SourceAgentId, EntraAgentId, PublishedStatus, LifecycleStatus, Availability, ToolsAuthenticationType, Permissions, DeclaredTools, DeclaredDataSources, Guardrails | take 201",
+                "enum": ["AgentsInfo | where Timestamp > ago(7d) | summarize arg_max(Timestamp, *) by AgentId | where LifecycleStatus != \"Deleted\" | project Timestamp, AgentId, AgentName, Platform, SourceAgentId, EntraAgentId, PublishedStatus, LifecycleStatus, Availability, ToolsAuthenticationType, Permissions, DeclaredTools, DeclaredDataSources, Guardrails | take 201"]
+              },
+              "Timespan": {"type": "string", "x-ms-visibility": "internal", "default": "P7D", "enum": ["P7D"]}
+            }
+          }
+        }],
+        "responses": {
+          "200": {
+            "description": "Raw schema/results; zero rows or absent native posture evidence never means low risk.",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "schema": {
+                  "type": "array",
+                  "items": {"type": "object", "properties": {"name": {"type": "string"}, "type": {"type": "string"}}}
+                },
+                "results": {"type": "array", "items": {"type": "object", "additionalProperties": true}}
+              }
+            }
+          },
+          "default": {"description": "Explicit hunting failure; return unavailable evidence, never a successful empty result."}
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "aad": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://login.microsoftonline.com/e0e0e0e0-0000-4000-8000-000000000001/oauth2/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/e0e0e0e0-0000-4000-8000-000000000001/oauth2/token",
+      "scopes": {}
+    }
+  },
+  "security": [{"aad": []}]
+}

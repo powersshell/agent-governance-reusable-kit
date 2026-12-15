@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReadDefenderAgentEvidence evidenceJson",
+  "description": "Parse JSON schema for the JSON text returned as evidenceJson from Graph runHuntingQuery schema/results. Proposed normalized mapping; native types must still be verified. Unconstrained configuration values intentionally preserve source shapes/nulls, not invented API types. A successful empty query is not low risk. Missing posture, indicators, recommendations and alert attribution remain unavailable. No native risk or policy scoring is implemented. Collector freshness requires an approved versioned source-evidence policy, otherwise null. This schema does not establish connection tenant or effective scope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tool", "sourceApi", "tenantId", "scopeId", "snapshotId", "collectedAt", "freshnessExpiresAt", "freshnessPolicyReference", "collectionState", "coverageStatus", "errors", "sourceResponse", "records", "defenderReportedRisk", "riskEvidenceStatus", "nativeRiskIndicators", "nativeRecommendations", "alertEvidenceStatus", "policyClassification"],
+  "properties": {
+    "tool": {"type": "string", "enum": ["ReadDefenderAgentEvidence"]},
+    "sourceApi": {"type": "string", "enum": ["/v1.0/security/runHuntingQuery"]},
+    "tenantId": {"type": "string", "enum": ["e0e0e0e0-0000-4000-8000-000000000001"]},
+    "scopeId": {"type": "string", "minLength": 1},
+    "snapshotId": {"type": "string", "minLength": 1},
+    "collectedAt": {"type": "string", "minLength": 1},
+    "freshnessExpiresAt": {"type": ["string", "null"]},
+    "freshnessPolicyReference": {"type": ["string", "null"]},
+    "collectionState": {"type": "string", "enum": ["succeeded", "partial", "failed", "not_collected"]},
+    "coverageStatus": {"type": "string", "enum": ["complete", "partial", "unknown"]},
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "code", "sourceId", "message"],
+        "properties": {
+          "stage": {"type": "string"},
+          "code": {"type": "string"},
+          "sourceId": {"type": ["string", "null"]},
+          "message": {"type": "string"}
+        }
+      }
+    },
+    "sourceResponse": {"type": ["object", "null"], "description": "Unmodified Graph response including schema/results or error. Unrecognized risk-like properties remain raw evidence only, not a verified risk feed."},
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["defenderAgentId", "sourceAgentId", "defenderPlatform", "defenderEntraObjectId", "defenderObservedAt", "defenderName", "PublishedStatus", "LifecycleStatus", "Availability", "ToolsAuthenticationType", "Permissions", "DeclaredTools", "DeclaredDataSources", "Guardrails", "rawSource"],
+        "properties": {
+          "defenderAgentId": {"type": "string", "minLength": 1},
+          "sourceAgentId": {},
+          "defenderPlatform": {},
+          "defenderEntraObjectId": {"type": ["string", "null"]},
+          "defenderObservedAt": {"type": "string", "minLength": 1},
+          "defenderName": {},
+          "PublishedStatus": {},
+          "LifecycleStatus": {},
+          "Availability": {},
+          "ToolsAuthenticationType": {},
+          "Permissions": {},
+          "DeclaredTools": {},
+          "DeclaredDataSources": {},
+          "Guardrails": {},
+          "rawSource": {"type": "object"}
+        }
+      }
+    },
+    "defenderReportedRisk": {"type": "null"},
+    "riskEvidenceStatus": {"type": "string", "enum": ["unavailable"]},
+    "nativeRiskIndicators": {"type": "null"},
+    "nativeRecommendations": {"type": "null"},
+    "alertEvidenceStatus": {"type": "string", "enum": ["unavailable"]},
+    "policyClassification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "policyReference", "value"],
+      "properties": {
+        "status": {"type": "string", "enum": ["not_evaluated"]},
+        "policyReference": {"type": "null"},
+        "value": {"type": "null"}
+      }
+    }
+  }
+}

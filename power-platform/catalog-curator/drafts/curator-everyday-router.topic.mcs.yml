@@ -1,0 +1,108 @@
+# Routes everyday questions to the existing guarded readers; no new model or source.
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnActivity
+  id: everydayAdvisorMessage
+  type: Message
+  priority: 90
+  condition: |-
+    =IsMatch(TrimEnds(System.Activity.Text),
+      "(tell me about|is .+ (risky|safe|a good candidate for the catalog|a good candidate for the catalogue)|can (we|i) reuse|find duplicates|check for duplicates|check before (you|we|i) build|we need an agent|i need an agent|catalog candidate|catalogue candidate|risk signals for|reuse|duplicates|risky|tell me about an agent).*",
+      MatchOptions.Complete & MatchOptions.IgnoreCase)
+  actions:
+    - kind: SetVariable
+      id: selectEverydayRoute
+      variable: Topic.Route
+      value: |-
+        =If(IsMatch(TrimEnds(System.Activity.Text), "(check before (you|we|i) build|we need an agent|i need an agent).*", MatchOptions.Complete & MatchOptions.IgnoreCase),
+          "reuse",
+          If(IsMatch(TrimEnds(System.Activity.Text), "(can (we|i) reuse|find duplicates|check for duplicates|reuse|duplicates).*", MatchOptions.Complete & MatchOptions.IgnoreCase),
+            "duplicates", "classify"))
+    - kind: SetVariable
+      id: extractEverydayAgent
+      variable: Topic.AgentName
+      value: |-
+        =Coalesce(
+          Match(TrimEnds(System.Activity.Text), "(Tell me about|Risk signals for|Catalog candidate|Catalogue candidate|Can we reuse|Can I reuse|Find duplicates for|Check for duplicates for|Reuse|Duplicates for) (?<agentName>[A-Za-z0-9][A-Za-z0-9 _'\-]{0,119})[?.]?", MatchOptions.Complete & MatchOptions.IgnoreCase).agentName,
+          Match(TrimEnds(System.Activity.Text), "Is (?<agentName>[A-Za-z0-9][A-Za-z0-9 _'\-]{0,119}) (risky|safe|a good candidate for the catalog|a good candidate for the catalogue)[?.]?", MatchOptions.Complete & MatchOptions.IgnoreCase).agentName)
+    - kind: ConditionGroup
+      id: routeEverydayQuestion
+      conditions:
+        - id: describeNeededCapability
+          condition: =Topic.Route = "reuse"
+          actions:
+            - kind: SetVariable
+              id: extractRequestedCapability
+              variable: Topic.Need
+              value: |-
+                =TrimEnds(Match(TrimEnds(System.Activity.Text), "(Check before (you|we|i) build[: ]+|We need an agent |I need an agent )(?<need>[^\r\n]{1,1000})", MatchOptions.Complete & MatchOptions.IgnoreCase).need)
+            - kind: Question
+              id: askRequestedCapability
+              variable: Topic.Need
+              prompt: What would you like the agent to do? Describe the job in one or two sentences.
+              entity: StringPrebuiltEntity
+            - kind: ConditionGroup
+              id: guardRequestedCapability
+              conditions:
+                - id: invalidRequestedCapability
+                  condition: =IsBlank(TrimEnds(Topic.Need)) Or Len(Topic.Need) > 1000
+                  actions:
+                    - kind: SendActivity
+                      id: explainRequestedCapabilityLimit
+                      activity: Please describe the job in 1,000 characters or fewer. I have not searched the catalog.
+                    - kind: CancelAllDialogs
+                      id: stopInvalidRequestedCapability
+                      activityProcessed: true
+            - kind: BeginDialog
+              id: compareRequestedCapability
+              dialog: cap_catalogcurator_20261208.topic.CuratorExplicitDuplicateReview
+              input:
+                binding:
+                  RequestedCapability: =Topic.Need
+      elseActions:
+        - kind: Question
+          id: askEverydayAgentName
+          variable: Topic.AgentName
+          prompt: Which agent? Give its catalog name or package ID.
+          entity: StringPrebuiltEntity
+        - kind: ConditionGroup
+          id: guardEverydayAgentName
+          conditions:
+            - id: invalidEverydayAgentName
+              condition: |-
+                =Not(IsMatch(TrimEnds(Topic.AgentName), "[A-Za-z0-9][A-Za-z0-9 _'\-]{0,119}", MatchOptions.Complete)) Or
+                  IsMatch(Topic.AgentName, "(^| )(and|or|it|them|this|that|all|agents|please|using|include|with|show|then|also|delete|merge)( |$)", MatchOptions.Contains & MatchOptions.IgnoreCase) Or
+                  Lower(TrimEnds(Topic.AgentName)) = "agent" Or Lower(TrimEnds(Topic.AgentName)) = "the agent" Or
+                  StartsWith(Lower(TrimEnds(Topic.AgentName)), "catalog candidates")
+              actions:
+                - kind: SendActivity
+                  id: clarifyEverydayAgentName
+                  activity: Please give one exact catalog name or package ID. I have not looked up an agent.
+                - kind: CancelAllDialogs
+                  id: stopInvalidEverydayAgentName
+                  activityProcessed: true
+        - kind: ConditionGroup
+          id: selectNamedAdvisorTopic
+          conditions:
+            - id: routeNamedDuplicateReview
+              condition: =Topic.Route = "duplicates"
+              actions:
+                - kind: BeginDialog
+                  id: reviewNamedAgent
+                  dialog: cap_catalogcurator_20261208.topic.CuratorExplicitDuplicateReview
+                  input:
+                    binding:
+                      RoutedAgent: =TrimEnds(Topic.AgentName)
+          elseActions:
+            - kind: SendActivity
+              id: explainCatalogCandidateDecision
+              activity: I can show what is known and what needs checking. A person must decide whether this agent belongs in the catalog.
+            - kind: BeginDialog
+              id: classifyNamedAgent
+              dialog: cap_catalogcurator_20261208.topic.CuratorExplicitClassification
+              input:
+                binding:
+                  RoutedAgent: =TrimEnds(Topic.AgentName)
+    - kind: CancelAllDialogs
+      id: stopEverydayAdvisorRoute
+      activityProcessed: true

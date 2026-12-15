@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReadRegistryCatalog evidenceJson",
+  "description": "Parse JSON schema for the JSON text returned as evidenceJson. Proposed normalized mapping, not a verified native response schema. Collection metadata is supplied by the approved cloud collector, never the model. complete requires every list continuation and package detail to succeed within the declared authorized scope. Freshness expiry must come from an approved versioned policy applied to source evidence; otherwise leave both freshness fields null. Tenant metadata is a declaration, not connection proof. No Python runtime is required or intended.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tool", "sourceApi", "tenantId", "scopeId", "snapshotId", "collectedAt", "freshnessExpiresAt", "freshnessPolicyReference", "collectionState", "coverageStatus", "errors", "sourceResponses", "records"],
+  "properties": {
+    "tool": {"type": "string", "enum": ["ReadRegistryCatalog"]},
+    "sourceApi": {"type": "string", "enum": ["/v1.0/copilot/admin/catalog/packages"]},
+    "tenantId": {"type": "string", "enum": ["e0e0e0e0-0000-4000-8000-000000000001"]},
+    "scopeId": {"type": "string", "minLength": 1},
+    "snapshotId": {"type": "string", "minLength": 1},
+    "collectedAt": {"type": "string", "minLength": 1, "description": "UTC/offset ISO 8601 collector snapshot time, not package modification time."},
+    "freshnessExpiresAt": {"type": ["string", "null"]},
+    "freshnessPolicyReference": {"type": ["string", "null"]},
+    "collectionState": {"type": "string", "enum": ["succeeded", "partial", "failed", "not_collected"]},
+    "coverageStatus": {"type": "string", "enum": ["complete", "partial", "unknown"]},
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "code", "sourceId", "message"],
+        "properties": {
+          "stage": {"type": "string"},
+          "code": {"type": "string"},
+          "sourceId": {"type": ["string", "null"]},
+          "message": {"type": "string"}
+        }
+      }
+    },
+    "sourceResponses": {
+      "type": "array",
+      "description": "Unmodified list-page bodies, in collection order. Preserve opaque nextLink values as evidence only; this contract does not authorize following URLs.",
+      "items": {"type": "object"}
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["registryPackageId", "detailsState", "name", "summary", "description", "platform", "publisher", "supportedHosts", "elementTypes", "packageVersion", "packageModifiedAt", "applicationClientId", "registryAgentIdentityId", "manifestId", "technicalOwnerReferences", "isBlocked", "availableTo", "deployedTo", "rawListRecord", "rawDetailResponse"],
+        "properties": {
+          "registryPackageId": {"type": "string", "minLength": 1},
+          "detailsState": {"type": "string", "enum": ["available", "unavailable"]},
+          "name": {},
+          "summary": {},
+          "description": {},
+          "platform": {},
+          "publisher": {},
+          "supportedHosts": {},
+          "elementTypes": {},
+          "packageVersion": {},
+          "packageModifiedAt": {},
+          "applicationClientId": {"type": ["string", "null"], "description": "appId is a client ID, never an Entra enterprise application object ID."},
+          "registryAgentIdentityId": {"type": ["string", "null"], "description": "agentIdentityId is only a candidate for an explicitly verified crosswalk."},
+          "manifestId": {},
+          "technicalOwnerReferences": {},
+          "isBlocked": {},
+          "availableTo": {},
+          "deployedTo": {},
+          "rawListRecord": {"type": "object"},
+          "rawDetailResponse": {"type": ["object", "null"], "description": "GET /v1.0/copilot/admin/catalog/packages/{id} body; preserve errors/mismatches without using them as details."}
+        }
+      }
+    }
+  }
+}

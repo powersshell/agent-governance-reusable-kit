@@ -1,0 +1,144 @@
+# Local draft for the existing Curator, not evidence of publication or protection.
+# Trigger/conditions: https://learn.microsoft.com/microsoft-copilot-studio/authoring-triggers
+# Match extraction: https://learn.microsoft.com/power-platform/power-fx/reference/function-ismatch
+# The card displays validated summary paragraphs; Details retains the full flow response.
+kind: AdaptiveDialog
+inputType:
+  properties:
+    RoutedAgent: String
+beginDialog:
+  kind: OnActivity
+  id: main
+  type: Message
+  priority: 100
+  condition: |-
+    =With(
+      {command: Lower(TrimEnds(System.Activity.Text))},
+      (command = "classify" Or StartsWith(command, "classify ") Or
+        (StartsWith(command, "look up ") And "using readregistrycatalog" in command)) And
+      Not(IsMatch(command, "(classify|look up) (all( .*)?|agents|catalog|catalog candidates( .*)?|inventory|the catalog|the inventory)( using readregistrycatalog.*)?[.]?", MatchOptions.Complete))
+    )
+  actions:
+    - kind: SetVariable
+      id: extractAgentQuery
+      variable: Topic.AgentQuery
+      value: |-
+        =Coalesce(Topic.RoutedAgent, TrimEnds(
+          If(
+            StartsWith(Lower(TrimEnds(System.Activity.Text)), "classify "),
+            Match(TrimEnds(System.Activity.Text), "Classify (?<agentName>[A-Za-z0-9][A-Za-z0-9 _'\-]{0,119})[.]?", MatchOptions.Complete & MatchOptions.IgnoreCase).agentName,
+            Match(TrimEnds(System.Activity.Text), "Look up (?<agentName>[A-Za-z0-9][A-Za-z0-9 _'\-]{0,119}) using ReadRegistryCatalog and classify it[.]?( Include its owner and Defender security indicators, showing each indicator['’]s severity and status[.]?( Clearly identify anything unknown or unverified[.]?)?)?", MatchOptions.Complete & MatchOptions.IgnoreCase).agentName
+          ))
+        )
+    - kind: ConditionGroup
+      id: validateSingleName
+      conditions:
+        - id: ambiguousCommand
+          condition: |-
+            =IsBlank(Topic.AgentQuery) Or
+              IsMatch(Topic.AgentQuery, "(^| )(and|or|it|them|this|that|all|agents|please|using|include|with|show|then|also)( |$)", MatchOptions.Contains & MatchOptions.IgnoreCase) Or
+              Not(IsMatch(Topic.AgentQuery, "[A-Za-z0-9][A-Za-z0-9 _'\-]{0,119}", MatchOptions.Complete)) Or
+              Lower(Topic.AgentQuery) = "agent" Or Lower(Topic.AgentQuery) = "the agent"
+          actions:
+            - kind: SendActivity
+              id: clarifySingleName
+              activity: Please specify one exact Registry package name or ID using "Classify <name or ID>" or "Look up <name or ID> using ReadRegistryCatalog and classify it." I have not looked up or classified an agent. For names containing conjunctions or other unsupported punctuation, use the exact package ID.
+            - kind: CancelAllDialogs
+              id: stopAmbiguousCommand
+              activityProcessed: true
+      elseActions:
+        - kind: InvokeFlowAction
+          id: readRegistryOnce
+          input:
+            binding:
+              text: =Topic.AgentQuery
+          output:
+            binding:
+              profileMarkdown: Topic.ProfileMarkdown
+          flowId: e0e0e0e0-0000-4000-8000-000000000024
+        - kind: ConditionGroup
+          id: checkReturnedEvidence
+          conditions:
+            - id: noReturnedEvidence
+              condition: =IsBlank(Topic.ProfileMarkdown)
+              actions:
+                - kind: SendActivity
+                  id: reportMissingEvidence
+                  activity: The lookup returned no usable profile text. No classification was rendered; owner, security and protection remain unverified. A human must review the source/response failure. This is not a no-match or safety finding.
+                - kind: CancelAllDialogs
+                  id: stopMissingEvidence
+                  activityProcessed: true
+          elseActions:
+            - kind: SendActivity
+              id: sendClassification
+              activity:
+                attachments:
+                  - kind: AdaptiveCardTemplate
+                    cardContent: |-
+                      =With(
+                        {summary: Match(
+                          Topic.ProfileMarkdown,
+                          "Owner: (?<owner>[^\r\n]+)\n\nNative risk signals: (?<signals>[^\r\n]+)\n\nWhat is missing: (?<gaps>[^\r\n]+)\n\nAgent evidence details\n\n(?<details>[\s\S]+)",
+                          MatchOptions.Complete
+                        )},
+                        With(
+                          {validSummary: Not(IsBlank(summary.FullMatch)) And
+                            Not(IsBlank(TrimEnds(summary.owner))) And
+                            Not(IsBlank(TrimEnds(summary.signals))) And
+                            Not(IsBlank(TrimEnds(summary.gaps))) And
+                            Not(IsBlank(TrimEnds(summary.details)))},
+                          {
+                            type: "AdaptiveCard",
+                            version: "1.5",
+                            body: [
+                              {
+                                type: "TextBlock",
+                                text: "Classify " & Topic.AgentQuery,
+                                weight: "Bolder",
+                                size: "Medium",
+                                wrap: true
+                              },
+                              {
+                                type: "TextBlock",
+                                text: "Summary unavailable. Review the original lookup response in Details; it may report an error. No classification or safety conclusion is established here.",
+                                isVisible: Not(validSummary),
+                                wrap: true
+                              },
+                              {
+                                type: "FactSet",
+                                facts: [
+                                  {title: "Owner", value: If(validSummary, summary.owner, "Summary unavailable; review Details.")},
+                                  {title: "Risk signals", value: If(validSummary, summary.signals, "Summary unavailable; no risk conclusion.")},
+                                  {title: "What's missing", value: If(validSummary, summary.gaps, "Review the full lookup response in Details.")}
+                                ]
+                              },
+                              {
+                                type: "TextBlock",
+                                text: "Native Defender indicators only; not an overall risk rating or proof of protection. One-agent lookup, not the full inventory.",
+                                isSubtle: true,
+                                wrap: true
+                              },
+                              {
+                                type: "TextBlock",
+                                text: "Suggestion only - a person decides.",
+                                isSubtle: true,
+                                wrap: true
+                              }
+                            ],
+                            actions: [
+                              {
+                                type: "Action.ShowCard",
+                                title: "Details",
+                                card: {
+                                  type: "AdaptiveCard",
+                                  version: "1.5",
+                                  body: [{type: "TextBlock", text: Topic.ProfileMarkdown, wrap: true}]
+                                }
+                              }
+                            ]
+                          }
+                        )
+                      )
+            - kind: CancelAllDialogs
+              id: stopHandledCommand
+              activityProcessed: true

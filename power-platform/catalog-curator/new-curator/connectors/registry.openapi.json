@@ -1,0 +1,62 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Capstone Registry Read",
+    "description": "Read-only raw Registry operations. A list response is one page, not a complete catalog. The continuation header requires the companion connector script; never use it with a codeless connector.",
+    "version": "1.0"
+  },
+  "host": "graph.microsoft.com",
+  "basePath": "/",
+  "schemes": ["https"],
+  "produces": ["application/json"],
+  "paths": {
+    "/v1.0/copilot/admin/catalog/packages": {
+      "get": {
+        "operationId": "ListRegistryPackages",
+        "summary": "Read one Registry package page",
+        "parameters": [{
+          "name": "X-Capstone-Registry-Continuation",
+          "in": "header",
+          "required": false,
+          "type": "string",
+          "description": "Collector only: exact opaque @odata.nextLink returned by the preceding package page. Omit on the first request."
+        }],
+        "responses": {
+          "200": {
+            "description": "Raw Graph page; continuation is evidence, not permission to follow an arbitrary URL.",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "value": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+                "@odata.nextLink": {"type": "string"}
+              }
+            }
+          },
+          "default": {"description": "Graph failure; do not normalize as a successful empty catalog."}
+        }
+      }
+    },
+    "/v1.0/copilot/admin/catalog/packages/{id}": {
+      "get": {
+        "operationId": "GetRegistryPackageDetails",
+        "summary": "Read one Registry package's details",
+        "parameters": [{"name": "id", "in": "path", "required": true, "type": "string", "minLength": 1}],
+        "responses": {
+          "200": {"description": "Raw package details.", "schema": {"type": "object", "additionalProperties": true}},
+          "default": {"description": "Graph failure; retain the failed package identity and mark coverage partial."}
+        }
+      }
+    }
+  },
+  "securityDefinitions": {
+    "aad": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://login.microsoftonline.com/e0e0e0e0-0000-4000-8000-000000000001/oauth2/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/e0e0e0e0-0000-4000-8000-000000000001/oauth2/token",
+      "scopes": {}
+    }
+  },
+  "security": [{"aad": []}]
+}

@@ -1,0 +1,39 @@
+# Your real environment values and anything generated from them
+config/environment.json
+config/*.local.json
+.local-data/
+.demo-data/
+.env
+.env.*
+*.secret.*
+*.pfx
+*.pem
+*.key
+*.publishsettings
+
+# Script receipts and journals (they can contain tenant/object IDs)
+*.receipt.json
+*.jsonl
+
+# .NET build output
+bin/
+obj/
+TestResults/
+*.trx
+*.nupkg
+.vs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Exported solutions and packages (keep them out of Git)
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

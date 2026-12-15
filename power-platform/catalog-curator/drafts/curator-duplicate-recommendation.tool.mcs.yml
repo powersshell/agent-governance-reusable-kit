@@ -1,0 +1,18 @@
+kind: TaskDialog
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: SourceDeclarations
+    name: SourceDeclarations
+    shouldPromptUser: true
+
+modelDisplayName: Advisor bounded duplicate recommendations
+modelDescription: Advisor bounded duplicate recommendations
+outputs:
+  - propertyName: predictionOutput.text
+
+action:
+  kind: InvokeAIBuilderModelTaskAction
+  aIModelId: e0e0e0e0-0000-4000-8000-000000000025
+
+outputMode: Specific
+triggerCondition: false

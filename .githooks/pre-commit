@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+if ! command -v pwsh >/dev/null 2>&1; then
+    echo "PowerShell 7 is required for the local pre-commit checks." >&2
+    exit 1
+fi
+exec pwsh -NoLogo -NoProfile -File scripts/test-local.ps1
