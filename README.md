@@ -70,6 +70,59 @@ Everything runs in Microsoft's cloud services. There is no web server, Azure
 virtual machine or `localhost` component to host. Lifecycle actions happen
 outside the kit, in Microsoft Entra and the Agent 365 admin pages.
 
+## Design choices and lessons
+
+The kit is built on one idea: **the board decides and records; Microsoft's
+built-in controls enforce.** Every choice below follows from it.
+
+### Design choices
+
+- **The board decides, Microsoft enforces.** The kit records who reviewed an
+  agent, what was decided and why. Blocking, removing, sharing limits and
+  publish approval stay in the
+  [Microsoft 365 admin center](https://learn.microsoft.com/microsoft-agent-365/admin/manage-copilot-agents-integrated-apps)
+  and [Entra lifecycle policies](https://learn.microsoft.com/entra/id-governance/agent-lifecycle-policies).
+  The kit doesn't rebuild controls Microsoft already provides, and it never
+  needs rights to change other people's agents.
+- **Approval doesn't publish.** An approved case is a recorded decision. The
+  agent's owner then
+  [publishes it in Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/publication-fundamentals-publish-channels)
+  as usual. This keeps the flow read-only towards the agents it reviews.
+- **Rules first, people for the rest.** A standing policy approves clearly
+  low-risk agents and saves a receipt that explains why. Everything else goes
+  to the board through a
+  [Power Automate approval](https://learn.microsoft.com/power-automate/get-started-approvals).
+  Board time is spent on agents that need judgement.
+- **Three risk questions.** The Advisor classifies each agent by what data it
+  touches, how much it acts on its own, and whether it makes decisions about
+  people. These are questions a business owner can answer, not only a
+  security specialist.
+- **Check the catalog before building.** The Advisor compares the agent with
+  the other known agents in the Agent 365 catalog and points out likely
+  duplicates, so teams can reuse an existing agent instead of building another.
+- **Read-only, delegated connectors.** Each connector holds one read-only
+  permission and reads as the signed-in person. The Advisor can never see more
+  than that person can.
+- **Defender detects, the board decides.** Defender's agent inventory can
+  raise an alert for a new or risky agent (see the
+  [optional section](#optional-defender-alerts-in-the-boards-teams-channel)).
+  The alert opens a review; it doesn't replace one.
+
+### Lessons from the lab
+
+- **Read the platform's real state, not your own records.** During the build,
+  an agent showed as published even though nobody in our process asked for
+  it. Look up the actual state in the catalog before acting on a decision.
+- **A passing check isn't a working agent.** Copilot Studio's design-time
+  checker reported no errors while the agent still failed in a real
+  conversation. Test the actual conversation and the actual flow run.
+- **Approvals expire.** The approval step waits 30 minutes. Unanswered requests
+  need to be sent again, so reviewers should know when to expect them.
+- **Add Teams tabs in Teams.** A tab created through Microsoft Graph existed
+  but didn't appear in the new Teams client. Adding it in Teams worked.
+- **One person can play every role in a demo, not in real use.** Split the
+  maker, reviewer and admin roles before using the pattern for real.
+
 ## What is in the repo
 
 ```text
@@ -109,9 +162,9 @@ than that person has.
 
 | Connector | What it reads (Microsoft Graph) | Permission on its app registration (delegated) | The signed-in person also needs |
 | --- | --- | --- | --- |
-| **Capstone Registry Read** | Agent 365 catalog: `GET /v1.0/copilot/admin/catalog/packages` | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 licence in the tenant |
-| **Capstone Defender Read** | Defender advanced hunting: `POST /v1.0/security/runHuntingQuery` (`AgentsInfo` table) | `ThreatHunting.Read.All` | Access to advanced hunting in Microsoft Defender, for example the Security Reader role |
-| **Capstone Purview Read** | Purview audit search: `/v1.0/security/auditLog/queries` | `AuditLogsQuery.Read.All` | Permission to search the audit log in Microsoft Purview, for example the Audit Reader role |
+| **Capstone Registry Read** | Agent 365 catalog: [`GET /v1.0/copilot/admin/catalog/packages`](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list) | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 licence in the tenant |
+| **Capstone Defender Read** | Defender advanced hunting: [`POST /v1.0/security/runHuntingQuery`](https://learn.microsoft.com/graph/api/security-security-runhuntingquery) ([`AgentsInfo`](https://learn.microsoft.com/defender-xdr/advanced-hunting-agentsinfo-table) table) | `ThreatHunting.Read.All` | Access to advanced hunting in Microsoft Defender, for example the Security Reader role |
+| **Capstone Purview Read** | Purview audit search: [`/v1.0/security/auditLog/queries`](https://learn.microsoft.com/graph/api/security-auditcoreroot-post-auditlogqueries) | `AuditLogsQuery.Read.All` | Permission to search the audit log in Microsoft Purview, for example the Audit Reader role |
 
 In the demo, one account held Global Administrator, which covers all three.
 For real use, give the connection owner only the roles in the last column.
@@ -204,8 +257,11 @@ the connector after import):
 8. **Purview (optional).** Run the pilot-site script in [`purview/`](purview/),
    then create the sensitivity label and label policy in the Microsoft Purview
    portal.
-9. **Lifecycle.** Set Microsoft Entra lifecycle policies and use Agent 365
-   admin actions for block, reassign and delete.
+9. **Lifecycle.** Set
+   [Microsoft Entra lifecycle policies](https://learn.microsoft.com/entra/id-governance/agent-lifecycle-policies)
+   and use the
+   [Agent 365 admin actions](https://learn.microsoft.com/microsoft-agent-365/admin/manage-copilot-agents-integrated-apps)
+   for block, reassign and delete.
 
 ## Optional: Defender alerts in the board's Teams channel
 
@@ -215,7 +271,8 @@ Microsoft Defender already keeps an inventory of AI agents. You can let it
 are done in the portals; nothing is in the solution zips.
 
 1. **Detection rule.** In the Defender portal, open **Advanced hunting**, run
-   this query, then select **Create detection rule**. In the demo we used:
+   this query, then select
+   [**Create detection rule**](https://learn.microsoft.com/defender-xdr/custom-detection-rules). In the demo we used:
    every 24 hours, severity *Medium*, no automatic actions.
 
    ```kusto
@@ -234,7 +291,8 @@ are done in the portals; nothing is in the solution zips.
 2. **Channel email.** In Teams, open the board channel, select
    **More channel options > Get email address** and copy it.
 3. **Email notification.** In the Defender portal, open **Settings >
-   Microsoft Defender XDR > Email notifications > Cases**, and add a rule.
+   Microsoft Defender XDR > Email notifications > Cases**, and add a
+   [notification rule](https://learn.microsoft.com/defender-xdr/m365d-notifications-incidents).
    Sources: *Custom detection* (under Microsoft Defender XDR, and under
    Defender for Endpoint). Severity: *Medium* and *High*. Recipient: the
    channel email. Use **Send test email** to check it arrives.
@@ -252,6 +310,23 @@ The `AgentsInfo` table is in preview, and its column names may change.
   into a clean environment**. Use a sandbox environment first.
 - The demo used one account for every role. Split roles across people before
   any real use.
+
+## References
+
+Microsoft Learn pages for the services the kit uses:
+
+- [Manage agents in the Microsoft 365 admin center](https://learn.microsoft.com/microsoft-agent-365/admin/manage-copilot-agents-integrated-apps)
+- [List Copilot packages (Agent 365 catalog API)](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list)
+- [Microsoft Entra Agent ID](https://learn.microsoft.com/entra/agent-id/)
+  and [agent lifecycle policies](https://learn.microsoft.com/entra/id-governance/agent-lifecycle-policies)
+- [AgentsInfo table in Defender advanced hunting](https://learn.microsoft.com/defender-xdr/advanced-hunting-agentsinfo-table)
+- [Run a hunting query with Microsoft Graph](https://learn.microsoft.com/graph/api/security-security-runhuntingquery)
+- [Create custom detection rules in Defender](https://learn.microsoft.com/defender-xdr/custom-detection-rules)
+- [Get Defender incident notifications by email](https://learn.microsoft.com/defender-xdr/m365d-notifications-incidents)
+- [Create an audit log query with Microsoft Graph](https://learn.microsoft.com/graph/api/security-auditcoreroot-post-auditlogqueries)
+- [Get started with Power Automate approvals](https://learn.microsoft.com/power-automate/get-started-approvals)
+- [Publish a Copilot Studio agent](https://learn.microsoft.com/microsoft-copilot-studio/publication-fundamentals-publish-channels)
+- [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction)
 
 ## Licence
 
