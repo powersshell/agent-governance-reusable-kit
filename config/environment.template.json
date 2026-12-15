@@ -71,12 +71,12 @@
     "REGISTRY_CONNECTOR_APP_CLIENT_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000028",
       "value": "<REGISTRY_CONNECTOR_APP_CLIENT_ID>",
-      "description": "Entra app (client) ID behind the Registry connector"
+      "description": "Entra app (client) ID behind the Registry connector. Delegated Graph permission CopilotPackages.Read.All with admin consent; see README, Permissions"
     },
     "DEFENDER_CONNECTOR_APP_CLIENT_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000029",
       "value": "<DEFENDER_CONNECTOR_APP_CLIENT_ID>",
-      "description": "Entra app (client) ID behind the Defender connector"
+      "description": "Entra app (client) ID behind the Defender connector. Delegated Graph permission ThreatHunting.Read.All with admin consent; see README, Permissions"
     },
     "CUSTOM_CONNECTOR_API_SUFFIX": {
       "example": "e0e0e0e000000043",
@@ -87,7 +87,7 @@
     "PURVIEW_CONNECTOR_API_SUFFIX": {
       "example": "e0e0e0e000000044",
       "value": "<PURVIEW_CONNECTOR_API_SUFFIX>",
-      "description": "Second 16-hex suffix on the Purview audit connector API name (optional; only if you use the Purview feed)",
+      "description": "Second 16-hex suffix on the Purview audit connector API name (optional; only if you use the Purview feed). Delegated Graph permission AuditLogsQuery.Read.All with admin consent; see README, Permissions",
       "packaged": true
     },
     "BOARD_ROLE_ID": {
@@ -129,7 +129,7 @@
     "PURVIEW_CONNECTOR_APP_CLIENT_ID": {
       "example": "e0e0e0e0-0000-4000-8000-000000000045",
       "value": "<PURVIEW_CONNECTOR_APP_CLIENT_ID>",
-      "description": "Entra app (client) ID behind the Purview read connector (optional; only if you use the Purview feed)",
+      "description": "Entra app (client) ID behind the Purview read connector (optional; only if you use the Purview feed). Delegated Graph permission AuditLogsQuery.Read.All with admin consent; see README, Permissions",
       "optional": true
     },
     "STANDING_POLICY_REVISION_ID": {

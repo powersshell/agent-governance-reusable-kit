@@ -1,8 +1,7 @@
 # Agent Governance Reusable Kit
 
-The working pieces from an agent-governance demo ("stopping agent sprawl") in a
-Microsoft 365 tenant, packaged so you can import them into your own Power
-Platform environment.
+The working pieces from an agent-governance demo in a Microsoft 365 tenant,
+packaged so you can import them into your own Power Platform environment.
 
 It contains exactly what ran in the lab tenant:
 
@@ -11,7 +10,7 @@ It contains exactly what ran in the lab tenant:
 | **Agent Governance Advisor** (Copilot Studio agent) | You name one agent. The Advisor looks it up in the Microsoft 365 Agent Registry (and, if connected, Defender and Purview), checks it against the other known agents for possible duplicates, and explains its risk class: what data it touches, how autonomous it is, and whether it makes decisions about people. |
 | **Capstone Governance Workbench** (canvas app) | The dashboard. Shows agents that are waiting for review and the board's decisions, and lets a reviewer send a case for approval. Runs as a Power App or a private Teams tab. |
 | **Capstone Workbench - Native Review** (cloud flow) | The approval flow. Sends a Teams/Outlook approval to the reviewer and writes the decision back to Dataverse. If nobody answers in 30 minutes, the run ends and the request needs to be sent again. |
-| **Capstone Curator Registry Lookup** (cloud flow) | Called by the Advisor to read the Agent Registry through a read-only custom connector. |
+| **Capstone Curator Registry Lookup** (cloud flow) | Called by the Advisor. Reads the agent's record from the Agent 365 catalog, Defender and Purview through three read-only custom connectors. |
 | **Purview pilot site script** (optional) | Creates a private, locked-down SharePoint site for testing sensitivity labels. See [`purview/`](purview/). |
 
 Lifecycle actions (block, reassign or delete an agent) use the **built-in**
@@ -20,6 +19,55 @@ custom lifecycle bot.
 
 > **Status:** a demo pattern, not a product. It contains no real tenant data:
 > every ID is an example placeholder that you replace with your own.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    reviewer(["Reviewer"])
+    board(["Board member"])
+
+    subgraph PP["Power Platform environment (Dataverse)"]
+        WB["Capstone Governance Workbench<br/>canvas app (Teams tab)"]
+        DV[("Governance tables<br/>cases, policy, decisions")]
+        NR["Native Review flow"]
+        ADV["Agent Governance Advisor<br/>(Copilot Studio)"]
+        RL["Registry Lookup flow"]
+        subgraph CC["Read-only custom connectors"]
+            CR["Capstone Registry Read"]
+            CD["Capstone Defender Read"]
+            CP["Capstone Purview Read"]
+        end
+    end
+
+    subgraph M365["Microsoft 365"]
+        CAT["Agent 365 catalog<br/>CopilotPackages.Read.All"]
+        DEF["Defender advanced hunting<br/>ThreatHunting.Read.All"]
+        AUD["Purview audit search<br/>AuditLogsQuery.Read.All"]
+        APR["Approvals in Teams"]
+    end
+
+    ENTRA["Microsoft Entra ID<br/>3 app registrations,<br/>admin consent"]
+
+    reviewer -- "submits a case" --> WB
+    WB -- "saves case" --> DV
+    DV -- "new case starts" --> NR
+    NR -- "asks for risk and duplicates" --> ADV
+    ADV -- "looks up the agent" --> RL
+    RL --> CR --> CAT
+    RL --> CD --> DEF
+    RL --> CP --> AUD
+    NR -- "low risk: approved by rule<br/>high risk: sent to board" --> APR
+    APR --> board
+    board -- "approve / reject + reason" --> NR
+    NR -- "writes decision" --> DV
+    DV -- "dashboard counts" --> WB
+    ENTRA -. "sign-in and consent" .-> CC
+```
+
+Everything runs in Microsoft's cloud services. There is no web server, Azure
+virtual machine or `localhost` component to host. Lifecycle actions happen
+outside the kit, in Microsoft Entra and the Agent 365 admin pages.
 
 ## What is in the repo
 
@@ -38,13 +86,64 @@ See [`solution/README.md`](solution/README.md) for what each solution holds.
 - A Power Platform environment **with Dataverse**, and rights to import
   solutions (System Administrator or System Customizer).
 - Copilot Studio and Power Apps/Power Automate licences for the person
-  importing and using it. The Advisor's flows use the Dataverse and Approvals
-  connectors.
-- To read the Agent Registry, Defender or Purview: an Entra app registration for
-  each custom connector you plan to use, with admin consent for its read-only
-  permissions.
+  importing and using it. The flows use the Dataverse, Approvals and Copilot
+  Studio connectors.
+- A **Microsoft Agent 365** licence in the tenant. Microsoft requires it for
+  the catalog API that the Registry connector reads.
+- Microsoft Defender (for its advanced hunting `AgentsInfo` table) and
+  Microsoft Purview Audit, for the extra risk signals the Advisor reads.
+- Three Entra app registrations with admin consent. See
+  [Permissions](#permissions-for-the-registry-defender-and-purview-connectors).
 - PowerShell 7.2 or later on Windows, macOS or Linux. Nothing runs on
   `localhost`; all sign-in happens in the Microsoft cloud portals.
+
+## Permissions for the Registry, Defender and Purview connectors
+
+The Advisor reads three Microsoft Graph APIs through three custom connectors.
+Each connector signs in through its **own** Entra app registration, which holds
+exactly one **delegated**, read-only permission. Delegated means the connector
+reads *as the person who signed in to the connection*, so that person also
+needs an admin role that can see the data. The agent never gets more access
+than that person has.
+
+| Connector | What it reads (Microsoft Graph) | Permission on its app registration (delegated) | The signed-in person also needs |
+| --- | --- | --- | --- |
+| **Capstone Registry Read** | Agent 365 catalog: `GET /v1.0/copilot/admin/catalog/packages` | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 licence in the tenant |
+| **Capstone Defender Read** | Defender advanced hunting: `POST /v1.0/security/runHuntingQuery` (`AgentsInfo` table) | `ThreatHunting.Read.All` | Access to advanced hunting in Microsoft Defender, for example the Security Reader role |
+| **Capstone Purview Read** | Purview audit search: `/v1.0/security/auditLog/queries` | `AuditLogsQuery.Read.All` | Permission to search the audit log in Microsoft Purview, for example the Audit Reader role |
+
+In the demo, one account held Global Administrator, which covers all three.
+For real use, give the connection owner only the roles in the last column.
+
+**Who can set this up:** creating app registrations needs Application
+Administrator (or Cloud Application Administrator). Granting admin consent for
+these Graph permissions needs Privileged Role Administrator or Global
+Administrator.
+
+**Steps for each connector** (do the app registration before you build; finish
+the connector after import):
+
+1. In the [Entra admin center](https://entra.microsoft.com) go to **App
+   registrations > New registration**. Name it after the connector (for example
+   *Capstone Registry Read*). Choose **Accounts in this organizational
+   directory only**.
+2. Open **API permissions > Add a permission > Microsoft Graph > Delegated
+   permissions**, and add the one permission from the table. Remove any others.
+3. Select **Grant admin consent** for your tenant.
+4. Copy the **Application (client) ID** into `config\environment.json`
+   (`REGISTRY_CONNECTOR_APP_CLIENT_ID`, `DEFENDER_CONNECTOR_APP_CLIENT_ID` or
+   `PURVIEW_CONNECTOR_APP_CLIENT_ID`).
+5. Under **Certificates & secrets**, create a client secret. Paste it straight
+   into the connector (step 6) and do not save it anywhere else. The kit never
+   stores secrets.
+6. *After import:* in Power Apps open **Custom connectors >** the connector >
+   **Security**. Check the client ID, paste the secret and select **Update
+   connector**.
+7. Copy the **Redirect URL** shown on that page. Back in the app registration,
+   add it under **Authentication > Add a platform > Web > Redirect URIs**.
+8. Create the connection by signing in as the person who will own it (the
+   person with the roles above). Then pick that connection for the matching
+   connection reference in the solution.
 
 ## Deploy it
 
@@ -87,9 +186,9 @@ See [`solution/README.md`](solution/README.md) for what each solution holds.
 1. **Connections.** In each solution, open **Connection references** and pick
    a connection for any that are empty (Dataverse, Approvals, and the custom
    connectors you use).
-2. **Custom connectors.** Open each one, check the host and API name, and enter
-   your app registration's client ID and secret. Secrets are never stored in
-   this repo.
+2. **Custom connectors.** Finish steps 6 to 8 of
+   [Permissions](#permissions-for-the-registry-defender-and-purview-connectors)
+   for each connector, and check its host is `graph.microsoft.com`.
 3. **Standing policy row.** The Workbench needs one active row in the
    *Standing Policy Revision* table. Create it in the table, then put its row ID
    in the `cap_KitStandingPolicyRevisionId` environment variable.
