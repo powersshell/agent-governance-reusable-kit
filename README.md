@@ -20,6 +20,11 @@ custom lifecycle bot.
 > **Status:** a demo pattern, not a product. It contains no real tenant data:
 > every ID is an example placeholder that you replace with your own.
 
+> **Not on Power Platform?** The method works without this build. The
+> [`pattern/`](pattern/) folder has tool-neutral templates: an intake form,
+> a risk classification guide, board decision rules with a decision-record
+> template, and a roles table.
+
 ## Architecture
 
 ```mermaid
@@ -145,6 +150,7 @@ This is design guidance, not legal advice.
 ## What is in the repo
 
 ```text
+pattern/                           tool-neutral templates: intake, risk, board rules, roles
 config/environment.template.json   the values you fill in (no secrets)
 scripts/New-ConfiguredKit.ps1      puts your values into a copy of the kit
 scripts/Build-KitSolution.ps1      turns the solution source into importable zips
