@@ -47,6 +47,9 @@ try {
 
     if (-not $SkipPester) {
         Import-Module Pester -MinimumVersion 5.2.2 -ErrorAction Stop
+        if (-not (Get-Module powershell-yaml -ListAvailable | Where-Object Version -eq ([version]'0.4.11'))) {
+            throw 'The Pester suite needs powershell-yaml 0.4.11: Install-Module powershell-yaml -RequiredVersion 0.4.11 -Scope CurrentUser'
+        }
         Write-Host '== Pester: power-platform\catalog-curator\scripts'
         $result = Invoke-Pester -Path (Join-Path $root 'power-platform\catalog-curator\scripts') -PassThru -Output Minimal
         Write-Host "Pester passed $($result.PassedCount) of $($result.TotalCount)."
@@ -63,7 +66,13 @@ try {
 
     $dotnet = Get-Command $DotNetPath -CommandType Application -ErrorAction SilentlyContinue
     if ($dotnet -and ((& $dotnet.Source --version) -match '^11\.')) {
-        Write-Host '== .NET: native authority plug-in build and tests'
+        Write-Host '== .NET: native authority plug-in restore, build and tests'
+        # Test-NativeAuthorityServerLocal.ps1 builds with --no-restore, so restore the locked packages first.
+        foreach ($project in @('azure\native-authority-server\NativeAuthority.Server.csproj',
+                'azure\native-authority-server-tests\NativeAuthority.Server.Tests.csproj')) {
+            & $dotnet.Source restore (Join-Path $root $project) --locked-mode --verbosity minimal
+            if ($LASTEXITCODE -ne 0) { $failures.Add("dotnet-restore:$project") }
+        }
         & pwsh -NoProfile -File (Join-Path $root 'power-platform\scripts\Test-NativeAuthorityServerLocal.ps1') -DotNetPath $dotnet.Source
         if ($LASTEXITCODE -ne 0) { $failures.Add('dotnet:native-authority') }
     } else {

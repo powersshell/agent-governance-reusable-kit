@@ -34,7 +34,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           Install-Module Pester -MinimumVersion 5.2.2 -Scope CurrentUser -Force -SkipPublisherCheck
-          Install-Module powershell-yaml -Scope CurrentUser -Force
+          # Some Pester tests import this exact version (Import-Module -RequiredVersion 0.4.11).
+          Install-Module powershell-yaml -RequiredVersion 0.4.11 -Scope CurrentUser -Force
 
       - name: Run offline checks
         run: ./scripts/test-local.ps1

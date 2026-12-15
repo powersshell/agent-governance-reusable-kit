@@ -98,7 +98,7 @@ scripts/
 - Windows 10/11 with **PowerShell 7.2+** and **Windows PowerShell 5.1**
 - **Python 3.11+**
 - **Az PowerShell** (`Az.Accounts`), **Azure CLI**, **Power Platform CLI (`pac`)**
-- **Pester 5.2.2+** and **powershell-yaml** (only for the offline tests)
+- **Pester 5.2.2+** and **powershell-yaml 0.4.11** (exact version; only for the offline tests)
 - **.NET SDK 11** (only to build and test the plug-in) and the .NET Framework 4.8 targeting pack
 - SharePoint Online Management Shell (only for the Purview site step)
 - A Power Platform environment **with Dataverse**, Copilot Studio, and the

@@ -33,7 +33,7 @@ parameters you pass to it.
 | Az PowerShell (`Az.Accounts`) | 2.x or later | Sign-in tokens for the scripts | `Get-Module Az.Accounts -ListAvailable` |
 | Azure CLI | 2.60 or later | Context check | `az version` |
 | Power Platform CLI (`pac`) | 1.40 or later | Agent packing and import | `pac help` |
-| Pester + powershell-yaml | Pester 5.2.2 or later | Offline tests only | `Get-Module Pester -ListAvailable` |
+| Pester + powershell-yaml | Pester 5.2.2 or later; powershell-yaml **exactly 0.4.11** | Offline tests only | `Get-Module Pester, powershell-yaml -ListAvailable` |
 | .NET SDK | 11 | Building and testing the plug-in | `dotnet --list-sdks` |
 | .NET Framework 4.8 Developer Pack | - | Plug-in target framework | - |
 | SharePoint Online Management Shell | latest | Purview site script | `Get-Module Microsoft.Online.SharePoint.PowerShell -ListAvailable` |
@@ -42,7 +42,8 @@ parameters you pass to it.
 Install the PowerShell modules for your user only:
 
 ```powershell
-Install-Module Az.Accounts, Pester, powershell-yaml -Scope CurrentUser
+Install-Module Az.Accounts, Pester -Scope CurrentUser
+Install-Module powershell-yaml -RequiredVersion 0.4.11 -Scope CurrentUser   # the tests load this exact version
 ```
 
 ### Cloud services and licences
