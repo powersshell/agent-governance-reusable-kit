@@ -32,8 +32,8 @@ For agents the rule doesn't approve:
   "limit to the HR team".
 - Agents that affect decisions about people also go to Legal, to confirm
   which laws apply and what notices are needed.
-- Requests should expire if unanswered (the build uses 30 minutes in the
-  demo), then be sent again. That way a decision is never based on stale
+- Requests should expire if unanswered (the build uses 30 minutes), then be
+  sent again. That way a decision is never based on stale
   evidence.
 
 ## What approval means

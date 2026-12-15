@@ -3,8 +3,8 @@
 > **Kit note:** the IDs, tenant name and site URL below are example
 > placeholders (see `config/environment.template.json`); the site name
 > `ZavaPersonalCareInternal` is a fictional example you can change in
-> `Initialize-PersonalCareSite.ps1`. The dated notes are background from the lab
-> build. This script creates and locks down the pilot SharePoint site only. The
+> `Initialize-PersonalCareSite.ps1`. The dated notes are background from the
+> original build. This script creates and locks down the pilot SharePoint site only. The
 > sensitivity label, label policy and library defaults are **manual** steps in
 > the Microsoft Purview portal - see the main [README](../README.md#after-import-manual-steps).
 
@@ -67,7 +67,7 @@ The new label's configured recipient rights omit `EXTRACT`; ordinary recipient
 view/edit rights must not be presented as Copilot retrieval permission.
 Creator/owner exceptions remain. No business content was uploaded, no library
 default was applied and no native file/agent enforcement test was completed.
-(The original lab evidence for this is private and not included in this kit.)
+(The original test evidence for this is private and not included in this kit.)
 
 ## Connection and execution gates
 
@@ -120,7 +120,7 @@ separately connected SPO session. Redirects and mismatched/missing realms fail.
   errors propagate and never authorize creation.
 - Default receipt: `.local-data\personal-care-site.receipt.json`
   (gitignored). `-ReceiptPath` may select another `.json` file **inside this
-  repository**; protect it from tampering and do not commit lab identity receipts.
+  repository**; protect it from tampering and do not commit identity receipts.
   Symlinks/junctions are refused. Receipt updates are atomic and locally locked.
 - Preserve the receipt after any failure. A `CreateRequested` stage without a
   SiteId requires **manual reconciliation**, whether the site is visible or not.

@@ -1,7 +1,8 @@
 # Power Platform solutions
 
-This folder holds what was deployed in the lab tenant, as **two unmanaged
-Power Platform solutions in source form**. `scripts\Build-KitSolution.ps1`
+This folder holds the components as **two unmanaged Power Platform solutions
+in source form**. They keep their original technical names, which start with
+"Capstone". `scripts\Build-KitSolution.ps1`
 turns each folder under `src\` into a zip file you can import.
 
 | Solution | What is inside |

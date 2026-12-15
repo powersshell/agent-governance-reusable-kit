@@ -41,5 +41,5 @@ Advisor to match.
 - Start the low-risk rule strict. Loosen it only when the board's own
   decisions show which cases it approves every time.
 - Treat "unknown" as "needs a person", never as "low".
-- This is a demo pattern, not legal advice. Have Legal confirm which laws
+- This is a design pattern, not legal advice. Have Legal confirm which laws
   apply to agents that affect decisions about people.

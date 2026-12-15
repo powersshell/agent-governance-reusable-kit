@@ -1,24 +1,24 @@
 # Agent Governance Reusable Kit
 
-The working pieces from an agent-governance demo in a Microsoft 365 tenant,
-packaged so you can import them into your own Power Platform environment.
-
-It contains exactly what ran in the lab tenant:
+Agent-governance components for Microsoft 365, packaged so you can import
+them into your own Power Platform environment, plus tool-neutral templates for
+the method behind them.
 
 | Piece | What it does |
 | --- | --- |
 | **Agent Governance Advisor** (Copilot Studio agent) | You name one agent. The Advisor looks it up in the Microsoft 365 Agent Registry (and, if connected, Defender and Purview), checks it against the other known agents for possible duplicates, and explains its risk class: what data it touches, how autonomous it is, and whether it makes decisions about people. |
-| **Capstone Governance Workbench** (canvas app) | The dashboard. Shows agents that are waiting for review and the board's decisions, and lets a reviewer send a case for approval. Runs as a Power App or a private Teams tab. |
-| **Capstone Workbench - Native Review** (cloud flow) | The approval flow. Sends a Teams/Outlook approval to the reviewer and writes the decision back to Dataverse. If nobody answers in 30 minutes, the run ends and the request needs to be sent again. |
-| **Capstone Curator Registry Lookup** (cloud flow) | Called by the Advisor. Reads the agent's record from the Agent 365 catalog, Defender and Purview through three read-only custom connectors. |
+| **Governance Workbench** (canvas app) | The dashboard. Shows agents that are waiting for review and the board's decisions, and lets a reviewer send a case for approval. Runs as a Power App or a private Teams tab. |
+| **Native Review** (cloud flow) | The approval flow. Sends a Teams/Outlook approval to the reviewer and writes the decision back to Dataverse. If nobody answers in 30 minutes, the run ends and the request needs to be sent again. |
+| **Registry Lookup** (cloud flow) | Called by the Advisor. Reads the agent's record from the Agent 365 catalog, Defender and Purview through three read-only custom connectors. |
 | **Purview pilot site script** (optional) | Creates a private, locked-down SharePoint site for testing sensitivity labels. See [`purview/`](purview/). |
 
 Lifecycle actions (block, reassign or delete an agent) use the **built-in**
 Microsoft Entra lifecycle policies and Agent 365 admin actions. The kit has no
 custom lifecycle bot.
 
-> **Status:** a demo pattern, not a product. It contains no real tenant data:
-> every ID is an example placeholder that you replace with your own.
+> **Status:** a reference implementation, not a supported product. It contains
+> no real tenant data: every ID is an example placeholder that you replace
+> with your own.
 
 > **Not on Power Platform?** The method works without this build. The
 > [`pattern/`](pattern/) folder has tool-neutral templates: an intake form,
@@ -33,15 +33,15 @@ flowchart LR
     board(["Board member"])
 
     subgraph PP["Power Platform environment (Dataverse)"]
-        WB["Capstone Governance Workbench<br/>canvas app (Teams tab)"]
+        WB["Governance Workbench<br/>canvas app (Teams tab)"]
         DV[("Governance tables<br/>cases, policy, decisions")]
         NR["Native Review flow"]
         ADV["Agent Governance Advisor<br/>(Copilot Studio)"]
         RL["Registry Lookup flow"]
         subgraph CC["Read-only custom connectors"]
-            CR["Capstone Registry Read"]
-            CD["Capstone Defender Read"]
-            CP["Capstone Purview Read"]
+            CR["Registry Read"]
+            CD["Defender Read"]
+            CP["Purview Read"]
         end
     end
 
@@ -113,7 +113,7 @@ built-in controls enforce.** Every choice below follows from it.
   [optional section](#optional-defender-alerts-in-the-boards-teams-channel)).
   The alert opens a review; it doesn't replace one.
 
-### Lessons from the lab
+### Lessons from building it
 
 - **Read the platform's real state, not your own records.** During the build,
   an agent showed as published even though nobody in our process asked for
@@ -125,7 +125,7 @@ built-in controls enforce.** Every choice below follows from it.
   need to be sent again, so reviewers should know when to expect them.
 - **Add Teams tabs in Teams.** A tab created through Microsoft Graph existed
   but didn't appear in the new Teams client. Adding it in Teams worked.
-- **One person can play every role in a demo, not in real use.** Split the
+- **One person can play every role while you try it out, not in real use.** Split the
   maker, reviewer and admin roles before using the pattern for real.
 
 ### Automated-decision rules (Colorado and California)
@@ -187,12 +187,12 @@ than that person has.
 
 | Connector | What it reads (Microsoft Graph) | Permission on its app registration (delegated) | The signed-in person also needs |
 | --- | --- | --- | --- |
-| **Capstone Registry Read** | Agent 365 catalog: [`GET /v1.0/copilot/admin/catalog/packages`](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list) | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 licence in the tenant |
-| **Capstone Defender Read** | Defender advanced hunting: [`POST /v1.0/security/runHuntingQuery`](https://learn.microsoft.com/graph/api/security-security-runhuntingquery) ([`AgentsInfo`](https://learn.microsoft.com/defender-xdr/advanced-hunting-agentsinfo-table) table) | `ThreatHunting.Read.All` | Access to advanced hunting in Microsoft Defender, for example the Security Reader role |
-| **Capstone Purview Read** | Purview audit search: [`/v1.0/security/auditLog/queries`](https://learn.microsoft.com/graph/api/security-auditcoreroot-post-auditlogqueries) | `AuditLogsQuery.Read.All` | Permission to search the audit log in Microsoft Purview, for example the Audit Reader role |
+| **Registry Read** | Agent 365 catalog: [`GET /v1.0/copilot/admin/catalog/packages`](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list) | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 licence in the tenant |
+| **Defender Read** | Defender advanced hunting: [`POST /v1.0/security/runHuntingQuery`](https://learn.microsoft.com/graph/api/security-security-runhuntingquery) ([`AgentsInfo`](https://learn.microsoft.com/defender-xdr/advanced-hunting-agentsinfo-table) table) | `ThreatHunting.Read.All` | Access to advanced hunting in Microsoft Defender, for example the Security Reader role |
+| **Purview Read** | Purview audit search: [`/v1.0/security/auditLog/queries`](https://learn.microsoft.com/graph/api/security-auditcoreroot-post-auditlogqueries) | `AuditLogsQuery.Read.All` | Permission to search the audit log in Microsoft Purview, for example the Audit Reader role |
 
-In the demo, one account held Global Administrator, which covers all three.
-For real use, give the connection owner only the roles in the last column.
+Global Administrator covers all three, but for real use give the connection
+owner only the roles in the last column.
 
 **Who can set this up:** creating app registrations needs Application
 Administrator (or Cloud Application Administrator). Granting admin consent for
@@ -204,7 +204,7 @@ the connector after import):
 
 1. In the [Entra admin center](https://entra.microsoft.com) go to **App
    registrations > New registration**. Name it after the connector (for example
-   *Capstone Registry Read*). Choose **Accounts in this organizational
+   *Agent Registry Read*). Choose **Accounts in this organizational
    directory only**.
 2. Open **API permissions > Add a permission > Microsoft Graph > Delegated
    permissions**, and add the one permission from the table. Remove any others.
@@ -249,8 +249,9 @@ the connector after import):
    Output in `.local-data\solution-build`: a `.zip` and a `.settings.json` for
    each solution.
 
-4. **Import, in this order:** `CapstoneDiscoveryReviewProof` first, then
-   `CapstoneCatalogCurator`. Either:
+4. **Import, in this order:** the Workbench solution
+   (`CapstoneDiscoveryReviewProof`) first, then the Advisor solution
+   (`CapstoneCatalogCurator`). Either:
    - In the browser: [Power Apps](https://make.powerapps.com) > **Solutions** >
      **Import solution**, choose the zip, and pick or create connections when asked.
    - Or with the [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction):
@@ -271,10 +272,11 @@ the connector after import):
 3. **Standing policy row.** The Workbench needs one active row in the
    *Standing Policy Revision* table. Create it in the table, then put its row ID
    in the `cap_KitStandingPolicyRevisionId` environment variable.
-4. **Turn on the flows.** Turn on *Capstone Workbench - Native Review* and
-   *Capstone Curator Registry Lookup*.
-5. **Security roles.** Give the reviewer the Workbench roles (in the demo one
-   person held every role).
+4. **Turn on the flows.** Turn on the *Native Review* and *Registry Lookup*
+   flows.
+5. **Security roles.** Give the reviewer the Workbench roles. See
+   [roles and responsibilities](pattern/roles-and-responsibilities.md) for
+   how to split them between people.
 6. **Publish the Advisor.** In Copilot Studio, open *Agent Governance
    Advisor*, check authentication, select **Publish**, and add it to Teams if
    you want.
@@ -297,8 +299,8 @@ are done in the portals; nothing is in the solution zips.
 
 1. **Detection rule.** In the Defender portal, open **Advanced hunting**, run
    this query, then select
-   [**Create detection rule**](https://learn.microsoft.com/defender-xdr/custom-detection-rules). In the demo we used:
-   every 24 hours, severity *Medium*, no automatic actions.
+   [**Create detection rule**](https://learn.microsoft.com/defender-xdr/custom-detection-rules). Suggested
+   settings: every 24 hours, severity *Medium*, no automatic actions.
 
    ```kusto
    AgentsInfo
@@ -333,8 +335,12 @@ The `AgentsInfo` table is in preview, and its column names may change.
 
 - The zips are rebuilt from cleaned source and **have not yet been imported
   into a clean environment**. Use a sandbox environment first.
-- The demo used one account for every role. Split roles across people before
-  any real use.
+- The kit was built and tested with one account in every role. Split roles
+  across people before any real use.
+- Inside Power Platform, the components keep their original technical names,
+  which start with "Capstone" (for example the solution
+  `CapstoneDiscoveryReviewProof` and the app *Capstone Governance Workbench*).
+  Search for the words used in this README, such as "Native Review".
 
 ## References
 

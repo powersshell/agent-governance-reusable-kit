@@ -1,7 +1,7 @@
 # Roles and responsibilities
 
-Who does what. In a demo one person can play every role. In real use,
-separate at least the maker, the reviewer and the admin.
+Who does what. While you try the method out, one person can play every role.
+In real use, separate at least the maker, the reviewer and the admin.
 
 | Role | Responsible for | Not responsible for |
 |---|---|---|
