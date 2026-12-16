@@ -4,6 +4,19 @@ Agent-governance components for Microsoft 365, packaged so you can import
 them into your own Power Platform environment, plus tool-neutral templates for
 the method behind them.
 
+**Contents:** [Why this kit](#why-this-kit) ·
+[Architecture](#architecture) ·
+[What it looks like](#what-it-looks-like) ·
+[Design choices and lessons](#design-choices-and-lessons) ·
+[What is in the repo](#what-is-in-the-repo) ·
+[Before you start](#before-you-start) ·
+[Permissions](#permissions-for-the-registry-defender-and-purview-connectors) ·
+[Deploy it](#deploy-it) ·
+[After import](#after-import-manual-steps) ·
+[Defender setup](#defender-setup-security-for-ai) ·
+[Known limits](#known-limits) ·
+[References](#references)
+
 ## Why this kit
 
 **The problem.** Once anyone can build an agent in Copilot Studio, Teams or
@@ -85,6 +98,21 @@ agents; see the
 Everything runs in Microsoft's cloud services. There is no web server, Azure
 virtual machine or `localhost` component to host. Lifecycle actions happen
 outside the kit, in Microsoft Entra and the Agent 365 admin pages.
+
+## What it looks like
+
+Screenshots from a test tenant with sample data and fictional people.
+
+**Governance Workbench: board posture.** What is waiting for the board,
+what the low-risk rule approved, and why other agents needed a person.
+
+![Governance Workbench board posture dashboard in a Teams tab, showing counts for waiting, auto-approved, needs attention, owner gaps and duplicates, how submissions were routed, why agents needed a person, and the board queue](docs/workbench-board-posture.jpg)
+
+**Agent Governance Advisor: classifying one agent in Teams.** The Advisor
+names the owner, reports Defender's risk signals and lists what a person
+still needs to check. It recommends only; the board decides.
+
+![Agent Governance Advisor in Teams answering "Classify Product Checker" with the owner, Defender risk signals and what is still missing, with callouts on each row](docs/advisor-classify.jpg)
 
 ## Design choices and lessons
 
@@ -187,6 +215,7 @@ mislead the Advisor.
 
 ```text
 pattern/                           tool-neutral templates: intake, risk, board rules, roles
+docs/                              architecture diagram and screenshots
 config/environment.template.json   the values you fill in (no secrets)
 scripts/New-ConfiguredKit.ps1      puts your values into a copy of the kit
 scripts/Build-KitSolution.ps1      turns the solution source into importable zips
