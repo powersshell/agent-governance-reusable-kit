@@ -4,7 +4,12 @@ Agent-governance components for Microsoft 365, packaged so you can import
 them into your own Power Platform environment, plus tool-neutral templates for
 the method behind them.
 
+> **Status:** a reference implementation, not a supported product. It contains
+> no real tenant data: every ID is an example placeholder that you replace
+> with your own.
+
 **Contents:** [Why this kit](#why-this-kit) ·
+[The components](#the-components) ·
 [Architecture](#architecture) ·
 [What it looks like](#what-it-looks-like) ·
 [Design choices and lessons](#design-choices-and-lessons) ·
@@ -44,6 +49,8 @@ Enforcement stays with Microsoft's own admin and lifecycle controls.
 | [Agent 365 and Microsoft 365 admin center](https://learn.microsoft.com/microsoft-agent-365/admin/manage-copilot-agents-integrated-apps) | Agent inventory, publish approval, blocking and lifecycle actions | The decision before enforcement: risk class, duplicate check, low-risk rule, named reviewer and recorded reason. The kit uses these admin controls rather than replacing them |
 | Manual review (forms, email, spreadsheets) | Works anywhere, no build needed | The same method made consistent and auditable. If you stay manual, use the [`pattern/`](pattern/) templates |
 
+## The components
+
 | Piece | What it does |
 | --- | --- |
 | **Agent Governance Advisor** (Copilot Studio agent) | You name one agent. The Advisor looks it up in the Microsoft 365 Agent Registry (and, if connected, Defender and Purview), checks it against the other known agents for possible duplicates, and explains its risk class: what data it touches, how autonomous it is, and whether it makes decisions about people. |
@@ -55,10 +62,6 @@ Enforcement stays with Microsoft's own admin and lifecycle controls.
 Lifecycle actions (block, reassign or delete an agent) use the **built-in**
 Microsoft Entra lifecycle policies and Agent 365 admin actions. The kit has no
 custom lifecycle bot.
-
-> **Status:** a reference implementation, not a supported product. It contains
-> no real tenant data: every ID is an example placeholder that you replace
-> with your own.
 
 > **Not on Power Platform?** The method works without this build. The
 > [`pattern/`](pattern/) folder has tool-neutral templates: an intake form,
@@ -93,11 +96,10 @@ See [Permissions for the Registry, Defender and Purview
 connectors](#permissions-for-the-registry-defender-and-purview-connectors) for
 the exact APIs and roles. Defender can also alert the board about new or risky
 agents; see the
-[optional section](#optional-defender-alerts-in-the-boards-teams-channel).
+[optional section](docs/defender-setup.md#optional-defender-alerts-in-the-boards-teams-channel).
 
 Everything runs in Microsoft's cloud services. There is no web server, Azure
-virtual machine or `localhost` component to host. Lifecycle actions happen
-outside the kit, in Microsoft Entra and the Agent 365 admin pages.
+virtual machine or `localhost` component to host.
 
 ## What it looks like
 
@@ -149,7 +151,7 @@ built-in controls enforce.** Every choice below follows from it.
   than that person can.
 - **Defender detects, the board decides.** Defender's agent inventory can
   raise an alert for a new or risky agent (see the
-  [optional section](#optional-defender-alerts-in-the-boards-teams-channel)).
+  [optional section](docs/defender-setup.md#optional-defender-alerts-in-the-boards-teams-channel)).
   The alert opens a review; it doesn't replace one.
 
 ### Lessons from building it
@@ -164,8 +166,6 @@ built-in controls enforce.** Every choice below follows from it.
   need to be sent again, so reviewers should know when to expect them.
 - **Add Teams tabs in Teams.** A tab created through Microsoft Graph existed
   but didn't appear in the new Teams client. Adding it in Teams worked.
-- **One person can play every role while you try it out, not in real use.** Split the
-  maker, reviewer and admin roles before using the pattern for real.
 
 ### Automated-decision rules (Colorado and California)
 
@@ -215,7 +215,7 @@ mislead the Advisor.
 
 ```text
 pattern/                           tool-neutral templates: intake, risk, board rules, roles
-docs/                              architecture diagram and screenshots
+docs/                              architecture diagram, screenshots, Defender setup
 config/environment.template.json   the values you fill in (no secrets)
 scripts/New-ConfiguredKit.ps1      puts your values into a copy of the kit
 scripts/Build-KitSolution.ps1      turns the solution source into importable zips
@@ -292,6 +292,9 @@ the connector after import):
 
 ## Deploy it
 
+**At a glance:** register three apps (above), fill in your values, build the
+zips, import them, then finish the [manual steps](#after-import-manual-steps).
+
 1. **Fill in your values.** Copy `config\environment.template.json` to
    `config\environment.json` (Git ignores this file) and replace each
    `"<...>"`. Each key has a description and says where to find the value.
@@ -358,84 +361,32 @@ the connector after import):
 
 ## Defender setup (Security for AI)
 
-The Advisor and the optional alerts below read Defender's AI agent inventory.
-Check these settings in the
-[Defender portal](https://security.microsoft.com) under **Settings >
-Security for AI > Get started**. You need the Security Administrator role.
-See
-[Enable security for AI agents](https://learn.microsoft.com/defender-xdr/security-for-ai/get-started-defender-security-for-ai).
-
-1. **Agent discovery.** This turns on by itself once the tenant is onboarded
-   to Agent 365, and the **Agent 365** step shows **Done**. It fills the
-   `AgentsInfo` table. If the **Enable** toggle is off, the Advisor gets no
-   Defender data.
-2. **Microsoft 365 app connector.** This is a Defender for Cloud Apps
-   connector. Select the **Microsoft 365 connector** step and turn on at
-   least *Microsoft Entra ID Management events* and *Microsoft 365
-   activities*, then select **Connect Microsoft 365**. Without it, alerts
-   and incidents about Copilot Studio agents don't appear in Defender.
-3. **Real-time protection (recommended for production).** Defender can check
-   each tool, topic and knowledge step a Copilot Studio agent takes before it
-   runs. Microsoft is turning this on automatically in **audit** mode
-   (alerts only); this started as a preview in November 2026. Keep audit
-   mode first. Add blocking rules only after you've reviewed the alerts,
-   because a false positive stops the agent mid-conversation. It covers
-   Copilot Studio agents built on the standard agent setup that have an
-   Entra agent ID. See
-   [Protect AI agents in real time](https://learn.microsoft.com/defender-xdr/security-for-ai/ai-agent-real-time-protection).
-
-The kit doesn't need real-time protection. Defender protects agents while
+The Advisor reads Defender's AI agent inventory (the `AgentsInfo` advanced
+hunting table, in preview). In the
+[Defender portal](https://security.microsoft.com), under **Settings >
+Security for AI**, check that agent discovery is on and the Microsoft 365 app
+connector is connected. Real-time protection is recommended for production,
+in audit mode first. The kit doesn't need it: Defender protects agents while
 they run; the kit governs whether an agent should exist and who is
 accountable for it.
 
-## Optional: Defender alerts in the board's Teams channel
-
-Microsoft Defender already keeps an inventory of AI agents. You can let it
-**detect** new or risky agents and tell the board in Teams. The board still
-**decides** through the Workbench, the Advisor and the approval. These steps
-are done in the portals; nothing is in the solution zips.
-
-1. **Detection rule.** In the Defender portal, open **Advanced hunting**, run
-   this query, then select
-   [**Create detection rule**](https://learn.microsoft.com/defender-xdr/custom-detection-rules). Suggested
-   settings: every 24 hours, severity *Medium*, no automatic actions.
-
-   ```kusto
-   AgentsInfo
-   | where Timestamp > ago(1d)
-   | summarize arg_max(Timestamp, *) by AgentId
-   | where LifecycleStatus != "Deleted"
-   | extend RiskLevel = tostring(AgentRisk.riskLevel)
-   | where CreatedDateTime > ago(1d) or RiskLevel in ("high", "medium")
-   | project Timestamp, AgentId, Name, Platform, PublishedStatus, CreatedDateTime, RiskLevel
-   ```
-
-   Alert title: `AI agent needs governance review: {{Name}}`. There is no
-   "AI agent" entity type, so leave entity mapping empty. The alert
-   description can use at most three `{{column}}` values.
-2. **Channel email.** In Teams, open the board channel, select
-   **More channel options > Get email address** and copy it.
-3. **Email notification.** In the Defender portal, open **Settings >
-   Microsoft Defender XDR > Email notifications > Cases**, and add a
-   [notification rule](https://learn.microsoft.com/defender-xdr/m365d-notifications-incidents).
-   Sources: *Custom detection* (under Microsoft Defender XDR, and under
-   Defender for Endpoint). Severity: *Medium* and *High*. Recipient: the
-   channel email. Use **Send test email** to check it arrives.
-4. **Inventory tab.** In the channel, select **+ > Link** and add
-   `https://security.microsoft.com/ai-inventory?viewid=agentsView&tid=<your-tenant-id>`.
-   Defender cannot be shown inside Teams, so the tab opens it in the browser.
-   Add the tab in Teams itself: a tab created through Microsoft Graph did not
-   appear in the new Teams client.
-
-The `AgentsInfo` table is in preview, and its column names may change.
+Step-by-step settings, and an **optional** detection rule that alerts the
+board's Teams channel about new or risky agents, are in
+[docs/defender-setup.md](docs/defender-setup.md).
 
 ## Known limits
 
 - Built and tested end to end in a working Microsoft 365 tenant. The
   published zips are rebuilt from that build with tenant-specific values
   removed, so import them into a sandbox environment first.
-- The kit was built and tested with one account in every role. Split roles
-  across people before any real use.
+- The kit was built and tested with one account in every role. Split the
+  maker, reviewer and admin roles across people before any real use.
+- The Advisor was tested on a small set of cases (8 prepared, 4 live) and not
+  against deliberate attempts to mislead it. Cost per decision, throughput and
+  the current route's speed are unmeasured. See
+  [How the Advisor was tested](#how-the-advisor-was-tested).
+- Defender's `AgentsInfo` table is in preview, and its column names may
+  change.
 - Display names are plain, but some internal names still start with
   "Capstone" (solution unique names such as `CapstoneDiscoveryReviewProof`,
   connector IDs, and the five security roles). They are left unchanged
