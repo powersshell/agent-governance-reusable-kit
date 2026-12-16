@@ -27,59 +27,7 @@ custom lifecycle bot.
 
 ## Architecture
 
-The kit has two parts: the path a case takes to a decision, and the read-only
-lookups the Advisor uses to check an agent.
-
-### How a case reaches a decision
-
-```mermaid
-flowchart TB
-    reviewer(["Reviewer"])
-    WB["Governance Workbench<br/>Teams tab"]
-    DV[("Governance tables<br/>Dataverse")]
-    NR["Native Review flow"]
-    ADV["Agent Governance Advisor<br/>Copilot Studio"]
-    RULE{"Low risk?"}
-    APR["Approvals in Teams"]
-    board(["Board member"])
-
-    reviewer -- "submits case" --> WB
-    WB -- "saves" --> DV
-    DV -- "starts" --> NR
-    NR -- "asks for advice" --> ADV
-    ADV -- "risk and duplicates" --> NR
-    NR --> RULE
-    RULE -- "yes: approved by rule" --> DV
-    RULE -- "no" --> APR
-    APR --> board
-    board -- "decision and reason" --> DV
-```
-
-### What the Advisor reads
-
-```mermaid
-flowchart TB
-    ADV["Agent Governance Advisor"]
-    RL["Registry Lookup flow"]
-    ENTRA["Microsoft Entra ID<br/>sign-in and consent"]
-
-    subgraph CC["Read-only connectors"]
-        CR["Registry Read"]
-        CD["Defender Read"]
-        CP["Purview Read"]
-    end
-
-    CAT["Agent 365 catalog"]
-    DEF["Defender<br/>advanced hunting"]
-    AUD["Purview<br/>audit search"]
-
-    ADV --> RL
-    RL --> CR & CD & CP
-    CR --> CAT
-    CD --> DEF
-    CP --> AUD
-    ENTRA -.-> CC
-```
+![Architecture: people work in Teams, governance services run on Power Platform, the Microsoft control plane provides inventory, identity, security and data signals, and agents keep running where they are built](docs/architecture.png)
 
 Each connector reads as the signed-in person with one read-only permission.
 See [Permissions for the Registry, Defender and Purview
