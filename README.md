@@ -27,49 +27,66 @@ custom lifecycle bot.
 
 ## Architecture
 
+The kit has two parts: the path a case takes to a decision, and the read-only
+lookups the Advisor uses to check an agent.
+
+### How a case reaches a decision
+
 ```mermaid
-flowchart LR
+flowchart TB
     reviewer(["Reviewer"])
+    WB["Governance Workbench<br/>Teams tab"]
+    DV[("Governance tables<br/>Dataverse")]
+    NR["Native Review flow"]
+    ADV["Agent Governance Advisor<br/>Copilot Studio"]
+    RULE{"Low risk?"}
+    APR["Approvals in Teams"]
     board(["Board member"])
 
-    subgraph PP["Power Platform environment (Dataverse)"]
-        WB["Governance Workbench<br/>canvas app (Teams tab)"]
-        DV[("Governance tables<br/>cases, policy, decisions")]
-        NR["Native Review flow"]
-        ADV["Agent Governance Advisor<br/>(Copilot Studio)"]
-        RL["Registry Lookup flow"]
-        subgraph CC["Read-only custom connectors"]
-            CR["Registry Read"]
-            CD["Defender Read"]
-            CP["Purview Read"]
-        end
-    end
-
-    subgraph M365["Microsoft 365"]
-        CAT["Agent 365 catalog<br/>CopilotPackages.Read.All"]
-        DEF["Defender advanced hunting<br/>ThreatHunting.Read.All"]
-        AUD["Purview audit search<br/>AuditLogsQuery.Read.All"]
-        APR["Approvals in Teams"]
-    end
-
-    ENTRA["Microsoft Entra ID<br/>3 app registrations,<br/>admin consent"]
-
-    reviewer -- "submits a case" --> WB
-    WB -- "saves case" --> DV
-    DV -- "new case starts" --> NR
-    NR -- "asks for risk and duplicates" --> ADV
-    ADV -- "looks up the agent" --> RL
-    RL --> CR --> CAT
-    RL --> CD --> DEF
-    RL --> CP --> AUD
-    NR -- "low risk: approved by rule<br/>high risk: sent to board" --> APR
+    reviewer -- "submits case" --> WB
+    WB -- "saves" --> DV
+    DV -- "starts" --> NR
+    NR -- "asks for advice" --> ADV
+    ADV -- "risk and duplicates" --> NR
+    NR --> RULE
+    RULE -- "yes: approved by rule" --> DV
+    RULE -- "no" --> APR
     APR --> board
-    board -- "approve / reject + reason" --> NR
-    NR -- "writes decision" --> DV
-    DV -- "dashboard counts" --> WB
-    ENTRA -. "sign-in and consent" .-> CC
-    DEF -. "optional: new or risky agent alert,<br/>emailed to the board channel" .-> board
+    board -- "decision and reason" --> DV
 ```
+
+### What the Advisor reads
+
+```mermaid
+flowchart TB
+    ADV["Agent Governance Advisor"]
+    RL["Registry Lookup flow"]
+    ENTRA["Microsoft Entra ID<br/>sign-in and consent"]
+
+    subgraph CC["Read-only connectors"]
+        CR["Registry Read"]
+        CD["Defender Read"]
+        CP["Purview Read"]
+    end
+
+    CAT["Agent 365 catalog"]
+    DEF["Defender<br/>advanced hunting"]
+    AUD["Purview<br/>audit search"]
+
+    ADV --> RL
+    RL --> CR & CD & CP
+    CR --> CAT
+    CD --> DEF
+    CP --> AUD
+    ENTRA -.-> CC
+```
+
+Each connector reads as the signed-in person with one read-only permission.
+See [Permissions for the Registry, Defender and Purview
+connectors](#permissions-for-the-registry-defender-and-purview-connectors) for
+the exact APIs and roles. Defender can also alert the board about new or risky
+agents; see the
+[optional section](#optional-defender-alerts-in-the-boards-teams-channel).
 
 Everything runs in Microsoft's cloud services. There is no web server, Azure
 virtual machine or `localhost` component to host. Lifecycle actions happen
