@@ -147,6 +147,31 @@ The kit supports compliance work; it doesn't make anyone compliant.
 
 This is design guidance, not legal advice.
 
+### What could go wrong, and what stops it
+
+| Risk | What stops it | What remains |
+|---|---|---|
+| Hidden instructions in an agent's name or description try to make the Advisor say "low risk" | The Advisor only recommends. Auto-approval also needs the maker's declared answers (no decisions about people, a named owner, public or internal data, no duplicate) and the board rule. An unreadable Advisor result sends the case to the board. The connectors are read-only. | Not tested against deliberate attacks. Turn on Defender real-time protection, in audit mode first (see [Defender setup](#defender-setup-security-for-ai)). |
+| A maker gives a wrong answer, such as "this agent makes no decisions about people" | The Advisor reads the agent separately; a High result goes to the board whatever the maker declared. Every auto-approval leaves a receipt. | If the maker and the Advisor are both wrong, the agent is auto-approved. Lifecycle review is the backstop. |
+| The maker approves their own agent | Approvals go to the reviewer set in `cap_KitReviewerUpn`, not to the maker. | One account plays every role while you try it out. Use a separate reviewer, ideally a group, for real use. |
+| The Advisor exposes data it shouldn't | Three connectors, each with one delegated read-only Graph permission. They read agent metadata and audit records, not business content. | Do your own permission review before real use. |
+| The Advisor is wrong or invents a reason | It works from the agent's registry record, its reason is stored on the case, and failures go to the board. | Small test only (below). |
+| Someone changes the rule, the case or the agent while a decision is pending | Each receipt names the rule revision. Before writing the decision back, Native Review checks that neither the case nor the source agent changed. | No tamper-evident hash; the rule is protected only by Dataverse security roles. |
+| The approval times out or the write-back fails | The case is marked "Needs attention" and is never approved by default. | One failed write-back needed a manual fix during testing. |
+
+### How the Advisor was tested
+
+| Test | Result | Limit |
+|---|---|---|
+| Prepared cases | 8 of 8 gave the expected risk class and response format, with no high-risk agent rated low. | A small sample, not production accuracy. |
+| What the test caught | An earlier version gave the right risk class for an invented reason. The instructions were corrected, and the reason is now stored so people can check it. | A right label isn't enough; spot-check the reasons. |
+| Live runs | 4 of 4 agents took the expected route: two High agents went to the board (one rejected), a duplicate went to the board, and one Low agent was auto-approved with a receipt. | Shows the routes work; doesn't measure reliability. |
+| Why a model at all | Spotting duplicates and reading risk from free-text descriptions needs judgment. The approval decision itself stays a fixed board rule. | No side-by-side comparison with rules alone. |
+| Speed and cost | Single runs of an earlier discovery flow took about 6 to 11 seconds. | The current route wasn't timed. Cost per decision and throughput are unmeasured; one approval holds the flow's only concurrency slot for up to 30 minutes. |
+
+Before real use, add a larger test set that includes deliberate attempts to
+mislead the Advisor.
+
 ## What is in the repo
 
 ```text
