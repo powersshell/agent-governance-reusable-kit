@@ -4,6 +4,33 @@ Agent-governance components for Microsoft 365, packaged so you can import
 them into your own Power Platform environment, plus tool-neutral templates for
 the method behind them.
 
+## Why this kit
+
+**The problem.** Once anyone can build an agent in Copilot Studio, Teams or
+Foundry, agents multiply faster than anyone can review them. Many have no
+clear owner, several do the same job, and a few touch sensitive data or
+help make decisions about people. Microsoft provides the controls to find,
+block and remove agents. What most organisations lack is the step before
+that: a consistent way to decide whether an agent should exist, who answers
+for it, and a record of why.
+
+**Who it's for.** Architects, platform owners and governance or risk leads
+who need an agent review process that a board can run and an auditor can
+check.
+
+**What you get.** A repeatable review: each agent is classified from
+evidence, clear low-risk cases are approved by a written rule, everything
+else goes to a named person, and every decision is recorded with its reason.
+Enforcement stays with Microsoft's own admin and lifecycle controls.
+
+### How it compares
+
+| Option | What it covers | What this kit adds |
+| --- | --- | --- |
+| [CoE Starter Kit](https://learn.microsoft.com/power-platform/guidance/coe/starter-kit) | Inventory and admin dashboards for Power Platform resources, including Copilot Studio agents | A per-agent risk review with evidence from the Agent Registry, Defender and Purview, and a board decision record |
+| [Agent 365 and Microsoft 365 admin center](https://learn.microsoft.com/microsoft-agent-365/admin/manage-copilot-agents-integrated-apps) | Agent inventory, publish approval, blocking and lifecycle actions | The decision before enforcement: risk class, duplicate check, low-risk rule, named reviewer and recorded reason. The kit uses these admin controls rather than replacing them |
+| Manual review (forms, email, spreadsheets) | Works anywhere, no build needed | The same method made consistent and auditable. If you stay manual, use the [`pattern/`](pattern/) templates |
+
 | Piece | What it does |
 | --- | --- |
 | **Agent Governance Advisor** (Copilot Studio agent) | You name one agent. The Advisor looks it up in the Microsoft 365 Agent Registry (and, if connected, Defender and Purview), checks it against the other known agents for possible duplicates, and explains its risk class: what data it touches, how autonomous it is, and whether it makes decisions about people. |
@@ -28,6 +55,25 @@ custom lifecycle bot.
 ## Architecture
 
 ![Architecture: people work in Teams, governance services run on Power Platform, the Microsoft control plane provides inventory, identity, security and data signals, and agents keep running where they are built](docs/architecture.png)
+
+How a case moves through the kit:
+
+1. **Queue.** The Governance Workbench shows agents waiting for review, in
+   Teams or as a Power App.
+2. **Look up.** A reviewer names an agent to the Agent Governance Advisor,
+   which calls the Registry Lookup flow to read the agent's record from the
+   Agent 365 catalog and, if connected, Defender and Purview.
+3. **Classify.** The Advisor explains the agent's risk class (data,
+   autonomy, decisions about people) and flags likely duplicates.
+4. **Decide.** The reviewer sends the case for approval. The Native Review
+   flow runs the `board-lowrisk-v1` rule: clearly low-risk agents are
+   approved by rule; everything else goes to a named reviewer as a Teams or
+   Outlook approval.
+5. **Record.** The decision, reason and evidence are written to Dataverse
+   and shown in the Workbench.
+6. **Enforce.** The agent's owner publishes it, or an admin blocks,
+   reassigns or removes it, using Microsoft's own admin and Entra lifecycle
+   controls.
 
 Each connector reads as the signed-in person with one read-only permission.
 See [Permissions for the Registry, Defender and Purview
