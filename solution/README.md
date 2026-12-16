@@ -49,8 +49,9 @@ stay **off** until you turn them on.
 
 ## Known limits
 
-- The zips are rebuilt from cleaned source and **have not yet been imported
-  into a clean environment**. Try a sandbox environment first.
+- Built and tested end to end in a working Microsoft 365 tenant. The
+  published zips are rebuilt from that build with tenant-specific values
+  removed, so import them into a sandbox environment first.
 - Power Apps may show a checksum warning the first time you open the canvas
   app in the editor. Save it once.
 - After import, check that each custom connector's host and API name are right.

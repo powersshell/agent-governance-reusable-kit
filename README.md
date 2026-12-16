@@ -402,8 +402,9 @@ The `AgentsInfo` table is in preview, and its column names may change.
 
 ## Known limits
 
-- The zips are rebuilt from cleaned source and **have not yet been imported
-  into a clean environment**. Use a sandbox environment first.
+- Built and tested end to end in a working Microsoft 365 tenant. The
+  published zips are rebuilt from that build with tenant-specific values
+  removed, so import them into a sandbox environment first.
 - The kit was built and tested with one account in every role. Split roles
   across people before any real use.
 - Display names are plain, but some internal names still start with
