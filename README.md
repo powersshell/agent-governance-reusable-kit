@@ -151,6 +151,11 @@ built-in controls enforce.** Every choice below follows from it.
 - **Check the catalog before building.** The Advisor compares the agent with
   the other known agents in the Agent 365 catalog and points out likely
   duplicates, so teams can reuse an existing agent instead of building another.
+  For each lookalike it checks (up to five), it also shows that agent's
+  Defender security warnings and its Purview audit activity (is it used?), read
+  only from the same lookup. These are checks before reuse, not a risk score;
+  a missing signal is shown as unknown. A person still decides; nothing is
+  merged or retired.
 - **Read-only, delegated connectors.** Each connector holds one read-only
   permission and reads as the signed-in person. The Advisor can never see more
   than that person can.

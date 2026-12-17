@@ -55,3 +55,8 @@ stay **off** until you turn them on.
 - Power Apps may show a checksum warning the first time you open the canvas
   app in the editor. Save it once.
 - After import, check that each custom connector's host and API name are right.
+- The duplicate and reuse check shows Defender and Purview signals only for the
+  (up to five) lookalikes it reads. Purview activity appears only for agents
+  with a saved audit query mapped in the Registry Lookup flow; others show
+  "unknown". Offline source checks (no tenant needed):
+  `powershell.exe -NoProfile -File .\solution\Test-AdvisorDuplicateReviewSignals.ps1`.

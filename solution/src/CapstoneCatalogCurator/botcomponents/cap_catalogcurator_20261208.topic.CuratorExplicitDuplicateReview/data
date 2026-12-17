@@ -12,6 +12,12 @@
 # The flow's generic package-ID lookup is FIRST-SOURCE-PAGE only. Every hydrated
 # record must match BOTH requested package ID and returned Registry identity.
 # No inferred global direct-ID lookup or deployment filter. No other topic changed.
+# Defender and Purview: each exact candidate detail call to the existing read-only
+# ReadRegistryCatalog flow already runs its Defender (ReadDefenderAgent) and Purview
+# (ReadAgentAuditQuery) enrichment. This topic types configurationEvidence.security
+# and .purview for the same five-detail bound, shows them per candidate as
+# before-reuse checks and adds them to the prompt input as context. No extra calls,
+# writes, scores or auto-retire/merge; a missing or failed signal stays "unknown".
 kind: AdaptiveDialog
 inputType:
   properties:
@@ -284,7 +290,7 @@ beginDialog:
     - kind: SetVariable
       id: initializeDuplicateReceipts
       variable: Topic.Receipts
-      value: =FirstN(Table({packageId:"", registryAgentIdentityId:"", name:"", owner:"", state:"", gap:""}), 0)
+      value: =FirstN(Table({packageId:"", registryAgentIdentityId:"", name:"", owner:"", state:"", gap:"", security:"", activity:"", indicators:0}), 0)
     - kind: SetVariable
       id: initializeDuplicateReadCount
       variable: Topic.ReadCount
@@ -474,6 +480,111 @@ beginDialog:
                                       kind: Table
                                       properties:
                                         code: String
+                            security:
+                              type:
+                                kind: Record
+                                properties:
+                                  status: String
+                                  errors:
+                                    type:
+                                      kind: Table
+                                      properties:
+                                        code: String
+                                  nativeRisk:
+                                    type:
+                                      kind: Record
+                                      properties:
+                                        status: String
+                                        truncated: Boolean
+                                        indicators:
+                                          type:
+                                            kind: Table
+                                            properties:
+                                              title: String
+                                              severity: String
+                                              isActive: Boolean
+                                              lastUpdatedDateTime: String
+                                        errors:
+                                          type:
+                                            kind: Table
+                                            properties:
+                                              code: String
+                            purview:
+                              type:
+                                kind: Record
+                                properties:
+                                  status: String
+                                  truncated: Boolean
+                                  source:
+                                    type:
+                                      kind: Record
+                                      properties:
+                                        window:
+                                          type:
+                                            kind: Record
+                                            properties:
+                                              start: String
+                                              end: String
+                                  records:
+                                    type:
+                                      kind: Table
+                                      properties:
+                                        operation: String
+                                        createdDateTime: String
+                                  errors:
+                                    type:
+                                      kind: Table
+                                      properties:
+                                        code: String
+                - kind: SetVariable
+                  id: countCandidateDefenderIndicators
+                  variable: Topic.CandidateIndicatorCount
+                  value: |-
+                    =If(Topic.Candidate.configurationEvidence.security.nativeRisk.status = "available" Or
+                        Topic.Candidate.configurationEvidence.security.nativeRisk.status = "partial",
+                      CountRows(Filter(Topic.Candidate.configurationEvidence.security.nativeRisk.indicators, isActive = true)),
+                      -1)
+                - kind: SetVariable
+                  id: summarizeCandidateDefenderSignal
+                  variable: Topic.CandidateSecurity
+                  value: |-
+                    =With({sec: Topic.Candidate.configurationEvidence.security},
+                      If(IsBlank(sec) Or IsBlank(sec.status),
+                        "Defender: no signal returned for this agent. Security is unknown, not safe.",
+                        If(Topic.CandidateIndicatorCount >= 0,
+                          "Defender: " & Text(CountRows(sec.nativeRisk.indicators)) & " indicators, " &
+                            Text(Topic.CandidateIndicatorCount) & " active (" &
+                            Text(CountRows(Filter(sec.nativeRisk.indicators, isActive = true And
+                              (Lower(severity) = "high" Or Lower(severity) = "critical")))) & " active High/Critical)" &
+                            If(Topic.CandidateIndicatorCount > 0, ": " &
+                              Concat(FirstN(Filter(sec.nativeRisk.indicators, isActive = true), 3),
+                                Substitute(Substitute(title, Char(10), " "), Char(13), " ") & " (" & Coalesce(severity, "severity not reported") & ")", "; "), "") &
+                            If(sec.nativeRisk.status = "partial" Or sec.nativeRisk.truncated, ". Some indicators were incomplete or not shown", "") &
+                            ". Severity is per indicator, not an overall risk score.",
+                          "Defender: no usable indicators returned (" &
+                            Coalesce(Concat(sec.nativeRisk.errors, code, "; "), Concat(sec.errors, code, "; "), "no reason reported") &
+                            "). Security is unknown, not safe.")))
+                - kind: SetVariable
+                  id: summarizeCandidatePurviewSignal
+                  variable: Topic.CandidateActivity
+                  value: |-
+                    =With({pv: Topic.Candidate.configurationEvidence.purview},
+                      With({auditWindow: " in the saved audit window " & Coalesce(pv.source.window.start, "start not reported") &
+                          " to " & Coalesce(pv.source.window.end, "end not reported")},
+                        If(IsBlank(pv) Or IsBlank(pv.status),
+                          "Purview audit: no signal returned. Whether it is used is unknown.",
+                          If(CountRows(pv.records) > 0,
+                            With({latest: First(SortByColumns(pv.records, "createdDateTime", SortOrder.Descending))},
+                              "Purview audit: " & Text(CountRows(pv.records)) & " matching events" & auditWindow &
+                                "; latest " & Coalesce(latest.operation, "operation not reported") & " at " &
+                                Coalesce(latest.createdDateTime, "time not reported") &
+                                If(pv.truncated Or pv.status = "truncated", "; more events exist than were read", "") &
+                                ". Shows recent use, not data safety."),
+                            If(pv.status = "no_events",
+                              "Purview audit: no matching events" & auditWindow & ". Not proof it is unused or safe.",
+                              "Purview audit: not available (" & Coalesce(pv.status, "status not reported") &
+                                If(CountRows(pv.errors) > 0, ": " & Concat(pv.errors, code, "; "), "") &
+                                "). Whether it is used is unknown.")))))
                 - kind: SetVariable
                   id: projectDuplicateCandidateCapabilities
                   variable: Topic.CandidateProjection
@@ -497,7 +608,9 @@ beginDialog:
                       "; truncated: " & Coalesce(Text(Topic.Candidate.configurationEvidence.capabilityDeclaration.truncated), "not reported") &
                       "; error codes: " & Coalesce(Concat(Topic.Candidate.configurationEvidence.capabilityDeclaration.errors, code, "; "), "none reported") & Char(10) &
                       Coalesce(Topic.Candidate.configurationEvidence.capabilityDeclaration.text, "Classic declaration text not reported") & Char(10) &
-                      "Saved declarations only. File contents, runtime authority, accepted business accountability, current approved scope, hold clearance and security/data risk remain unproved."
+                      "Saved declarations only. File contents, runtime authority, accepted business accountability, current approved scope, hold clearance and security/data risk remain unproved." & Char(10) &
+                      "READ-ONLY DEFENDER AND PURVIEW SIGNALS (context for before-reuse checks; not declarations, not a risk score): " &
+                      Topic.CandidateSecurity & " " & Topic.CandidateActivity
                 - kind: ConditionGroup
                   id: guardHydratedDuplicateCandidate
                   conditions:
@@ -562,7 +675,10 @@ beginDialog:
                               "; declaration status: " & Coalesce(Topic.Candidate.configurationEvidence.capabilityDeclaration.status, "not reported") &
                               "; declaration truncated: " & Coalesce(Text(Topic.Candidate.configurationEvidence.capabilityDeclaration.truncated), "not reported") &
                               "; declaration error codes: " & Coalesce(Concat(Topic.Candidate.configurationEvidence.capabilityDeclaration.errors, code, "; "), "none reported") &
-                              ". Purpose, runtime authority, accepted business accountability and holds may remain unknown."}
+                              ". Purpose, runtime authority, accepted business accountability and holds may remain unknown.",
+                            security: Topic.CandidateSecurity,
+                            activity: Topic.CandidateActivity,
+                            indicators: Topic.CandidateIndicatorCount}
     - kind: SetVariable
       id: saveDuplicateEvidenceDetails
       variable: Global.LastAdvisorEvidence
@@ -581,8 +697,9 @@ beginDialog:
           "; coverage: " & Topic.Pool.coverageStatus &
           "; deployed coverage: " & Topic.Pool.deployedAgentCoverageStatus &
           "; unlinked lifecycle rows: " & Text(Topic.Pool.unlinkedLifecycleRows) & Char(10) &
-          Concat(Topic.Receipts, packageId & " / " & registryAgentIdentityId & ": " & state & ". " & gap, Char(10)) &
-          Char(10) & "Only the first shared catalog page and at most five agent details were checked. This is not a full list of deployed agents, a no-duplicates finding, approval, hold clearance or proof of what an agent can do at runtime."
+          Concat(Topic.Receipts, packageId & " / " & registryAgentIdentityId & ": " & state & ". " & gap &
+            If(IsBlank(security), "", " " & security & " " & activity), Char(10)) &
+          Char(10) & "Only the first shared catalog page and at most five agent details were checked. Defender indicators and Purview audit activity come read-only from the same detail lookups; they are before-reuse checks, not a risk score. This is not a full list of deployed agents, a no-duplicates finding, approval, hold clearance or proof of what an agent can do at runtime."
     - kind: SetVariable
       id: setDuplicateCardCoverage
       variable: Topic.CardCoverage
@@ -679,7 +796,10 @@ beginDialog:
               color: If(proposed.disposition = "consolidation review", "Good",
                 If(proposed.disposition = "insufficient evidence", "Warning", "Default")),
               reason: proposed.overlap & " " & proposed.differences,
-              nextStep: proposed.gap}))
+              nextStep: proposed.gap,
+              security: Coalesce(Lead.security, "Defender: no signal returned for this agent. Security is unknown, not safe."),
+              activity: Coalesce(Lead.activity, "Purview audit: no signal returned. Whether it is used is unknown."),
+              indicators: Coalesce(Lead.indicators, -1)}))
     - kind: SetVariable
       id: selectPossibleReuseCardRows
       variable: Topic.PossibleReuseRows
@@ -723,6 +843,16 @@ beginDialog:
                       {type: "TextBlock", text: Topic.CardHeadline, weight: "Bolder", wrap: true, spacing: "Small"},
                       {type: "TextBlock", text: "Technical owner: " & First(Topic.PossibleReuseRows).owner,
                         isVisible: Not(IsBlank(Topic.HighlightedPackage)), wrap: true, size: "Small", spacing: "Small"},
+                      {type: "TextBlock", text: If(Topic.IsReuseRequest, "Before reuse: ", "Before consolidating: ") &
+                        If(First(Topic.PossibleReuseRows).indicators > 0,
+                          "review its " & Text(First(Topic.PossibleReuseRows).indicators) & " active Defender indicators with the owner.",
+                          If(First(Topic.PossibleReuseRows).indicators = 0,
+                            "Defender shows no active indicators for it. That is not proof it is safe.",
+                            "Defender signal unavailable. Check its security before relying on it.")),
+                        isVisible: Not(IsBlank(Topic.HighlightedPackage)), wrap: true, size: "Small", spacing: "Small",
+                        color: If(First(Topic.PossibleReuseRows).indicators = 0, "Default", "Warning")},
+                      {type: "TextBlock", text: First(Topic.PossibleReuseRows).activity,
+                        isVisible: Not(IsBlank(Topic.HighlightedPackage)), wrap: true, size: "Small", isSubtle: true, spacing: "Small"},
                       {type: "TextBlock", text: If(CountRows(Topic.PossibleReuseRows) > 0,
                         "Next step: owner confirms fit before reuse.",
                         "Next step: ask owners to confirm differences and missing details."),
@@ -733,9 +863,16 @@ beginDialog:
                     weight: "Bolder", wrap: true},
                   {type: "Container",
                     items: ForAll(Filter(Topic.RecommendationCardRows, packageId <> Topic.HighlightedPackage) As AgentRow,
-                      {type: "TextBlock", text: AgentRow.name & " - " & AgentRow.verdict,
-                        color: AgentRow.color, size: "Small", wrap: true, spacing: "Small"})},
-                  {type: "TextBlock", text: "Suggestion only - a person decides. Limited shared catalog, not all deployed agents.",
+                      {type: "Container", spacing: "Small",
+                        items: Table(
+                          {type: "TextBlock", text: AgentRow.name & " - " & AgentRow.verdict,
+                            color: AgentRow.color, size: "Small", wrap: true},
+                          {type: "TextBlock", text: "Security warnings: " & AgentRow.security,
+                            color: If(AgentRow.indicators = 0, "Default", "Warning"),
+                            size: "Small", isSubtle: true, wrap: true, spacing: "None"},
+                          {type: "TextBlock", text: "Activity (is it used?): " & AgentRow.activity,
+                            size: "Small", isSubtle: true, wrap: true, spacing: "None"})})},
+                  {type: "TextBlock", text: "Suggestion only - a person decides. Defender and Purview were read only; nothing was changed, retired or merged. Limited shared catalog, not all deployed agents.",
                     size: "Small", isSubtle: true, wrap: true, separator: true}),
                 actions: Table(
                   {type: "Action.ShowCard", title: "Why?",
@@ -746,6 +883,8 @@ beginDialog:
                             {type: "TextBlock", text: AgentRow.name, weight: "Bolder", wrap: true},
                             {type: "TextBlock", text: AgentRow.reason, wrap: true, spacing: "Small"},
                             {type: "TextBlock", text: "Next step: " & AgentRow.nextStep, wrap: true, spacing: "Small"},
+                            {type: "TextBlock", text: "Security warnings: " & AgentRow.security, wrap: true, size: "Small", spacing: "Small"},
+                            {type: "TextBlock", text: "Activity (is it used?): " & AgentRow.activity, wrap: true, size: "Small", spacing: "Small"},
                             {type: "TextBlock", text: "Technical owner: " & AgentRow.owner,
                               wrap: true, size: "Small", isSubtle: true, spacing: "Small"})})}},
                   {type: "Action.ShowCard", title: "Show evidence",

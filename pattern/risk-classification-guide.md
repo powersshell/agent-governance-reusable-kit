@@ -61,6 +61,10 @@ Before approving a new agent, compare it with the agents you already have.
 2. List the other known agents. Most platforms' lists only show what they can
    see, so record what you checked and when.
 3. Compare purpose, data, actions, users and owner, not names.
+   For each close match, also look at its security warnings (for example
+   Defender) and whether it is actually used (for example Purview audit
+   activity). These are checks before reuse, not a risk score; a missing
+   signal means unknown, not safe or unused.
 4. Give each close match one of these outcomes:
 
 | Outcome | When |
