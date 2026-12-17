@@ -70,6 +70,11 @@ custom lifecycle bot.
 
 ## Architecture
 
+![How it all works together: existing agents from Copilot Studio, Microsoft Foundry and connected third-party platforms flow automatically into the Agent 365 registry. New agent requests go through the Governance Workbench and the Agent Governance Advisor, then the board's rule approves low-risk agents or sends the rest to a person in Teams Approvals; once approved, the owner publishes the agent and it joins the registry. The Advisor checks the registry for risk and duplicates and suggests reuse. Defender and Purview read the registry, and their signals feed the Advisor read-only.](docs/how-it-works.svg)
+
+The moving picture shows how the pieces work together. The diagram below
+shows which product runs each piece.
+
 ![Architecture: people work in Teams, governance services run on Power Platform, the Microsoft control plane provides inventory, identity, security and data signals, and agents keep running where they are built](docs/architecture.png)
 
 How a case moves through the kit:
