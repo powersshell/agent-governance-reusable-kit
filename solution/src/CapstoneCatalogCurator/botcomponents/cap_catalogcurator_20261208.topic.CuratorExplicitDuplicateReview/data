@@ -757,7 +757,14 @@ beginDialog:
     - kind: SetVariable
       id: selectDuplicateRecommendationRows
       variable: Topic.SemanticRows
-      value: =Topic.SemanticResponse.recommendations
+      value: |-
+        =ForAll(Topic.SemanticResponse.recommendations As Proposed,
+          With({idMatches: Filter(Topic.Receipts, state = "examined" And
+              Len(packageId) = Len(Proposed.packageId) And
+              Lower(Left(packageId, 10)) = Lower(Left(Proposed.packageId, 10)))},
+            {packageId: If(CountRows(idMatches) = 1, First(idMatches).packageId, Proposed.packageId),
+              overlap: Proposed.overlap, differences: Proposed.differences,
+              disposition: Proposed.disposition, gap: Proposed.gap}))
     - kind: ConditionGroup
       id: guardDuplicateRecommendationResponse
       conditions:
@@ -792,7 +799,8 @@ beginDialog:
               owner: Coalesce(Lead.owner, "Not confirmed - ask the catalog owner"),
               disposition: proposed.disposition,
               verdict: If(proposed.disposition = "distinct variant", "Different purpose - keep separate",
-                If(proposed.disposition = "consolidation review", "Possible reuse", "Can't tell yet")),
+                If(proposed.disposition = "consolidation review",
+                  If(Topic.IsReuseRequest, "Possible reuse", "Overlaps - consider merging"), "Can't tell yet")),
               color: If(proposed.disposition = "consolidation review", "Good",
                 If(proposed.disposition = "insufficient evidence", "Warning", "Default")),
               reason: proposed.overlap & " " & proposed.differences,
@@ -803,24 +811,43 @@ beginDialog:
     - kind: SetVariable
       id: selectPossibleReuseCardRows
       variable: Topic.PossibleReuseRows
-      value: =Filter(Topic.RecommendationCardRows, disposition = "consolidation review")
+      value: |-
+        =Sort(Filter(Topic.RecommendationCardRows, disposition = "consolidation review"),
+          If(indicators < 0, 9999, indicators), SortOrder.Ascending)
     - kind: SetVariable
       id: selectSingleReuseHighlight
       variable: Topic.HighlightedPackage
-      value: =If(CountRows(Topic.PossibleReuseRows) = 1, First(Topic.PossibleReuseRows).packageId, "")
+      value: =If(CountRows(Topic.PossibleReuseRows) > 0, First(Topic.PossibleReuseRows).packageId, "")
     - kind: SetVariable
       id: summarizeComparisonForCard
       variable: Topic.CardHeadline
       value: |-
-        =If(CountRows(Topic.PossibleReuseRows) = 1,
-          "Possible reuse: " & First(Topic.PossibleReuseRows).name,
-          If(CountRows(Topic.PossibleReuseRows) > 1,
-            Text(CountRows(Topic.PossibleReuseRows)) & " possible reuse options",
-            If(Topic.IsReuseRequest, "No reuse lead found in this check",
-              Text(CountRows(Filter(Topic.RecommendationCardRows, disposition = "distinct variant"))) &
-                " different purposes; " &
-                Text(CountRows(Filter(Topic.RecommendationCardRows, disposition = "insufficient evidence"))) &
-                " need more details")))
+        =With({reuse: CountRows(Topic.PossibleReuseRows),
+            unclear: Concat(Filter(Topic.RecommendationCardRows, disposition = "insufficient evidence"), name, ", "),
+            checked: Text(CountRows(Topic.RecommendationCardRows)),
+            top: First(Topic.PossibleReuseRows).name},
+          If(Topic.IsReuseRequest,
+            If(reuse = 1, "Reuse " & top & " instead of building a new agent.",
+              reuse > 1, "Reuse before you build: start with " & top & " (fewest active security warnings). " &
+                Text(reuse - 1) & " other option(s) below.",
+              Not(IsBlank(unclear)), "No reuse found yet. Confirm " & unclear & " does not already do this, then build.",
+              "Build new: none of the " & checked & " agents checked does this job."),
+            If(reuse = 1, "Merge: " & Topic.SubjectQuery & " overlaps with " & top & ". Keep one agent unless the owners show a real difference.",
+              reuse > 1, "Merge: " & Topic.SubjectQuery & " overlaps with " & Text(reuse) & " agents, starting with " & top &
+                ". Keep one agent unless the owners show a real difference.",
+              Not(IsBlank(unclear)), "Keep " & Topic.SubjectQuery & ": no duplicate found. Confirm " & unclear & " before closing this check.",
+              "Keep " & Topic.SubjectQuery & ": no duplicate among the " & checked & " agents checked.")))
+    - kind: SetVariable
+      id: setRecommendationNextStep
+      variable: Topic.CardNextStep
+      value: |-
+        =With({unclear: Concat(Filter(Topic.RecommendationCardRows, disposition = "insufficient evidence"), name, ", ")},
+          If(CountRows(Topic.PossibleReuseRows) > 0,
+            If(Topic.IsReuseRequest, "Next step: ask its owner to confirm it fits this job before you reuse it.",
+              "Next step: both owners agree which agent stays and retire or redirect the other. The board records the decision."),
+            Not(IsBlank(unclear)), "Next step: ask the owner of " & unclear & " what it does, then run this check again.",
+            If(Topic.IsReuseRequest, "Next step: submit the new agent through intake.",
+              "Next step: no action needed. Check again when the catalog changes.")))
     - kind: SendActivity
       id: sendValidatedDuplicateRecommendations
       activity:
@@ -853,10 +880,7 @@ beginDialog:
                         color: If(First(Topic.PossibleReuseRows).indicators = 0, "Default", "Warning")},
                       {type: "TextBlock", text: First(Topic.PossibleReuseRows).activity,
                         isVisible: Not(IsBlank(Topic.HighlightedPackage)), wrap: true, size: "Small", isSubtle: true, spacing: "Small"},
-                      {type: "TextBlock", text: If(CountRows(Topic.PossibleReuseRows) > 0,
-                        "Next step: owner confirms fit before reuse.",
-                        "Next step: ask owners to confirm differences and missing details."),
-                        wrap: true, spacing: "Small"})},
+                      {type: "TextBlock", text: Topic.CardNextStep, wrap: true, spacing: "Small"})},
                   {type: "TextBlock",
                     text: If(IsBlank(Topic.HighlightedPackage), "Agents checked (", "Other agents checked (") &
                       Text(CountRows(Filter(Topic.RecommendationCardRows, packageId <> Topic.HighlightedPackage))) & ")",

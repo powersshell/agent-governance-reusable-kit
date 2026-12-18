@@ -96,7 +96,7 @@ beginDialog:
           elseActions:
             - kind: SendActivity
               id: explainCatalogCandidateDecision
-              activity: I can show what is known and what needs checking. A person must decide whether this agent belongs in the catalog.
+              activity: Here is what is known, what needs checking and my recommendation. A person decides whether this agent belongs in the catalog.
             - kind: BeginDialog
               id: classifyNamedAgent
               dialog: cap_catalogcurator_20261208.topic.CuratorExplicitClassification

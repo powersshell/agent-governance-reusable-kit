@@ -1,0 +1,10 @@
+<botcomponent schemaname="cap_catalogcurator_20261208.topic.CuratorExplicitClassification">
+  <componenttype>9</componenttype>
+  <iscustomizable>1</iscustomizable>
+  <name>Curator Explicit Classification</name>
+  <parentbotid>
+    <schemaname>cap_catalogcurator_20261208</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

@@ -68,11 +68,48 @@ Assert-True ($topic.Contains('If(Topic.IsReuseRequest, "Before reuse: ", "Before
 Assert-True ($topic.Contains('"Security warnings: " & AgentRow.security') -and $topic.Contains('"Activity (is it used?): " & AgentRow.activity')) 'Each lookalike shows security warnings and activity'
 Assert-True ($topic.Contains('Suggestion only - a person decides.')) 'Advisory wording kept'
 
+# A mistyped long ID from the AI is mapped back only to one same-length, same-prefix examined agent, before the guard.
+$idMatch = Get-Position 'selectDuplicateRecommendationRows'
+$responseGuard = Get-Position 'guardDuplicateRecommendationResponse'
+Assert-True ($idMatch -lt $responseGuard) 'ID matching runs before the response guard'
+Assert-True ($topic -match 'Len\(packageId\) = Len\(Proposed\.packageId\) And\s*Lower\(Left\(packageId, 10\)\) = Lower\(Left\(Proposed\.packageId, 10\)\)') 'ID matching needs the same length and first 10 characters'
+Assert-True ($topic.Contains('If(CountRows(idMatches) = 1, First(idMatches).packageId, Proposed.packageId)')) 'ID is replaced only when exactly one examined agent matches'
+
+# Every card leads with an action, not a tally.
+Assert-True ($topic.Contains('"Merge: " & Topic.SubjectQuery & " overlaps with "')) 'Duplicate card recommends a merge when it finds overlap'
+Assert-True ($topic.Contains('"Keep " & Topic.SubjectQuery & ": no duplicate')) 'Duplicate card recommends keeping the agent when nothing overlaps'
+Assert-True ($topic.Contains('"Reuse before you build: start with "') -and $topic.Contains('"Build new: none of the "')) 'Reuse card recommends reuse or build'
+Assert-True ($topic.Contains('text: =Topic.CardNextStep') -or $topic.Contains('text: Topic.CardNextStep')) 'Card next step comes from the recommendation'
+$classification = [IO.File]::ReadAllText((Join-Path $root 'botcomponents\cap_catalogcurator_20261208.topic.CuratorExplicitClassification\data'))
+Assert-True ($classification.Contains('"RECOMMENDATION"') -and $classification.Contains('"Not ready for the catalog yet. "') -and $classification.Contains('"Ready for intake. "')) 'Classification card gives a readiness recommendation'
+
+# The Board topic uses the same ID fix and returns an action line the flow shows to the approver.
+$board = [IO.File]::ReadAllText((Join-Path $root 'botcomponents\cap_catalogcurator_20261208.topic.CuratorBoardIntakeTriage\data'))
+Assert-True ($board.Contains('If(CountRows(idMatches) = 1, First(idMatches).packageId, Proposed.packageId)')) 'Board topic maps a mistyped ID back to one examined agent'
+$boardResults = [regex]::Matches($board, '="ADVISOR_RECOMMENDATION_V1 " & JSON\(').Count
+Assert-True ($boardResults -ge 8) 'Board topic has its result templates'
+Assert-True ([regex]::Matches($board, '\brecommendation: If\(Topic\.RiskTier = "unknown"').Count -eq $boardResults) 'Every Board result carries a recommendation'
+$reviewFlow = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'src\CapstoneDiscoveryReviewProof\Workflows\CapstoneWorkbench-NativeReview-E0E0E0E0-0000-4000-8000-000000000018.json'))
+Assert-True ($reviewFlow.Contains('"recommendation": "@if(outputs(''Advisor_valid'')')) 'Review flow carries the recommendation'
+Assert-True ($reviewFlow.Contains("'Advisor recommendation (advice only, not a decision): ',outputs('Advisor_recommendation')?['recommendation']")) 'Approver sees the recommendation first'
+
 # The prompt lives in source and treats signals as context only.
 [xml]$customizations = [IO.File]::ReadAllText($customizationsPath)
 $configuration = $customizations.SelectSingleNode("//AIConfiguration[msdyn_aiconfigurationid='{4ee3b82d-e203-4493-a638-8e2ffd2a2b38}']/msdyn_customconfiguration").InnerText | ConvertFrom-Json
 $prompt = ($configuration.prompt | Where-Object { $_.type -eq 'literal' }).text
 Assert-True ($prompt.Contains('READ-ONLY DEFENDER AND PURVIEW SIGNALS') -and $prompt.Contains('Do not change the disposition because of them')) 'Prompt treats signals as context, not disposition'
 Assert-True ($prompt.Contains('Do not produce risk scores or replace Defender or Purview.')) 'Prompt still forbids risk scores'
+
+# Every topic another topic hands off to ships in the solution.
+$botcomponents = Join-Path $root 'botcomponents'
+$contentTypes = [IO.File]::ReadAllText((Join-Path $root '[Content_Types].xml'))
+foreach ($data in Get-ChildItem $botcomponents -Recurse -Filter data) {
+    $source = [IO.File]::ReadAllText($data.FullName)
+    foreach ($target in [regex]::Matches($source, '(?m)^\s*dialog: (\S+)\s*$') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique) {
+        Assert-True (Test-Path (Join-Path $botcomponents "$target\data")) "$($data.Directory.Name) hands off to $target, which ships in the solution"
+        Assert-True (Test-Path (Join-Path $botcomponents "$target\botcomponent.xml")) "$target has botcomponent.xml"
+        Assert-True ($contentTypes.Contains("/botcomponents/$target/data")) "$target data is listed in [Content_Types].xml"
+    }
+}
 
 Write-Output "Advisor duplicate review signal checks passed: $tests"
