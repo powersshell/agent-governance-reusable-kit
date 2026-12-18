@@ -53,9 +53,9 @@ Enforcement stays with Microsoft's own admin and lifecycle controls.
 
 | Piece | What it does |
 | --- | --- |
-| **Agent Governance Advisor** (Copilot Studio agent) | You name one agent. The Advisor looks it up in the Microsoft 365 Agent Registry (and, if connected, Defender and Purview), checks it against the other known agents for possible duplicates, and explains its risk class: what data it touches, how autonomous it is, and whether it makes decisions about people. |
+| **Agent Governance Advisor** (Copilot Studio agent) | You name one agent, or describe one you want to build. Every answer starts with a recommendation (for example *Not ready for the catalog yet*, *Keep: no duplicate found* or *Reuse an existing agent instead of building a new one*) and a next step. The evidence follows: the agent's record in the Microsoft 365 Agent Registry (and, if connected, Defender and Purview), possible duplicates among the other known agents, and its risk class: what data it touches, how autonomous it is, and whether it makes decisions about people. It advises; a person decides. |
 | **Governance Workbench** (canvas app) | The dashboard. Shows agents that are waiting for review and the board's decisions, and lets a reviewer send a case for approval. Runs as a Power App or a private Teams tab. |
-| **Native Review** (cloud flow) | The approval flow. Sends a Teams/Outlook approval to the reviewer and writes the decision back to Dataverse. If nobody answers in 30 minutes, the run ends and the request needs to be sent again. |
+| **Native Review** (cloud flow) | The approval flow. Sends a Teams/Outlook approval to the reviewer, showing the Advisor's recommendation first and labeled as advice only, and writes the decision back to Dataverse. If nobody answers in 30 minutes, the run ends and the request needs to be sent again. |
 | **Registry Lookup** (cloud flow) | Called by the Advisor. Reads the agent's record from the Agent 365 catalog, Defender and Purview through three read-only custom connectors. |
 | **Purview pilot site script** (optional) | Creates a private, locked-down SharePoint site for testing sensitivity labels. See [`purview/`](purview/). |
 
@@ -84,8 +84,9 @@ How a case moves through the kit:
 2. **Look up.** A reviewer names an agent to the Agent Governance Advisor,
    which calls the Registry Lookup flow to read the agent's record from the
    Agent 365 catalog and, if connected, Defender and Purview.
-3. **Classify.** The Advisor explains the agent's risk class (data,
-   autonomy, decisions about people) and flags likely duplicates.
+3. **Classify.** The Advisor recommends what to do next, then explains the
+   agent's risk class (data, autonomy, decisions about people) and flags
+   likely duplicates or an existing agent to reuse.
 4. **Decide.** The reviewer sends the case for approval. The Native Review
    flow runs the `board-lowrisk-v1` rule: clearly low-risk agents are
    approved by rule; everything else goes to a named reviewer as a Teams or
@@ -116,10 +117,11 @@ what the low-risk rule approved, and why other agents needed a person.
 ![Governance Workbench board posture dashboard in a Teams tab, showing counts for waiting, auto-approved, needs attention, owner gaps and duplicates, how submissions were routed, why agents needed a person, and the board queue](docs/workbench-board-posture.jpg)
 
 **Agent Governance Advisor: classifying one agent in Teams.** The Advisor
-names the owner, reports Defender's risk signals and lists what a person
-still needs to check. It recommends only; the board decides.
+starts with a recommendation, then names the owner, reports Defender's risk
+signals and lists what a person still needs to check. It recommends only; a
+person decides.
 
-![Agent Governance Advisor in Teams answering "Classify Product Checker" with the owner, Defender risk signals and what is still missing, with callouts on each row](docs/advisor-classify.jpg)
+![Agent Governance Advisor in Teams answering "Classify Product Checker" with a recommendation (not ready for the catalog yet), then the owner, Defender risk signals and what is still missing, with callouts on each row](docs/advisor-classify.jpg)
 
 ## Design choices and lessons
 
@@ -151,6 +153,8 @@ built-in controls enforce.** Every choice below follows from it.
 - **Check the catalog before building.** The Advisor compares the agent with
   the other known agents in the Agent 365 catalog and points out likely
   duplicates, so teams can reuse an existing agent instead of building another.
+  It ends with one recommendation (merge, keep, reuse before you build, or
+  build new) and a next step for the owner.
   For each lookalike it checks (up to five), it also shows that agent's
   Defender security warnings and its Purview audit activity (is it used?), read
   only from the same lookup. These are checks before reuse, not a risk score;
@@ -214,6 +218,7 @@ This is design guidance, not legal advice.
 |---|---|---|
 | Prepared cases | 8 of 8 gave the expected risk class and response format, with no high-risk agent rated low. | A small sample, not production accuracy. |
 | What the test caught | An earlier version gave the right risk class for an invented reason. The instructions were corrected, and the reason is now stored so people can check it. | A right label isn't enough; spot-check the reasons. |
+| Recommendation-first answers | On 18 Dec 2026, live in Teams, classify, duplicate review and reuse each led with a recommendation and a next step. | Single runs of each question. |
 | Live runs | 4 of 4 agents took the expected route: two High agents went to the board (one rejected), a duplicate went to the board, and one Low agent was auto-approved with a receipt. | Shows the routes work; doesn't measure reliability. |
 | Why a model at all | Spotting duplicates and reading risk from free-text descriptions needs judgment. The approval decision itself stays a fixed board rule. | No side-by-side comparison with rules alone. |
 | Speed and cost | Single runs of an earlier discovery flow took about 6 to 11 seconds. | The current route wasn't timed. Cost per decision and throughput are unmeasured; one approval holds the flow's only concurrency slot for up to 30 minutes. |
