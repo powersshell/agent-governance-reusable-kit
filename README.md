@@ -187,16 +187,20 @@ Two US state rules apply from 1 January 2027 to automated tools that make or
 shape important decisions about people, such as hiring:
 [Colorado SB26-189](https://leg.colorado.gov/bills/sb26-189) and the
 [California CCPA ADMT regulations](https://cppa.ca.gov/announcements/2025/20250923.html).
+Colorado's attorney general adopted rules that take effect on 14 January 2027
+and said it won't enforce the law for the first three months after that.
 The kit supports compliance work; it doesn't make anyone compliant.
+Sources were rechecked on 18 December 2026.
 
 | What the rules require | What the kit provides | Who still does it |
 |---|---|---|
-| Know which tools are covered | The Advisor asks whether each agent decides about people; the registry inventory makes sure every agent is asked | Legal confirms whether a flagged agent is covered |
-| Human review | The board rule never auto-approves an agent that decides about people, and the board can require a review route as a condition | The business owner reviews individual decisions; the board approves the agent, not each decision |
-| Keep records for at least 3 years (Colorado) | Board decisions, Advisor recommendations, owners and approval receipts are stored in Dataverse; Purview keeps the audit trail | Set retention to at least 3 years (the kit doesn't configure it) |
+| Know which tools are covered (Colorado: consequential decisions; California: significant decisions) | The intake asks whether each agent decides about people; the registry inventory makes sure every agent is asked. The review flow tags each case with the rules to check (`Colorado ADMT`, `California ADMT`) and the approver sees them | Legal confirms whether a flagged agent is covered |
+| California risk assessment before use (sensitive personal information, selling or sharing, significant decisions, profiling employees or applicants, training decision tools) | The review flow adds `California risk assessment` tags from the data sensitivity answer: sensitive data, or personal/unknown data to check for sharing, training and profiling | The privacy team writes it before the processing starts; existing processing by 31 December 2027; summary and attestation by 1 April 2028 |
+| Human review (Colorado: on request after an adverse outcome, where commercially reasonable; California: a way to appeal or opt out) | The board rule never auto-approves an agent that decides about people, and the board can require a review route as a condition | The business owner reviews individual decisions; the board approves the agent, not each decision |
+| Keep records for at least 3 years (Colorado: deployers, 3 years after each decision) | Board decisions, rule tags, Advisor recommendations, owners and approval receipts are stored on the case in Dataverse. [Keep records for three years](pattern/board-decision-rules.md#keep-records-for-three-years) names the settings | An admin sets Dataverse and Purview audit retention to 3 years or more before go-live (the kit doesn't configure it); the agent owner keeps the records of each decision the agent shapes |
 | Documentation of intended use, limits and review instructions (Colorado) | The request records purpose, data and actions; the Advisor explains the risk class | The maker or vendor writes the full documentation |
-| Tell people: notice, explanation after an adverse outcome, opt-out, access, correction | Not built in; the board can require them as approval conditions | The agent owner and Legal build them into the agent and process |
-| Risk assessment (California): existing processing by end of 2027, submission by 1 April 2028 | The Advisor's risk class and the board record are inputs | The privacy team writes and files it |
+| Tell people: pre-use notice, explanation after an adverse outcome, access and correction (both); opt-out (California) | Not built in; the board can require them as approval conditions | The agent owner and Legal build them into the agent and process |
+| Track readiness | The Workbench Board Posture screen shows **ADMT ready N of M**: agents that decide about people with a named owner, a board decision and rule tags, out of all agents that decide about people | Leadership tracks it; Legal's sign-off is recorded outside the kit |
 
 This is design guidance, not legal advice.
 
@@ -428,6 +432,11 @@ helps with:
 - [Power Platform CLI](https://learn.microsoft.com/power-platform/developer/cli/introduction)
 - [Colorado SB26-189, Automated Decision-Making Technology](https://leg.colorado.gov/bills/sb26-189)
 - [California CPPA: ADMT and risk-assessment regulations approved](https://cppa.ca.gov/announcements/2025/20250923.html)
+- [Colorado SB26-189 enacted text (Chapter 131)](https://leg.colorado.gov/laws/session-laws/SB26-189/131/download)
+- [Colorado attorney general: adopted ADMT rules and enforcement letter](https://coag.gov/app/uploads/2026/12/2026.12.11-ADMT-Chatbot-Cover-Letter_.pdf)
+- [California CCPA regulations text, sections 7150-7157 (risk assessments)](https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf)
+- [Manage Dataverse auditing (event log retention)](https://learn.microsoft.com/power-platform/admin/manage-dataverse-auditing)
+- [Microsoft Purview audit log retention policies](https://learn.microsoft.com/purview/audit-log-retention-policies)
 
 ## Licence
 

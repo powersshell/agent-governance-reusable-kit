@@ -93,6 +93,24 @@ $reviewFlow = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'src\CapstoneDisco
 Assert-True ($reviewFlow.Contains('"recommendation": "@if(outputs(''Advisor_valid'')')) 'Review flow carries the recommendation'
 Assert-True ($reviewFlow.Contains("'Advisor recommendation (advice only, not a decision): ',outputs('Advisor_recommendation')?['recommendation']")) 'Approver sees the recommendation first'
 
+# Colorado/California rule flags travel with the case, reach the approver and feed the Workbench readiness count.
+$reviewDefinition = ($reviewFlow | ConvertFrom-Json).properties.definition.actions.Review_processing.actions.Check_new_owned_case.actions
+$ruleChecks = $reviewDefinition.Rule_checks.inputs.from
+foreach ($tag in 'Colorado ADMT', 'California ADMT', 'California risk assessment (sensitive data)', 'California risk assessment (check sharing, training, profiling)') {
+    Assert-True ($ruleChecks.Contains("'$tag'")) "Review flow flags $tag"
+}
+Assert-True ($reviewDefinition.Policy_evaluation.runAfter.PSObject.Properties.Name -contains 'Rule_checks') 'Policy evaluation waits for the rule checks'
+Assert-True ($reviewDefinition.Policy_evaluation.inputs.ruleChecks -eq "@body('Rule_checks')") 'Case record stores the rule checks'
+Assert-True ($reviewFlow.Contains("'Rules to check with Legal: '")) 'Approver sees the rules to check with Legal'
+$workbench = Join-Path $PSScriptRoot 'src\CapstoneDiscoveryReviewProof\CanvasApps\cap_capstonegovernanceworkbench_65491_DocumentUri.msapp.src'
+foreach ($screen in 'Controls\32.json', 'Controls\56.json', 'Src\scrBoardPosture.pa.yaml') {
+    $source = [IO.File]::ReadAllText((Join-Path $workbench $screen))
+    $collects = [regex]::Matches($source, 'bcReceipt: Coalesce\(Text\(j\.receiptId\)').Count
+    Assert-True ($collects -gt 0 -and [regex]::Matches($source, 'bcRules: IfError\(Concat\(Table\(j\.policy\.ruleChecks\)').Count -eq $collects) "$screen loads rule checks into every case collection"
+}
+$posture = [IO.File]::ReadAllText((Join-Path $workbench 'Src\scrBoardPosture.pa.yaml'))
+Assert-True ($posture.Contains(""" decided   $([char]0x00B7)   ADMT ready """) -and $posture.Contains('"Colorado ADMT" in bcRules')) 'Board Posture shows ADMT readiness'
+
 # The prompt lives in source and treats signals as context only.
 [xml]$customizations = [IO.File]::ReadAllText($customizationsPath)
 $configuration = $customizations.SelectSingleNode("//AIConfiguration[msdyn_aiconfigurationid='{4ee3b82d-e203-4493-a638-8e2ffd2a2b38}']/msdyn_customconfiguration").InnerText | ConvertFrom-Json

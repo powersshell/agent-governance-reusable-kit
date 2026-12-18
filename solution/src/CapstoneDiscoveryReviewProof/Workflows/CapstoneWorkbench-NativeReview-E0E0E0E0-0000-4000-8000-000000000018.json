@@ -538,10 +538,22 @@
                     "where": "@not(equals(item(),''))"
                   }
                 },
+                "Rule_checks": {
+                  "type": "Query",
+                  "runAfter": {
+                    "Why_routed": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@createArray(if(outputs('Policy_checks')?['peopleDecisionsNo'],'','Colorado ADMT'), if(outputs('Policy_checks')?['peopleDecisionsNo'],'','California ADMT'), if(equals(toLower(coalesce(body('Parse_intake')?['dataSensitivity'],'unknown')),'sensitive'),'California risk assessment (sensitive data)',''), if(contains(createArray('personal','unknown'),toLower(coalesce(body('Parse_intake')?['dataSensitivity'],'unknown'))),'California risk assessment (check sharing, training, profiling)',''))",
+                    "where": "@not(equals(item(),''))"
+                  }
+                },
                 "Policy_evaluation": {
                   "type": "Compose",
                   "runAfter": {
-                    "Why_routed": [
+                    "Rule_checks": [
                       "Succeeded"
                     ]
                   },
@@ -551,6 +563,7 @@
                     "autoApprove": "@and(outputs('Policy_checks')?['boardRuleActive'],outputs('Policy_checks')?['peopleDecisionsNo'],outputs('Policy_checks')?['ownerNamed'],outputs('Policy_checks')?['lowSensitivityData'],outputs('Policy_checks')?['advisorRiskLow'],outputs('Policy_checks')?['noDuplicateFlagged'])",
                     "route": "@if(and(outputs('Policy_checks')?['boardRuleActive'],outputs('Policy_checks')?['peopleDecisionsNo'],outputs('Policy_checks')?['ownerNamed'],outputs('Policy_checks')?['lowSensitivityData'],outputs('Policy_checks')?['advisorRiskLow'],outputs('Policy_checks')?['noDuplicateFlagged']),'Auto-approved (board policy)','Board review')",
                     "whyRouted": "@body('Why_routed')",
+                    "ruleChecks": "@body('Rule_checks')",
                     "evaluatedAt": "@utcNow()"
                   }
                 },
@@ -810,7 +823,7 @@
                                 "approvalType": "Basic",
                                 "WebhookApprovalCreationInput/assignedTo": "@parameters('cap_KitReviewerUpn (cap_KitReviewerUpn)')",
                                 "WebhookApprovalCreationInput/title": "@concat('Agent review: ',outputs('Source_snapshot')?['name'])",
-                                "WebhookApprovalCreationInput/details": "@concat('The board needs to decide whether this agent can go into the catalogue.',decodeUriComponent('%0A%0A'),'Why it came to the board: ',join(outputs('Policy_evaluation')?['whyRouted'],'; '),decodeUriComponent('%0A%0A'),'Advisor recommendation (advice only, not a decision): ',outputs('Advisor_recommendation')?['recommendation'],decodeUriComponent('%0A'),'Risk: ',outputs('Advisor_recommendation')?['riskTier'],' - ',outputs('Advisor_recommendation')?['riskReason'],decodeUriComponent('%0A'),'Duplicate check: ',outputs('Advisor_recommendation')?['duplicateNote'],decodeUriComponent('%0A%0A'),'Agent: ',outputs('Source_snapshot')?['name'],decodeUriComponent('%0A'),'Purpose: ',coalesce(body('Parse_intake')?['businessPurpose'],''),decodeUriComponent('%0A'),'Business owner: ',coalesce(body('Parse_intake')?['businessOwner'],'not named'),decodeUriComponent('%0A'),'Data it uses: ',coalesce(body('Parse_intake')?['declaredDataAccess'],''),' (',coalesce(body('Parse_intake')?['dataSensitivity'],'unknown'),')',decodeUriComponent('%0A'),'Decides about people: ',coalesce(body('Parse_intake')?['declaredPeopleDecisions'],'unknown'),decodeUriComponent('%0A%0A'),'Case reference: ',body('Validate_trigger')?['activityid'])",
+                                "WebhookApprovalCreationInput/details": "@concat('The board needs to decide whether this agent can go into the catalogue.',decodeUriComponent('%0A%0A'),'Why it came to the board: ',join(outputs('Policy_evaluation')?['whyRouted'],'; '),decodeUriComponent('%0A%0A'),'Rules to check with Legal: ',if(empty(outputs('Policy_evaluation')?['ruleChecks']),'none flagged by the intake answers',concat(join(outputs('Policy_evaluation')?['ruleChecks'],'; '),'. Legal confirms whether each applies.')),decodeUriComponent('%0A%0A'),'Advisor recommendation (advice only, not a decision): ',outputs('Advisor_recommendation')?['recommendation'],decodeUriComponent('%0A'),'Risk: ',outputs('Advisor_recommendation')?['riskTier'],' - ',outputs('Advisor_recommendation')?['riskReason'],decodeUriComponent('%0A'),'Duplicate check: ',outputs('Advisor_recommendation')?['duplicateNote'],decodeUriComponent('%0A%0A'),'Agent: ',outputs('Source_snapshot')?['name'],decodeUriComponent('%0A'),'Purpose: ',coalesce(body('Parse_intake')?['businessPurpose'],''),decodeUriComponent('%0A'),'Business owner: ',coalesce(body('Parse_intake')?['businessOwner'],'not named'),decodeUriComponent('%0A'),'Data it uses: ',coalesce(body('Parse_intake')?['declaredDataAccess'],''),' (',coalesce(body('Parse_intake')?['dataSensitivity'],'unknown'),')',decodeUriComponent('%0A'),'Decides about people: ',coalesce(body('Parse_intake')?['declaredPeopleDecisions'],'unknown'),decodeUriComponent('%0A%0A'),'Case reference: ',body('Validate_trigger')?['activityid'])",
                                 "WebhookApprovalCreationInput/enableNotifications": true,
                                 "WebhookApprovalCreationInput/enableReassignment": false
                               },

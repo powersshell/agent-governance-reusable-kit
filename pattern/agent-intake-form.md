@@ -21,7 +21,11 @@ against evidence.
 ## Notes for the reviewer
 
 - If question 9 is "yes" or "unsure", the agent always goes to a person.
+- Questions 7 and 9 also tag the case with the state rules Legal should
+  check, such as `Colorado ADMT` or `California risk assessment`. See the
+  [risk classification guide](risk-classification-guide.md#which-state-rules-to-check).
 - A maker naming an owner doesn't mean the owner has agreed. The board
   confirms the owner accepts the role.
 - Keep the form with the decision record. Rules on automated decisions can
-  require you to keep this kind of documentation for years.
+  require you to keep this kind of documentation for years; see
+  [Keep records for three years](board-decision-rules.md#keep-records-for-three-years).
