@@ -115,6 +115,13 @@ Assert-True ($posture.Contains(""" decided   $([char]0x00B7)   ADMT ready """) -
 $warningVariable = Join-Path $root 'environmentvariabledefinitions\cap_KitPeopleWarningSigns\environmentvariabledefinition.xml'
 Assert-True ((Test-Path $warningVariable) -and ([IO.File]::ReadAllText((Join-Path $root 'solution.xml'))).Contains('schemaName="cap_KitPeopleWarningSigns"')) 'Warning-sign list is one environment variable in the solution'
 Assert-True (([xml][IO.File]::ReadAllText($warningVariable)).environmentvariabledefinition.defaultvalue -match '\bWorkday\b') 'Warning-sign list ships a default'
+foreach ($definition in Get-ChildItem (Join-Path $root 'environmentvariabledefinitions') -Recurse -Filter 'environmentvariabledefinition.xml') {
+    Assert-True (-not ([IO.File]::ReadAllText($definition.FullName).TrimStart([char]0xFEFF).StartsWith('<?xml'))) "$($definition.Directory.Name) has no XML declaration (solution import rejects it)"
+}
+foreach ($name in 'People_defender_text', 'People_purview_text') {
+    $action = [regex]::Match($flow, '"' + $name + '":\s*\{.*?"secureData":\s*\{\s*"properties":\s*\[(?<p>[^\]]*)\]', 'Singleline')
+    Assert-True ($action.Success -and ($action.Groups['p'].Value -replace '\s', '') -eq '"inputs"') "$name secures inputs only (Compose has no separate outputs to secure)"
+}
 $defenderScript = [IO.File]::ReadAllText((Join-Path $root 'Connector\new_capstone-20defender-20read_customcodeblobcontent.csx'))
 Assert-True ($defenderScript.Contains("column_ifexists('DeclaredTools'") -and $defenderScript.Contains('PeopleSignalText') -and -not $defenderScript.Contains("'Instructions'")) 'Defender read returns documented people-signal text, not instructions'
 Assert-True ($flow.Contains('cap_KitPeopleWarningSigns') -and $flow.Contains('"People_warning_signs_cell"') -and $flow.Contains('"dimension": "People warning signs"') -and $board.Contains('\*\*People warning signs\*\*\nFound: ')) 'Lookup flow adds a People warning signs row from the list'

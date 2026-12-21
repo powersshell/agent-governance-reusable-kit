@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <environmentvariabledefinition schemaname="cap_KitPeopleWarningSigns">
   <defaultvalue>HR, human resources, Workday, SuccessFactors, applicant, ATS, Greenhouse, payroll, candidate, resume, CV, performance review, employee, tenant screening, loan, credit score, insurance, patient, medical, PII</defaultvalue>
   <description default="Comma-separated words, or sensitivity label IDs, that suggest an agent may make decisions about people. A match in Defender or Purview evidence sends the agent to a person for review. It never decides that a law applies.">

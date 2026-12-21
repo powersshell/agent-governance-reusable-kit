@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <environmentvariabledefinition schemaname="cap_KitTenantId">
   <defaultvalue>e0e0e0e0-0000-4000-8000-000000000001</defaultvalue>
   <description default="Microsoft Entra tenant ID that the flows expect in evidence and approval responses.">

@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <environmentvariabledefinition schemaname="cap_KitDataverseUrl">
   <defaultvalue>https://example-org.crm.dynamics.com</defaultvalue>
   <description default="Dataverse environment URL used by the Dataverse actions in the flows (no trailing slash).">
