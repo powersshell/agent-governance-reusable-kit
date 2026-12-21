@@ -11,7 +11,7 @@ the Microsoft build runs, called `board-lowrisk-v1`.
 | # | Check | Passes when |
 |---|---|---|
 | 1 | Rule is in force | The board has approved this version of the rule and it is active |
-| 2 | Not about people | The intake form says "no" to decisions about people ("unsure" fails) |
+| 2 | Not about people | The intake form says "no" to decisions about people ("unsure" fails), and Defender and Purview show no [people warning signs](../README.md#people-warning-signs) |
 | 3 | Owner named | A business owner is named |
 | 4 | Low-sensitivity data | The data is public or internal ("unknown" fails) |
 | 5 | Classified low risk | The risk classification is low |
@@ -35,6 +35,10 @@ For agents the rule doesn't approve:
   cases `Colorado ADMT` and `California ADMT`, and tags personal, sensitive
   or unknown data `California risk assessment`. The approver sees the tags
   as "Rules to check with Legal".
+- If the maker said "no" but warning signs were found (for example the agent
+  uses Workday), the approver sees: *Warning signs suggest this agent may
+  make decisions about people. A person needs to check.* The same tags are
+  added. A warning sign is a reason to look, not a legal finding.
 - Requests should expire if unanswered (the build uses 30 minutes), then be
   sent again. That way a decision is never based on stale
   evidence.

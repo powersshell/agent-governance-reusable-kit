@@ -47,6 +47,12 @@
       "displayName": "Kit reviewer sign-in name",
       "configKey": "REVIEWER_UPN",
       "description": "Person who receives the review approval request."
+    },
+    {
+      "schemaName": "cap_KitPeopleWarningSigns",
+      "displayName": "Kit people warning signs",
+      "configKey": null,
+      "description": "Comma-separated words (and optional Purview sensitivity label IDs) that suggest an agent may make decisions about people, such as Workday or payroll. A match sends the request to a person. The kit ships a default list; edit the value after import. Not a secret."
     }
   ]
 }

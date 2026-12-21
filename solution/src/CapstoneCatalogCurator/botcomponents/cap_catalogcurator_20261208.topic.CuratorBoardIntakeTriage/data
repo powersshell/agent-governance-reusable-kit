@@ -44,6 +44,14 @@ beginDialog:
       variable: Topic.DupNote
       value: ="Duplicate check did not run."
     - kind: SetVariable
+      id: initTriagePeopleSignal
+      variable: Topic.PeopleSignal
+      value: ="unknown"
+    - kind: SetVariable
+      id: initTriagePeopleSigns
+      variable: Topic.PeopleSigns
+      value: =""
+    - kind: SetVariable
       id: initTriageResultLine
       variable: Topic.ResultLine
       value: =""
@@ -64,12 +72,12 @@ beginDialog:
             - kind: SetVariable
               id: note_explainOversizedReuseNeed
               variable: Topic.DupNote
-              value: ="Duplicate check stopped (explainOversizedReuseNeed); duplicate status unknown."
+              value: ="The duplicate check could not finish because the reuse reason was too long. We do not know yet if it repeats another agent."
             - kind: SetVariable
               id: line_explainOversizedReuseNeed
               variable: Topic.ResultLine
               value: |-
-                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
+                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, peopleSignal: Topic.PeopleSignal, peopleSigns: Topic.PeopleSigns, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
             - kind: SendActivity
               id: explainOversizedReuseNeed
               activity: "{Topic.ResultLine}"
@@ -87,12 +95,12 @@ beginDialog:
             - kind: SetVariable
               id: note_clarifyDuplicateSubject
               variable: Topic.DupNote
-              value: ="Duplicate check stopped (clarifyDuplicateSubject); duplicate status unknown."
+              value: ="The duplicate check could not finish because the agent name was not clear. We do not know yet if it repeats another agent."
             - kind: SetVariable
               id: line_clarifyDuplicateSubject
               variable: Topic.ResultLine
               value: |-
-                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
+                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, peopleSignal: Topic.PeopleSignal, peopleSigns: Topic.PeopleSigns, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
             - kind: SendActivity
               id: clarifyDuplicateSubject
               activity: "{Topic.ResultLine}"
@@ -209,12 +217,12 @@ beginDialog:
             - kind: SetVariable
               id: note_reportUnboundDuplicateSubject
               variable: Topic.DupNote
-              value: ="Duplicate check stopped (reportUnboundDuplicateSubject); duplicate status unknown."
+              value: ="The duplicate check could not finish because this agent did not match exactly one Registry record. We do not know yet if it repeats another agent."
             - kind: SetVariable
               id: line_reportUnboundDuplicateSubject
               variable: Topic.ResultLine
               value: |-
-                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
+                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, peopleSignal: Topic.PeopleSignal, peopleSigns: Topic.PeopleSigns, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
             - kind: SendActivity
               id: reportUnboundDuplicateSubject
               activity: "{Topic.ResultLine}"
@@ -222,21 +230,36 @@ beginDialog:
               id: stopUnboundDuplicateSubject
               activityProcessed: true
     - kind: SetVariable
+      id: computePeopleSigns
+      variable: Topic.PeopleSigns
+      value: |-
+        =With({m: Match(Coalesce(Topic.SubjectProfile, ""), "\*\*People warning signs\*\*\nFound: (?<signs>[^\n.]{1,200})\. This agent may make decisions about people")},
+          If(IsBlank(m), "", Left(m.signs, 160)))
+    - kind: SetVariable
+      id: computePeopleSignal
+      variable: Topic.PeopleSignal
+      value: |-
+        =If(Not(IsBlank(Topic.PeopleSigns)), "warning",
+          IsMatch(Coalesce(Topic.SubjectProfile, ""), "\*\*People warning signs\*\*\nNone found", MatchOptions.Contains), "none",
+          "unknown")
+    - kind: SetVariable
       id: computeTriageRiskReason
       variable: Topic.RiskReason
       value: |-
         =With({people: Lower(TrimEnds(Coalesce(Topic.Intake.declaredPeopleDecisions, ""))),
             sens: Lower(TrimEnds(Coalesce(Topic.Intake.dataSensitivity, ""))),
             autonomy: Lower(Coalesce(Topic.Intake.declaredAutonomy, "")),
-            prof: Coalesce(Topic.SubjectProfile, "")},
+            prof: Coalesce(Topic.SubjectProfile, ""),
+            pwarn: Topic.PeopleSignal = "warning"},
           Concat(Filter(Table(
-            {hit: people <> "no", tier: "high", text: "Declared people decisions: " & Coalesce(people, "not stated")},
-            {hit: sens = "confidential" Or sens = "restricted", tier: "high", text: "Declared data sensitivity: " & sens},
-            {hit: IsMatch(prof, "\*\*Defender - [^\n]+\*\*\n(High|Critical); Active", MatchOptions.Contains), tier: "high", text: "Active High/Critical Defender indicator"},
-            {hit: Not(sens = "public" Or sens = "internal" Or sens = "confidential" Or sens = "restricted"), tier: "medium", text: "Data sensitivity not stated"},
-            {hit: IsMatch(prof, "\*\*Defender - [^\n]+\*\*\n(Medium); Active", MatchOptions.Contains), tier: "medium", text: "Active Medium Defender indicator"},
-            {hit: IsBlank(TrimEnds(Topic.Intake.businessOwner)), tier: "medium", text: "No accountable business owner named"},
-            {hit: IsMatch(autonomy, "(send|write|update|delete|approve|create|post|email|pay|book|change)", MatchOptions.Contains), tier: "medium", text: "Declared autonomy includes actions"}), hit), text, "; "))
+            {hit: people <> "no", tier: "high", text: If(people = "yes", "The maker says this agent makes decisions about people", "The maker did not clearly say whether this agent makes decisions about people")},
+            {hit: pwarn, tier: "high", text: "Warning signs suggest this agent may make decisions about people (it uses " & Topic.PeopleSigns & "). A person needs to check"},
+            {hit: sens = "confidential" Or sens = "restricted", tier: "high", text: "The maker says the data is " & sens},
+            {hit: IsMatch(prof, "\*\*Defender - [^\n]+\*\*\n(High|Critical); Active", MatchOptions.Contains), tier: "high", text: "Defender shows an active high or critical alert"},
+            {hit: Not(sens = "public" Or sens = "internal" Or sens = "confidential" Or sens = "restricted"), tier: "medium", text: "The maker did not say how sensitive the data is"},
+            {hit: IsMatch(prof, "\*\*Defender - [^\n]+\*\*\n(Medium); Active", MatchOptions.Contains), tier: "medium", text: "Defender shows an active medium alert"},
+            {hit: IsBlank(TrimEnds(Topic.Intake.businessOwner)), tier: "medium", text: "No business owner is named"},
+            {hit: IsMatch(autonomy, "(send|write|update|delete|approve|create|post|email|pay|book|change)", MatchOptions.Contains), tier: "medium", text: "The maker says it can take actions, not only read"}), hit), text, "; "))
     - kind: SetVariable
       id: computeTriageRiskTier
       variable: Topic.RiskTier
@@ -244,8 +267,9 @@ beginDialog:
         =With({people: Lower(TrimEnds(Coalesce(Topic.Intake.declaredPeopleDecisions, ""))),
             sens: Lower(TrimEnds(Coalesce(Topic.Intake.dataSensitivity, ""))),
             autonomy: Lower(Coalesce(Topic.Intake.declaredAutonomy, "")),
-            prof: Coalesce(Topic.SubjectProfile, "")},
-          If(people <> "no" Or sens = "confidential" Or sens = "restricted" Or
+            prof: Coalesce(Topic.SubjectProfile, ""),
+            pwarn: Topic.PeopleSignal = "warning"},
+          If(people <> "no" Or pwarn Or sens = "confidential" Or sens = "restricted" Or
               IsMatch(prof, "\*\*Defender - [^\n]+\*\*\n(High|Critical); Active", MatchOptions.Contains), "high",
             Not(sens = "public" Or sens = "internal") Or IsBlank(TrimEnds(Topic.Intake.businessOwner)) Or
               IsMatch(prof, "\*\*Defender - [^\n]+\*\*\n(Medium); Active", MatchOptions.Contains) Or
@@ -254,7 +278,7 @@ beginDialog:
     - kind: SetVariable
       id: finishTriageRiskReason
       variable: Topic.RiskReason
-      value: =If(IsBlank(Topic.RiskReason), "Low risk: no people decisions, low-sensitivity data, named owner, no active Medium/High Defender indicator and read-only autonomy (Registry evidence plus maker declarations).", Topic.RiskReason & ". Evidence: Registry profile plus maker declarations.")
+      value: =If(IsBlank(Topic.RiskReason), "Low risk. The maker says it makes no decisions about people and no warning signs were found. The data is public or internal, an owner is named, Defender shows no active medium or high alert, and the agent only reads. Based on the Registry record and the maker's answers.", Topic.RiskReason & ". Based on the Registry record and the maker's answers.")
     - kind: InvokeFlowAction
       id: discoverDuplicateCandidates
       input:
@@ -314,12 +338,12 @@ beginDialog:
             - kind: SetVariable
               id: note_reportInvalidDuplicatePool
               variable: Topic.DupNote
-              value: ="Duplicate check stopped (reportInvalidDuplicatePool); duplicate status unknown."
+              value: ="The duplicate check could not finish because the list of other agents could not be read. We do not know yet if it repeats another agent."
             - kind: SetVariable
               id: line_reportInvalidDuplicatePool
               variable: Topic.ResultLine
               value: |-
-                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
+                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, peopleSignal: Topic.PeopleSignal, peopleSigns: Topic.PeopleSigns, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
             - kind: SendActivity
               id: reportInvalidDuplicatePool
               activity: "{Topic.ResultLine}"
@@ -364,12 +388,12 @@ beginDialog:
             - kind: SetVariable
               id: note_reportOversizedDuplicateAggregate
               variable: Topic.DupNote
-              value: ="Duplicate check stopped (reportOversizedDuplicateAggregate); duplicate status unknown."
+              value: ="The duplicate check could not finish because there was too much to compare. We do not know yet if it repeats another agent."
             - kind: SetVariable
               id: line_reportOversizedDuplicateAggregate
               variable: Topic.ResultLine
               value: |-
-                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
+                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, peopleSignal: Topic.PeopleSignal, peopleSigns: Topic.PeopleSigns, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
             - kind: SendActivity
               id: reportOversizedDuplicateAggregate
               activity: "{Topic.ResultLine}"
@@ -698,12 +722,12 @@ beginDialog:
             - kind: SetVariable
               id: note_reportNoBoundDuplicateComparators
               variable: Topic.DupNote
-              value: ="Duplicate check stopped (reportNoBoundDuplicateComparators); duplicate status unknown."
+              value: ="The duplicate check could not finish because no other agent could be compared safely. We do not know yet if it repeats another agent."
             - kind: SetVariable
               id: line_reportNoBoundDuplicateComparators
               variable: Topic.ResultLine
               value: |-
-                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
+                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, peopleSignal: Topic.PeopleSignal, peopleSigns: Topic.PeopleSigns, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
             - kind: SendActivity
               id: reportNoBoundDuplicateComparators
               activity: "{Topic.ResultLine}"
@@ -776,12 +800,12 @@ beginDialog:
             - kind: SetVariable
               id: note_reportInvalidDuplicateRecommendations
               variable: Topic.DupNote
-              value: ="Duplicate check stopped (reportInvalidDuplicateRecommendations); duplicate status unknown."
+              value: ="The duplicate check could not finish because the comparison result could not be read. We do not know yet if it repeats another agent."
             - kind: SetVariable
               id: line_reportInvalidDuplicateRecommendations
               variable: Topic.ResultLine
               value: |-
-                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
+                ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, peopleSignal: Topic.PeopleSignal, peopleSigns: Topic.PeopleSigns, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
             - kind: SendActivity
               id: reportInvalidDuplicateRecommendations
               activity: "{Topic.ResultLine}"
@@ -841,7 +865,7 @@ beginDialog:
       id: buildTriageResultLine
       variable: Topic.ResultLine
       value: |-
-        ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Evidence: Registry profile plus maker declarations.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
+        ="ADVISOR_RECOMMENDATION_V1 " & JSON({contractVersion: 1, caseId: Coalesce(Topic.Intake.caseId, ""), agentName: Coalesce(Topic.SubjectQuery, ""), riskTier: Topic.RiskTier, riskReason: Topic.RiskReason, duplicateFlag: Topic.DupFlag, duplicateNote: Topic.DupNote, peopleSignal: Topic.PeopleSignal, peopleSigns: Topic.PeopleSigns, recommendation: If(Topic.RiskTier = "unknown" Or Topic.DupFlag = "unknown", "Hold: the Advisor could not finish its checks. Run the review again before deciding.", Topic.DupFlag = "yes", "Hold as a new agent: " & Topic.DupNote & ". Reuse or merge unless the owner shows why it must be separate.", Topic.RiskTier = "high", "Approve only with conditions: put a named control on each high-risk item first (" & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ").", Topic.RiskTier = "medium", "Approve once these are fixed: " & Substitute(Topic.RiskReason, ". Based on the Registry record and the maker's answers.", "") & ".", "Approve: low risk and no duplicate found."), role: "Advisor recommendation only; the board policy or the board decides."}, JSONFormat.Compact)
     - kind: SendActivity
       id: sendTriageResultLine
       activity: "{Topic.ResultLine}"

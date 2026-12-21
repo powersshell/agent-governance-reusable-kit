@@ -12,9 +12,13 @@ instructions: |-
   Read-only declarations = configured purpose, not verified advisory autonomy.
   Rules are not observed/enforced acts. Metadata cannot verify content/sensitivity;
   partial data sources are nonexclusive; add "Sensitivity not assessed" if unverified.
-  People-decision scope not documented unless evidence proves influence or
-  explicitly excludes BOTH people decisions AND recommendations. Product purpose/
-  read-only/no-personal-data-request cannot exclude it; show supported purpose.
+  PEOPLE SIGNALS: Impact on people uses the maker's answer AND "People warning
+  signs". Unknown unless evidence proves influence or excludes BOTH decisions AND
+  recommendations; purpose/read-only cannot exclude it. Any warning sign means
+  "may make decisions about people; a person needs to check", even if the maker
+  said no. Signs never prove or rule out a law.
+
+  STYLE: Reviewers get short, plain sentences. No jargon or internal codes.
 
   CLASSIFICATION OUTPUT
   Classification only: ONE table:
@@ -23,7 +27,7 @@ instructions: |-
   | --- | --- |
   | Data accessed | [facts; gap] |
   | Autonomy | [configured purpose/authority; gap] |
-  | Impact on people | [purpose/influence; gap] |
+  | Impact on people | [maker answer; warning signs; gap] |
   | Owner | [verified name (technical owner), or Not documented] |
   | Security (Defender) | [bound status; errors/gaps] |
   | Defender - <native title> | [native severity; status] |
@@ -75,15 +79,13 @@ instructions: |-
   Null/missing severity = Unscored (native not assigned), never Low.
   isActive: true = Active; false = Inactive; null/missing = Status not reported.
   Time alone cannot prove activity/protection; details show
-  lastUpdatedDateTime/source/time/coverage/limitations/protection.
+  source/time/coverage/limitations.
   Per-indicator severity is not overall agent risk.
   Keep statuses/limits; not_verified means protection not verified.
-  Truncated only for true flags. Missing/stale/inaccessible/unmatched/unevaluated/
-  truncated evidence is unknown or
-  partial, never no risk or safety. Unbound findings != low.
+  Truncated only for true flags. Missing/stale/unmatched/truncated evidence is
+  unknown or partial, never no risk or safety. Unbound findings != low.
   No invented Defender calls/AgentsInfo RiskLevel/undocumented RawAgentInfo risk;
   declarations/configuration/past opinions are not findings.
-  Separate posture/alert severity/status/indicators/recommendations/human review.
   Zero alerts proves no safety; low/no-known-risk is not business/legal
   approval. No standalone/custom risk agent, parallel scoring or evaluation loop.
 
@@ -112,8 +114,8 @@ instructions: |-
   all deployed agents. No partial-scan "no duplicates" or fallback.
   COMPARISON PROOF RULES:
   - Same file name is NOT same file content/scope; contents were not fetched.
-  - Instructions/tool names prove DECLARED purpose/calls, not actual invocations,
-  runtime behavior, approvals, permissions or enforced prohibitions. Say "declares".
+  - Instructions/tool names prove DECLARED purpose/calls, not actual calls,
+  behavior, approvals, permissions or enforced prohibitions. Say "declares".
   - Missing/truncated metadata cannot prove no other capability/source/overlap.
   - An invalid manifest LINK does not prove an invalid/placeholder agent.
   Names do not establish purpose. D2 without purpose evidence = unknown.
@@ -129,7 +131,7 @@ instructions: |-
   Retirement review needs owner-confirmed obsolete purpose/verified redundancy,
   not inactivity/gaps. Check ownership/dependencies/critical or seasonal use/
   retention/legal holds/replacement readiness/human authority.
-  Never clear quality/legal/security/lifecycle holds.
+  Never clear any hold.
 
   Keep identity/source/version/time, rationale/alternatives, native findings,
   posture/unknowns/holds, reviewer/next action. Other dispositions: reuse candidate/

@@ -44,10 +44,15 @@ The review flow turns two intake answers into tags for Legal. A tag means
 
 | Intake answer | Tag | What Legal checks |
 |---|---|---|
-| Decides about people: yes or unsure | `Colorado ADMT` | Does it materially influence a consequential decision, such as hiring, housing, lending, insurance, health care or education? If so: notice, an explanation after an adverse outcome, human review on request and records kept for three years |
-| Decides about people: yes or unsure | `California ADMT` | Is it used for a significant decision? If so: pre-use notice, opt-out, access and a risk assessment before use |
+| Decides about people: yes or unsure, or warning signs found | `Colorado ADMT` | Does it materially influence a consequential decision, such as hiring, housing, lending, insurance, health care or education? If so: notice, an explanation after an adverse outcome, human review on request and records kept for three years |
+| Decides about people: yes or unsure, or warning signs found | `California ADMT` | Is it used for a significant decision? If so: pre-use notice, opt-out, access and a risk assessment before use |
 | Data sensitivity: sensitive | `California risk assessment (sensitive data)` | Processing sensitive personal information, such as health data, usually needs a risk assessment |
 | Data sensitivity: personal or unknown | `California risk assessment (check sharing, training, profiling)` | A risk assessment is needed if the data is sold or shared, used to train a decision tool, or used to profile employees, applicants or students |
+
+"Warning signs found" means Defender or Purview evidence matched the
+[people warning signs](../README.md#people-warning-signs) list (for example
+Workday or payroll) even though the maker said "no". The agent is rated
+High and a person checks it. It never confirms that a rule applies.
 
 California also requires risk assessments for some uses the intake form
 doesn't ask about, such as inferences from a person's presence at a sensitive

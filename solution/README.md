@@ -37,6 +37,7 @@ the variable's default and into the `.settings.json` file.
 | `cap_KitStandingPolicyRevisionId` | `STANDING_POLICY_REVISION_ID` | Workbench |
 | `cap_KitEnvironmentId` | `POWER_PLATFORM_ENVIRONMENT_ID` | Advisor |
 | `cap_KitOrganizationId` | `DATAVERSE_ORGANIZATION_ID` | Advisor |
+| `cap_KitPeopleWarningSigns` | none (ships with a default list; edit it after import) | Advisor |
 
 ## Connection references
 

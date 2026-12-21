@@ -2764,7 +2764,7 @@
           {
             "AFDDataSourceName": "",
             "AutoRuleBindingEnabled": false,
-            "AutoRuleBindingString": "IfError(Refresh(Tasks); ClearCollect(colBoardCases, ForAll(Filter(Tasks, Category = \"capstone.agent-review.v1\") As t, With({j: IfError(ParseJSON(t.Description), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.intake.contractVersion)), j.intake, !IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\")})))), Notify(\"Refresh failed: \" & FirstError.Message, NotificationType.Error))",
+            "AutoRuleBindingString": "IfError(Refresh(Tasks); ClearCollect(colBoardCases, ForAll(Filter(Tasks, Category = \"capstone.agent-review.v1\") As t, With({j: IfError(ParseJSON(t.Description), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.intake.contractVersion)), j.intake, !IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\")})))), Notify(\"Refresh failed: \" & FirstError.Message, NotificationType.Error))",
             "InvariantPropertyName": "OnSelect",
             "IsLockable": false,
             "NameMapSourceSchema": "?"
@@ -3123,7 +3123,7 @@
           },
           {
             "Category": "Behavior",
-            "InvariantScript": "ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = \"capstone.agent-review.v1\", 'Created On' >= DateTimeValue(\"2026-12-14T23:30:00Z\")) As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\"), bcDecidedBy: Coalesce(Text(j.workflow.decidedBy), \"\"), bcComment: Coalesce(Text(j.workflow.comments), \"\"), bcDecidedAt: Coalesce(Text(j.workflow.completedAt), \"\")})))), Notify(\"Review data could not be read: \" & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)",
+            "InvariantScript": "ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = \"capstone.agent-review.v1\", 'Created On' >= DateTimeValue(\"2026-12-14T23:30:00Z\")) As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\"), bcDecidedBy: Coalesce(Text(j.workflow.decidedBy), \"\"), bcComment: Coalesce(Text(j.workflow.comments), \"\"), bcDecidedAt: Coalesce(Text(j.workflow.completedAt), \"\")})))), Notify(\"Review data could not be read: \" & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)",
             "Property": "OnSelect",
             "RuleProviderType": "User"
           }
@@ -10249,7 +10249,7 @@
           },
           {
             "Category": "Data",
-            "InvariantScript": "Text(CountRows(Filter(colBoardCases, bcStatus = \"Approval pending\" && bcPeople <> \"no\"))) & \" decide about people\"",
+            "InvariantScript": "Text(CountRows(Filter(colBoardCases, bcStatus = \"Approval pending\" && (bcPeople <> \"no\" || !IsBlank(bcPeopleWarning))))) & \" about people · \" & Text(CountRows(Filter(colBoardCases, bcStatus = \"Approval pending\" && !IsBlank(bcPeopleWarning)))) & \" warning signs\"",
             "Property": "Text",
             "RuleProviderType": "Unknown"
           },
@@ -13454,7 +13454,7 @@
           },
           {
             "Category": "Data",
-            "InvariantScript": "\"Board rule: auto-approve only if low risk, owner named, public/internal data, no people decisions, no duplicate.\"",
+            "InvariantScript": "\"Board rule: auto-approve only if low risk, owner named, public/internal data, no people decisions or warning signs, no duplicate.\"",
             "Property": "Text",
             "RuleProviderType": "Unknown"
           },
@@ -14639,7 +14639,7 @@
           },
           {
             "Category": "Data",
-            "InvariantScript": "Text(CountRows(colBoardCases)) & \" submitted   ·   \" & Text(CountRows(Filter(colBoardCases, bcRisk <> \"not assessed\"))) & \" Advisor-assessed   ·   \" & Text(CountRows(Filter(colBoardCases, bcStatus in [\"Auto-approved (board policy)\", \"Approve\", \"Reject\"]))) & \" decided   ·   ADMT ready \" & Text(CountRows(Filter(colBoardCases, bcPeople <> \"no\" && !IsBlank(bcOwner) && bcStatus in [\"Approve\", \"Reject\"] && \"Colorado ADMT\" in bcRules))) & \" of \" & Text(CountRows(Filter(colBoardCases, bcPeople <> \"no\")))",
+            "InvariantScript": "Text(CountRows(colBoardCases)) & \" submitted   ·   \" & Text(CountRows(Filter(colBoardCases, bcRisk <> \"not assessed\"))) & \" Advisor-assessed   ·   \" & Text(CountRows(Filter(colBoardCases, bcStatus in [\"Auto-approved (board policy)\", \"Approve\", \"Reject\"]))) & \" decided   ·   ADMT ready \" & Text(CountRows(Filter(colBoardCases, (bcPeople <> \"no\" || !IsBlank(bcPeopleWarning)) && !IsBlank(bcOwner) && bcStatus in [\"Approve\", \"Reject\"] && \"Colorado ADMT\" in bcRules))) & \" of \" & Text(CountRows(Filter(colBoardCases, bcPeople <> \"no\" || !IsBlank(bcPeopleWarning))))",
             "Property": "Text",
             "RuleProviderType": "Unknown"
           },
@@ -15034,7 +15034,7 @@
           },
           {
             "Category": "Data",
-            "InvariantScript": "\"Decides about people\"",
+            "InvariantScript": "\"May decide about people\"",
             "Property": "Text",
             "RuleProviderType": "Unknown"
           },
@@ -15429,7 +15429,7 @@
           },
           {
             "Category": "Data",
-            "InvariantScript": "Text(CountRows(Filter(colBoardCases, \"Decides about people\" in bcWhy)))",
+            "InvariantScript": "Text(CountRows(Filter(colBoardCases, \"about people\" in bcWhy)))",
             "Property": "Text",
             "RuleProviderType": "Unknown"
           },
@@ -16121,7 +16121,7 @@
           },
           {
             "Category": "Design",
-            "InvariantScript": "300 * CountRows(Filter(colBoardCases, \"Decides about people\" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))",
+            "InvariantScript": "300 * CountRows(Filter(colBoardCases, \"about people\" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))",
             "Property": "Width",
             "RuleProviderType": "Unknown"
           },
@@ -34088,7 +34088,7 @@
           },
           {
             "Category": "Data",
-            "InvariantScript": "\"Owner: \" & If(IsBlank(varBoardCase.bcOwner), \"not named\", varBoardCase.bcOwner) & Char(10) & \"Data sensitivity: \" & varBoardCase.bcSensitivity & Char(10) & \"Decides about people: \" & varBoardCase.bcPeople & Char(10) & \"Rules to check: \" & If(IsBlank(varBoardCase.bcRules), \"none flagged\", varBoardCase.bcRules) & Char(10) & \"Purpose: \" & varBoardCase.bcPurpose",
+            "InvariantScript": "\"Owner: \" & If(IsBlank(varBoardCase.bcOwner), \"not named\", varBoardCase.bcOwner) & Char(10) & \"Data sensitivity: \" & varBoardCase.bcSensitivity & Char(10) & \"Decides about people: \" & varBoardCase.bcPeople & If(IsBlank(varBoardCase.bcPeopleWarning), \"\", \" (warning signs: \" & varBoardCase.bcPeopleWarning & \")\") & Char(10) & \"Rules to check: \" & If(IsBlank(varBoardCase.bcRules), \"none flagged\", varBoardCase.bcRules) & Char(10) & \"Purpose: \" & varBoardCase.bcPurpose",
             "Property": "Text",
             "RuleProviderType": "Unknown"
           },
@@ -36462,7 +36462,7 @@
       },
       {
         "Category": "Behavior",
-        "InvariantScript": "ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = \"capstone.agent-review.v1\", 'Created On' >= DateTimeValue(\"2026-12-14T23:30:00Z\")) As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\"), bcDecidedBy: Coalesce(Text(j.workflow.decidedBy), \"\"), bcComment: Coalesce(Text(j.workflow.comments), \"\"), bcDecidedAt: Coalesce(Text(j.workflow.completedAt), \"\")})))), Notify(\"Review data could not be read: \" & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)",
+        "InvariantScript": "ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = \"capstone.agent-review.v1\", 'Created On' >= DateTimeValue(\"2026-12-14T23:30:00Z\")) As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\"), bcDecidedBy: Coalesce(Text(j.workflow.decidedBy), \"\"), bcComment: Coalesce(Text(j.workflow.comments), \"\"), bcDecidedAt: Coalesce(Text(j.workflow.completedAt), \"\")})))), Notify(\"Review data could not be read: \" & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)",
         "Property": "OnVisible",
         "RuleProviderType": "User"
       }

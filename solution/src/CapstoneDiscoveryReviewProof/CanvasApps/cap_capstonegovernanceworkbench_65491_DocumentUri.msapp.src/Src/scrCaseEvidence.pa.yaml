@@ -159,6 +159,7 @@ Screens:
                     "Data access: " & Coalesce(Text(intake.declaredDataAccess), "Not provided") & Char(10) &
                     "Autonomy: " & Coalesce(Text(intake.declaredAutonomy), "Not provided") & Char(10) &
                     "People decisions: " & Coalesce(Text(intake.declaredPeopleDecisions), "Not provided") & Char(10) &
+                    If(Text(evidence.advisor.peopleSignal) = "warning", "Warning signs suggest this agent may make decisions about people (it uses " & Coalesce(Text(evidence.advisor.peopleSigns), "listed signs") & "). A person needs to check." & Char(10), "") &
                     "Maker declarations are not verified risk classification or security assurance."
                        )
                       )

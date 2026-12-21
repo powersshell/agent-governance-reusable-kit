@@ -111,6 +111,32 @@ foreach ($screen in 'Controls\32.json', 'Controls\56.json', 'Src\scrBoardPosture
 $posture = [IO.File]::ReadAllText((Join-Path $workbench 'Src\scrBoardPosture.pa.yaml'))
 Assert-True ($posture.Contains(""" decided   $([char]0x00B7)   ADMT ready """) -and $posture.Contains('"Colorado ADMT" in bcRules')) 'Board Posture shows ADMT readiness'
 
+# People warning signs: Defender/Purview evidence can flag a "no" answer for a person to check.
+$warningVariable = Join-Path $root 'environmentvariabledefinitions\cap_KitPeopleWarningSigns\environmentvariabledefinition.xml'
+Assert-True ((Test-Path $warningVariable) -and ([IO.File]::ReadAllText((Join-Path $root 'solution.xml'))).Contains('schemaName="cap_KitPeopleWarningSigns"')) 'Warning-sign list is one environment variable in the solution'
+Assert-True (([xml][IO.File]::ReadAllText($warningVariable)).environmentvariabledefinition.defaultvalue -match '\bWorkday\b') 'Warning-sign list ships a default'
+$defenderScript = [IO.File]::ReadAllText((Join-Path $root 'Connector\new_capstone-20defender-20read_customcodeblobcontent.csx'))
+Assert-True ($defenderScript.Contains("column_ifexists('DeclaredTools'") -and $defenderScript.Contains('PeopleSignalText') -and -not $defenderScript.Contains("'Instructions'")) 'Defender read returns documented people-signal text, not instructions'
+Assert-True ($flow.Contains('cap_KitPeopleWarningSigns') -and $flow.Contains('"People_warning_signs_cell"') -and $flow.Contains('"dimension": "People warning signs"') -and $board.Contains('\*\*People warning signs\*\*\nFound: ')) 'Lookup flow adds a People warning signs row from the list'
+Assert-True ($flow.Contains('A person needs to check.') -and $flow.Contains('This does not prove the agent makes no decisions about people.')) 'People warning signs row is plain English and not a clearance'
+Assert-True ([regex]::Matches($board, 'peopleSignal: Topic\.PeopleSignal, peopleSigns: Topic\.PeopleSigns').Count -eq $boardResults) 'Every board result reports the people signal'
+Assert-True ([regex]::Matches($board, 'pwarn: Topic\.PeopleSignal = "warning"').Count -eq 2 -and $board.Contains('Or pwarn')) 'Both risk expressions treat warning signs as high risk'
+Assert-True ($board.Contains('Warning signs suggest this agent may make decisions about people') -and $board.Contains('A person needs to check')) 'Triage reason is plain English'
+$policyChecks = $reviewDefinition.Policy_checks.inputs
+Assert-True ($policyChecks.peopleDecisionsNo.Contains("not(equals(outputs('Advisor_recommendation')?['peopleSignal'],'warning'))")) 'Warning signs turn a "no" answer into a people case'
+Assert-True ($reviewFlow.Contains("coalesce(actions('Advisor_parsed')?['outputs']?['peopleSignal'],'none')")) 'Missing peopleSignal from older Advisor output is treated as none'
+Assert-True ($reviewFlow.Contains("'Warning signs suggest it may decide about people'") -and $reviewFlow.Contains("'Warning signs suggest this agent may make decisions about people (it uses '")) 'Approver sees why warning signs routed the case'
+foreach ($screen in 'Controls\32.json', 'Controls\56.json', 'Src\scrBoardPosture.pa.yaml') {
+    $source = [IO.File]::ReadAllText((Join-Path $workbench $screen))
+    Assert-True ([regex]::Matches($source, 'bcPeopleWarning: If\(Text\(j\.advisor\.peopleSignal\)').Count -eq [regex]::Matches($source, 'bcRules: IfError\(').Count) "$screen loads warning signs into every case collection"
+}
+Assert-True ($posture.Contains('bcPeople <> "no" || !IsBlank(bcPeopleWarning)') -and $posture.Contains('" warning signs"')) 'Board Posture counts warning signs'
+Assert-True ([IO.File]::ReadAllText((Join-Path $workbench 'Controls\163.json')).Contains('j.advisor.peopleSignal')) 'Case evidence shows warning signs'
+$instructions = [IO.File]::ReadAllText((Join-Path $root 'botcomponents\cap_catalogcurator_20261208.gpt.default\data'))
+Assert-True ($instructions.Contains('PEOPLE SIGNALS') -and $instructions.Contains('STYLE:') -and $instructions.Contains('| Impact on people |')) 'Advisor instructions cover people signals and plain style'
+$instructionText = [regex]::Match($instructions, '(?s)instructions: \|-\r?\n(.*?)\r?\ngptCapabilities:').Groups[1].Value -replace '(?m)^  ', ''
+Assert-True ($instructionText.Length -gt 1000 -and $instructionText.Length -lt 8000) 'Advisor instructions stay under 8000 characters'
+
 # The prompt lives in source and treats signals as context only.
 [xml]$customizations = [IO.File]::ReadAllText($customizationsPath)
 $configuration = $customizations.SelectSingleNode("//AIConfiguration[msdyn_aiconfigurationid='{4ee3b82d-e203-4493-a638-8e2ffd2a2b38}']/msdyn_customconfiguration").InnerText | ConvertFrom-Json

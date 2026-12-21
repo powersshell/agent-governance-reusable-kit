@@ -88,6 +88,7 @@
       <RootComponent type="380" schemaName="cap_KitEnvironmentId" behavior="0" />
       <RootComponent type="380" schemaName="cap_KitOrganizationId" behavior="0" />
       <RootComponent type="380" schemaName="cap_KitDataverseUrl" behavior="0" />
+      <RootComponent type="380" schemaName="cap_KitPeopleWarningSigns" behavior="0" />
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>

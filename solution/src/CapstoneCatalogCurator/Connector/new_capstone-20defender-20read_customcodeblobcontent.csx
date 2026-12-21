@@ -44,9 +44,18 @@ public class Script : ScriptBase
 
         identity = environment.ToString("D") + "_" + bot.ToString("D");
         // Select the latest native association before filtering; never search a capped inventory.
+        // PeopleSignalText: bounded text from documented AgentsInfo columns (description, tools, data
+        // sources, capabilities, MCP servers) used only to look for people warning signs. It is a flag
+        // for human review, not proof. column_ifexists keeps the query working if a column is absent.
         string query = "AgentsInfo | where Timestamp > ago(7d) | summarize arg_max(Timestamp, *) by AgentId" +
             " | where SourceAgentId =~ '" + identity + "' | where LifecycleStatus != 'Deleted'" +
-            " | project Timestamp, AgentId, AgentName=Name, Platform, SourceAgentId, EntraAgentId=EntraAgentID, RiskIndicators | take 2";
+            " | extend PeopleSignalText = substring(strcat_delim(' '," +
+            " tostring(column_ifexists('AgentDescription', ''))," +
+            " tostring(column_ifexists('DeclaredTools', dynamic(null)))," +
+            " tostring(column_ifexists('DeclaredDataSources', dynamic(null)))," +
+            " tostring(column_ifexists('Capabilities', dynamic(null)))," +
+            " tostring(column_ifexists('McpServers', dynamic(null)))), 0, 3000)" +
+            " | project Timestamp, AgentId, AgentName=Name, Platform, SourceAgentId, EntraAgentId=EntraAgentID, RiskIndicators, PeopleSignalText | take 2";
         request.Content = CreateJsonContent(new JObject
         {
             ["Query"] = query,

@@ -194,13 +194,39 @@ Sources were rechecked on 18 December 2026.
 
 | What the rules require | What the kit provides | Who still does it |
 |---|---|---|
-| Know which tools are covered (Colorado: consequential decisions; California: significant decisions) | The intake asks whether each agent decides about people; the registry inventory makes sure every agent is asked. The review flow tags each case with the rules to check (`Colorado ADMT`, `California ADMT`) and the approver sees them | Legal confirms whether a flagged agent is covered |
+| Know which tools are covered (Colorado: consequential decisions; California: significant decisions) | The intake asks whether each agent decides about people; the registry inventory makes sure every agent is asked. [People warning signs](#people-warning-signs) in Defender or Purview evidence also flag an agent, even if the maker said no. The review flow tags each case with the rules to check (`Colorado ADMT`, `California ADMT`) and the approver sees them | Legal confirms whether a flagged agent is covered |
 | California risk assessment before use (sensitive personal information, selling or sharing, significant decisions, profiling employees or applicants, training decision tools) | The review flow adds `California risk assessment` tags from the data sensitivity answer: sensitive data, or personal/unknown data to check for sharing, training and profiling | The privacy team writes it before the processing starts; existing processing by 31 December 2027; summary and attestation by 1 April 2028 |
 | Human review (Colorado: on request after an adverse outcome, where commercially reasonable; California: a way to appeal or opt out) | The board rule never auto-approves an agent that decides about people, and the board can require a review route as a condition | The business owner reviews individual decisions; the board approves the agent, not each decision |
 | Keep records for at least 3 years (Colorado: deployers, 3 years after each decision) | Board decisions, rule tags, Advisor recommendations, owners and approval receipts are stored on the case in Dataverse. [Keep records for three years](pattern/board-decision-rules.md#keep-records-for-three-years) names the settings | An admin sets Dataverse and Purview audit retention to 3 years or more before go-live (the kit doesn't configure it); the agent owner keeps the records of each decision the agent shapes |
 | Documentation of intended use, limits and review instructions (Colorado) | The request records purpose, data and actions; the Advisor explains the risk class | The maker or vendor writes the full documentation |
 | Tell people: pre-use notice, explanation after an adverse outcome, access and correction (both); opt-out (California) | Not built in; the board can require them as approval conditions | The agent owner and Legal build them into the agent and process |
-| Track readiness | The Workbench Board Posture screen shows **ADMT ready N of M**: agents that decide about people with a named owner, a board decision and rule tags, out of all agents that decide about people | Leadership tracks it; Legal's sign-off is recorded outside the kit |
+| Track readiness | The Workbench Board Posture screen shows **ADMT ready N of M**: agents that decide about people (or show warning signs) with a named owner, a board decision and rule tags, out of all such agents | Leadership tracks it; Legal's sign-off is recorded outside the kit |
+
+#### People warning signs
+
+A maker can say "no, this agent doesn't decide about people" and be wrong.
+So the kit also looks for warning signs in the evidence it already reads:
+
+- **Defender**: the agent's description, tools, data sources, capabilities
+  and MCP servers (from the `AgentsInfo` table). Not its instructions.
+- **Purview**: the sensitivity label IDs on files the agent used.
+
+If a sign is found, the agent is treated as one that may decide about people.
+It is rated High, it is never auto-approved, the Colorado and California
+rule tags are added, and the reviewer sees a plain reason, for example:
+*Warning signs suggest this agent may make decisions about people (it uses
+workday). A person needs to check.*
+
+A warning sign is only a reason for a person to look. It is not a legal
+finding, and no warning signs does not prove the agent is safe.
+
+**Change the list.** The list lives in one place: the
+`cap_KitPeopleWarningSigns` environment variable. It is a comma-separated
+list of words, such as `HR, Workday, payroll, applicant, resume`. Matching
+ignores case. Words of three letters or fewer (like `HR` or `CV`) match only
+as whole words; longer words match anywhere in the text. To flag a Purview
+sensitivity label, add its label ID (a GUID). Keep the list short: each
+extra word can cause false alarms.
 
 This is design guidance, not legal advice.
 
@@ -209,7 +235,7 @@ This is design guidance, not legal advice.
 | Risk | What stops it | What remains |
 |---|---|---|
 | Hidden instructions in an agent's name or description try to make the Advisor say "low risk" | The Advisor only recommends. Auto-approval also needs the maker's declared answers (no decisions about people, a named owner, public or internal data, no duplicate) and the board rule. An unreadable Advisor result sends the case to the board. The connectors are read-only. | Not tested against deliberate attacks. Turn on Defender real-time protection, in audit mode first (see [Defender setup](#defender-setup-security-for-ai)). |
-| A maker gives a wrong answer, such as "this agent makes no decisions about people" | The Advisor reads the agent separately; a High result goes to the board whatever the maker declared. Every auto-approval leaves a receipt. | If the maker and the Advisor are both wrong, the agent is auto-approved. Lifecycle review is the backstop. |
+| A maker gives a wrong answer, such as "this agent makes no decisions about people" | The Advisor reads the agent separately; a High result goes to the board whatever the maker declared. [People warning signs](#people-warning-signs) (such as Workday or payroll) in Defender or Purview evidence also stop auto-approval. Every auto-approval leaves a receipt. | If the maker and the Advisor are both wrong, the agent is auto-approved. Lifecycle review is the backstop. |
 | The maker approves their own agent | Approvals go to the reviewer set in `cap_KitReviewerUpn`, not to the maker. | One account plays every role while you try it out. Use a separate reviewer, ideally a group, for real use. |
 | The Advisor exposes data it shouldn't | Three connectors, each with one delegated read-only Graph permission. They read agent metadata and audit records, not business content. | Do your own permission review before real use. |
 | The Advisor is wrong or invents a reason | It works from the agent's registry record, its reason is stored on the case, and failures go to the board. | Small test only (below). |

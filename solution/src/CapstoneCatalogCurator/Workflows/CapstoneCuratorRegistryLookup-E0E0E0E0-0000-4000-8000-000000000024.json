@@ -87,6 +87,14 @@
             "schemaName": "cap_KitDataverseUrl",
             "description": "Dataverse environment URL used by the Dataverse actions in the flows (no trailing slash)."
           }
+        },
+        "cap_KitPeopleWarningSigns (cap_KitPeopleWarningSigns)": {
+          "defaultValue": "HR, human resources, Workday, SuccessFactors, applicant, ATS, Greenhouse, payroll, candidate, resume, CV, performance review, employee, tenant screening, loan, credit score, insurance, patient, medical, PII",
+          "type": "String",
+          "metadata": {
+            "schemaName": "cap_KitPeopleWarningSigns",
+            "description": "Comma-separated words, or sensitivity label IDs, that suggest an agent may make decisions about people. A match in Defender or Purview evidence sends the agent to a person for review. It never decides that a law applies."
+          }
         }
       },
       "triggers": {
@@ -1415,6 +1423,18 @@
                           "inputs": {
                             "name": "DefenderEvidence",
                             "value": "@outputs('Build_defender_identity')"
+                          }
+                        },
+                        "Keep_defender_people_text": {
+                          "runAfter": {
+                            "Keep_defender_identity": [
+                              "Succeeded"
+                            ]
+                          },
+                          "type": "SetVariable",
+                          "inputs": {
+                            "name": "PeopleSignalText",
+                            "value": "@toLower(take(string(coalesce(body('Filter_exact_defender_match')?[0]?['PeopleSignalText'],'')),3000))"
                           }
                         },
                         "Keep_defender_risk_projection": {
@@ -3062,9 +3082,96 @@
                             "actions": {
                               "If_profile_metadata_bounded": {
                                 "actions": {
-                                  "Build_profile_base_rows": {
+                                  "People_defender_text": {
                                     "runAfter": {
                                       "Profile_executive_summary": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "type": "Compose",
+                                    "inputs": "@if(outputs('Profile_defender_bound'),concat(' ',replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(variables('PeopleSignalText'),'\"',' '),',',' '),'.',' '),':',' '),';',' '),'(',' '),')',' '),'[',' '),']',' '),'{',' '),'}',' '),'/',' '),'\\',' '),'_',' '),'-',' '),'|',' '),decodeUriComponent('%0D'),' '),decodeUriComponent('%0A'),' '),decodeUriComponent('%09'),' '),' '),'')",
+                                    "runtimeConfiguration": {
+                                      "secureData": {
+                                        "properties": [
+                                          "inputs",
+                                          "outputs"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "People_purview_text": {
+                                    "runAfter": {
+                                      "People_defender_text": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "type": "Compose",
+                                    "inputs": "@if(outputs('Profile_purview_bound'),toLower(string(coalesce(variables('PurviewEvidence')?['records'],json('[]')))),'')",
+                                    "runtimeConfiguration": {
+                                      "secureData": {
+                                        "properties": [
+                                          "inputs",
+                                          "outputs"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "People_warning_sign_list": {
+                                    "runAfter": {
+                                      "People_purview_text": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "type": "Select",
+                                    "inputs": {
+                                      "from": "@take(split(coalesce(parameters('cap_KitPeopleWarningSigns (cap_KitPeopleWarningSigns)'),''),','),40)",
+                                      "select": "@toLower(trim(take(item(),60)))"
+                                    }
+                                  },
+                                  "People_warning_signs_found": {
+                                    "runAfter": {
+                                      "People_warning_sign_list": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "type": "Query",
+                                    "inputs": {
+                                      "from": "@body('People_warning_sign_list')",
+                                      "where": "@and(greater(length(item()),1),if(and(equals(length(item()),36),equals(length(split(item(),'-')),5)),contains(outputs('People_purview_text'),item()),if(lessOrEquals(length(item()),3),contains(outputs('People_defender_text'),concat(' ',item(),' ')),contains(outputs('People_defender_text'),item()))))"
+                                    },
+                                    "runtimeConfiguration": {
+                                      "secureData": {
+                                        "properties": [
+                                          "inputs",
+                                          "outputs"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "People_warning_sign_names": {
+                                    "runAfter": {
+                                      "People_warning_signs_found": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "type": "Select",
+                                    "inputs": {
+                                      "from": "@take(body('People_warning_signs_found'),5)",
+                                      "select": "@if(and(equals(length(item()),36),equals(length(split(item(),'-')),5)),'a listed sensitivity label',trim(replace(replace(item(),'.',' '),decodeUriComponent('%0A'),' ')))"
+                                    }
+                                  },
+                                  "People_warning_signs_cell": {
+                                    "runAfter": {
+                                      "People_warning_sign_names": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "type": "Compose",
+                                    "inputs": "@if(not(or(outputs('Profile_defender_bound'),outputs('Profile_purview_bound'))),'Not checked. Defender and Purview evidence was not available, so a person should confirm the maker''s answer.',if(empty(body('People_warning_sign_names')),'None found in the Defender or Purview evidence. This does not prove the agent makes no decisions about people.',concat('Found: ',join(union(body('People_warning_sign_names'),body('People_warning_sign_names')),', '),'. This agent may make decisions about people. A person needs to check.')))"
+                                  },
+                                  "Build_profile_base_rows": {
+                                    "runAfter": {
+                                      "People_warning_signs_cell": [
                                         "Succeeded"
                                       ]
                                     },
@@ -3089,6 +3196,10 @@
                                       {
                                         "cell": "Not documented in this evidence. Saved settings do not show whether the agent influences decisions or recommendations about people.",
                                         "dimension": "Impact on people"
+                                      },
+                                      {
+                                        "cell": "@outputs('People_warning_signs_cell')",
+                                        "dimension": "People warning signs"
                                       },
                                       {
                                         "cell": "@if(outputs('Profile_owner_bound'),concat(body('Validate_profile_display_fields')?['technicalOwnerName'],' (technical owner)'),'Not documented')",
@@ -3907,6 +4018,11 @@
                   "normalizedDisplayName": "product checker",
                   "packageId": "T_f1f1f1f1-0000-4000-8000-000000000023"
                 }
+              },
+              {
+                "name": "PeopleSignalText",
+                "type": "string",
+                "value": ""
               }
             ]
           }

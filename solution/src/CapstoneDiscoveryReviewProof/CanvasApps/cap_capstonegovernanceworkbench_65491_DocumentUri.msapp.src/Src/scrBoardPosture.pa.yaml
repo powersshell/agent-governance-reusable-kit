@@ -12,7 +12,7 @@ Screens:
       Fill: =ColorValue("#f7f4ef")
       LoadingSpinnerColor: =RGBA(56, 96, 178, 1)
       OnVisible: |-
-        =ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON("{}"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON("{}")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', "Unknown"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), "Source " & Left(Coalesce(Text(i.sourceAgentId), "unknown"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), "Purpose not provided"), bcOwner: Trim(Coalesce(Text(i.businessOwner), "")), bcSensitivity: Coalesce(Text(i.dataSensitivity), "not given"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), "unknown"), bcRisk: Coalesce(Text(j.advisor.riskTier), "not assessed"), bcReason: Coalesce(Text(j.advisor.riskReason), "The Advisor has not assessed this case yet."), bcDup: Coalesce(Text(j.advisor.duplicateFlag), "unknown"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), ""), bcRoute: Coalesce(Text(j.policy.route), "Not evaluated"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), "; "), ""), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), "; "), ""), bcReceipt: Coalesce(Text(j.receiptId), ""), bcApprovalId: Coalesce(Text(j.workflow.approvalId), "")})))), Notify("Board data could not be read: " & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)
+        =ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON("{}"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON("{}")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', "Unknown"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), "Source " & Left(Coalesce(Text(i.sourceAgentId), "unknown"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), "Purpose not provided"), bcOwner: Trim(Coalesce(Text(i.businessOwner), "")), bcSensitivity: Coalesce(Text(i.dataSensitivity), "not given"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), "unknown"), bcRisk: Coalesce(Text(j.advisor.riskTier), "not assessed"), bcReason: Coalesce(Text(j.advisor.riskReason), "The Advisor has not assessed this case yet."), bcDup: Coalesce(Text(j.advisor.duplicateFlag), "unknown"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), ""), bcRoute: Coalesce(Text(j.policy.route), "Not evaluated"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), "; "), ""), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), "; "), ""), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = "warning", Coalesce(Text(j.advisor.peopleSigns), "warning signs found"), ""), bcReceipt: Coalesce(Text(j.receiptId), ""), bcApprovalId: Coalesce(Text(j.workflow.approvalId), "")})))), Notify("Board data could not be read: " & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)
     Children:
       - bpTitle:
           Control: Label@2.5.1
@@ -96,7 +96,7 @@ Screens:
             HoverColor: =ColorValue("#ffffff")
             HoverFill: =ColorValue("#9a1a41")
             OnSelect: |-
-              =ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON("{}"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON("{}")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', "Unknown"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), "Source " & Left(Coalesce(Text(i.sourceAgentId), "unknown"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), "Purpose not provided"), bcOwner: Trim(Coalesce(Text(i.businessOwner), "")), bcSensitivity: Coalesce(Text(i.dataSensitivity), "not given"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), "unknown"), bcRisk: Coalesce(Text(j.advisor.riskTier), "not assessed"), bcReason: Coalesce(Text(j.advisor.riskReason), "The Advisor has not assessed this case yet."), bcDup: Coalesce(Text(j.advisor.duplicateFlag), "unknown"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), ""), bcRoute: Coalesce(Text(j.policy.route), "Not evaluated"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), "; "), ""), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), "; "), ""), bcReceipt: Coalesce(Text(j.receiptId), ""), bcApprovalId: Coalesce(Text(j.workflow.approvalId), "")})))), Notify("Board data could not be read: " & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)
+              =ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = "capstone.agent-review.v1") As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON("{}"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON("{}")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', "Unknown"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), "Source " & Left(Coalesce(Text(i.sourceAgentId), "unknown"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), "Purpose not provided"), bcOwner: Trim(Coalesce(Text(i.businessOwner), "")), bcSensitivity: Coalesce(Text(i.dataSensitivity), "not given"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), "unknown"), bcRisk: Coalesce(Text(j.advisor.riskTier), "not assessed"), bcReason: Coalesce(Text(j.advisor.riskReason), "The Advisor has not assessed this case yet."), bcDup: Coalesce(Text(j.advisor.duplicateFlag), "unknown"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), ""), bcRoute: Coalesce(Text(j.policy.route), "Not evaluated"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), "; "), ""), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), "; "), ""), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = "warning", Coalesce(Text(j.advisor.peopleSigns), "warning signs found"), ""), bcReceipt: Coalesce(Text(j.receiptId), ""), bcApprovalId: Coalesce(Text(j.workflow.approvalId), "")})))), Notify("Board data could not be read: " & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)
             RadiusBottomLeft: =8
             RadiusBottomRight: =8
             RadiusTopLeft: =8
@@ -142,7 +142,7 @@ Screens:
             Color: =ColorValue("#6f6f6f")
             Height: =24
             Size: =10
-            Text: =Text(CountRows(Filter(colBoardCases, bcStatus = "Approval pending" && bcPeople <> "no"))) & " decide about people"
+            Text: =Text(CountRows(Filter(colBoardCases, bcStatus = "Approval pending" && (bcPeople <> "no" || !IsBlank(bcPeopleWarning))))) & " about people · " & Text(CountRows(Filter(colBoardCases, bcStatus = "Approval pending" && !IsBlank(bcPeopleWarning)))) & " warning signs"
             Width: =230
             X: =38
             Y: =146
@@ -333,7 +333,7 @@ Screens:
             Color: =ColorValue("#242424")
             Height: =26
             Size: =12
-            Text: =Text(CountRows(colBoardCases)) & " submitted   ·   " & Text(CountRows(Filter(colBoardCases, bcRisk <> "not assessed"))) & " Advisor-assessed   ·   " & Text(CountRows(Filter(colBoardCases, bcStatus in ["Auto-approved (board policy)", "Approve", "Reject"]))) & " decided   ·   ADMT ready " & Text(CountRows(Filter(colBoardCases, bcPeople <> "no" && !IsBlank(bcOwner) && bcStatus in ["Approve", "Reject"] && "Colorado ADMT" in bcRules))) & " of " & Text(CountRows(Filter(colBoardCases, bcPeople <> "no")))
+            Text: =Text(CountRows(colBoardCases)) & " submitted   ·   " & Text(CountRows(Filter(colBoardCases, bcRisk <> "not assessed"))) & " Advisor-assessed   ·   " & Text(CountRows(Filter(colBoardCases, bcStatus in ["Auto-approved (board policy)", "Approve", "Reject"]))) & " decided   ·   ADMT ready " & Text(CountRows(Filter(colBoardCases, (bcPeople <> "no" || !IsBlank(bcPeopleWarning)) && !IsBlank(bcOwner) && bcStatus in ["Approve", "Reject"] && "Colorado ADMT" in bcRules))) & " of " & Text(CountRows(Filter(colBoardCases, bcPeople <> "no" || !IsBlank(bcPeopleWarning))))
             Width: =660
             X: =40
             Y: =246
@@ -488,7 +488,7 @@ Screens:
             Color: =ColorValue("#242424")
             Height: =24
             Size: =11
-            Text: ="Decides about people"
+            Text: ="May decide about people"
             Width: =220
             X: =754
             Y: =248
@@ -505,7 +505,7 @@ Screens:
           Properties:
             Fill: =ColorValue("#b11f4b")
             Height: =12
-            Width: =300 * CountRows(Filter(colBoardCases, "Decides about people" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))
+            Width: =300 * CountRows(Filter(colBoardCases, "about people" in bcWhy)) / Max(1, CountRows(Filter(colBoardCases, !IsBlank(bcWhy))))
             X: =980
             Y: =254
       - bpWhyCntPeople:
@@ -515,7 +515,7 @@ Screens:
             FontWeight: =FontWeight.Semibold
             Height: =24
             Size: =11
-            Text: =Text(CountRows(Filter(colBoardCases, "Decides about people" in bcWhy)))
+            Text: =Text(CountRows(Filter(colBoardCases, "about people" in bcWhy)))
             Width: =44
             X: =1290
             Y: =248
@@ -1055,7 +1055,7 @@ Screens:
             Height: =110
             Size: =11
             Text: |-
-              ="Owner: " & If(IsBlank(varBoardCase.bcOwner), "not named", varBoardCase.bcOwner) & Char(10) & "Data sensitivity: " & varBoardCase.bcSensitivity & Char(10) & "Decides about people: " & varBoardCase.bcPeople & Char(10) & "Rules to check: " & If(IsBlank(varBoardCase.bcRules), "none flagged", varBoardCase.bcRules) & Char(10) & "Purpose: " & varBoardCase.bcPurpose
+              ="Owner: " & If(IsBlank(varBoardCase.bcOwner), "not named", varBoardCase.bcOwner) & Char(10) & "Data sensitivity: " & varBoardCase.bcSensitivity & Char(10) & "Decides about people: " & varBoardCase.bcPeople & If(IsBlank(varBoardCase.bcPeopleWarning), "", " (warning signs: " & varBoardCase.bcPeopleWarning & ")") & Char(10) & "Rules to check: " & If(IsBlank(varBoardCase.bcRules), "none flagged", varBoardCase.bcRules) & Char(10) & "Purpose: " & varBoardCase.bcPurpose
             VerticalAlign: =VerticalAlign.Top
             Visible: =varBoardShowDetail
             Width: =430
@@ -1155,7 +1155,7 @@ Screens:
             Height: =22
             Size: =9
             Text: |-
-              ="Board rule: auto-approve only if low risk, owner named, public/internal data, no people decisions, no duplicate."
+              ="Board rule: auto-approve only if low risk, owner named, public/internal data, no people decisions or warning signs, no duplicate."
             Width: =660
             X: =40
             Y: =220
