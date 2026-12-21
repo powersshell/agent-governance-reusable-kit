@@ -39,6 +39,12 @@ For agents the rule doesn't approve:
   uses Workday), the approver sees: *Warning signs suggest this agent may
   make decisions about people. A person needs to check.* The same tags are
   added. A warning sign is a reason to look, not a legal finding.
+- In both cases the case's **Regulatory status** is set to *Check needed*,
+  and the approver sees one action: add the tag
+  `CO/CA AI law: check needed` to the agent in the Agent 365 Registry. When
+  Legal answers, the reviewer records *Covered* or *Not covered* on the case
+  and updates the tag. See
+  [Agent 365 Registry tags](agent-365-registry-tags.md).
 - Requests should expire if unanswered (the build uses 30 minutes), then be
   sent again. That way a decision is never based on stale
   evidence.
@@ -71,6 +77,7 @@ Keep one record per decision, whether a rule or a person made it.
 | Business owner | Named person, and whether they accepted the role |
 | Date and time | When the decision was made |
 | Rules to check | Tags such as `Colorado ADMT`, `California ADMT` or `California risk assessment`, for Legal to confirm |
+| CO/CA AI law status | Not flagged / Check needed / Covered (Legal confirmed) / Not covered (Legal confirmed), matching the Agent 365 Registry tag |
 
 If the agent changes, review it again: a decision applies only to the
 version that was reviewed.

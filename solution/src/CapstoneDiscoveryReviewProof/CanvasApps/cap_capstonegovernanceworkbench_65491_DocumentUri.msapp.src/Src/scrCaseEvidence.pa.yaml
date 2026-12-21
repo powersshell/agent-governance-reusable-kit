@@ -332,3 +332,38 @@ Screens:
             Width: =590
             X: =730
             Y: =680
+      - ceLaw:
+          Control: Label@2.5.1
+          Properties:
+            Height: =60
+            Size: =10
+            Text: |-
+              =If(IsBlank(varSelectedCase.Task), "Open a case from Submissions.", "Status: " & Coalesce(Text(varSelectedCase.'Regulatory status'), "Not recorded yet") & Char(10) & If(varSelectedCase.'Regulatory status' = 'Regulatory status (Tasks)'.'Check needed', "Action in Agent 365: open this agent in Agents > Registry and add the tag ""CO/CA AI law: check needed"". Then ask Legal and record their answer here.", varSelectedCase.'Regulatory status' = 'Regulatory status (Tasks)'.'Covered (Legal confirmed)', "Action in Agent 365: Replace the tag with ""CO/CA AI law: covered"".", varSelectedCase.'Regulatory status' = 'Regulatory status (Tasks)'.'Not covered (Legal confirmed)', "Action in Agent 365: Remove the ""CO/CA AI law: check needed"" tag. Legal says this agent is not covered.", IsBlank(varSelectedCase.'Regulatory status'), "This case was reviewed before this check was added.", "No tag needed."))
+            VerticalAlign: =VerticalAlign.Top
+            Width: =628
+            X: =40
+            Y: =620
+      - ceLawCovered:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =26
+            OnSelect: |-
+              =If(IsError(Patch(Tasks, LookUp(Tasks, Task = varSelectedCase.Task), {'Regulatory status': 'Regulatory status (Tasks)'.'Covered (Legal confirmed)'})), Notify("Could not save Legal's answer. Check that you can edit this case.", NotificationType.Error), Refresh(Tasks); Set(varSelectedCase, LookUp(Tasks, Task = varSelectedCase.Task)); Notify("Saved: covered. Now update the tag in Agent 365.", NotificationType.Success))
+            Text: ="Legal: covered"
+            Visible: |-
+              =!IsBlank(varSelectedCase.Task) && !IsBlank(varSelectedCase.'Regulatory status') && varSelectedCase.'Regulatory status' <> 'Regulatory status (Tasks)'.'Not flagged'
+            Width: =136
+            X: =380
+            Y: =592
+      - ceLawNotCovered:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Height: =26
+            OnSelect: |-
+              =If(IsError(Patch(Tasks, LookUp(Tasks, Task = varSelectedCase.Task), {'Regulatory status': 'Regulatory status (Tasks)'.'Not covered (Legal confirmed)'})), Notify("Could not save Legal's answer. Check that you can edit this case.", NotificationType.Error), Refresh(Tasks); Set(varSelectedCase, LookUp(Tasks, Task = varSelectedCase.Task)); Notify("Saved: not covered. Now update the tag in Agent 365.", NotificationType.Success))
+            Text: ="Legal: not covered"
+            Visible: |-
+              =!IsBlank(varSelectedCase.Task) && !IsBlank(varSelectedCase.'Regulatory status') && varSelectedCase.'Regulatory status' <> 'Regulatory status (Tasks)'.'Not flagged'
+            Width: =144
+            X: =524
+            Y: =592

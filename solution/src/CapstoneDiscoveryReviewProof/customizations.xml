@@ -13321,6 +13321,74 @@
                 <displayname description="Discovery review work key" languagecode="1033" />
               </displaynames>
             </attribute>
+            <attribute PhysicalName="cap_RegulatoryStatus">
+              <Type>picklist</Type>
+              <Name>cap_regulatorystatus</Name>
+              <LogicalName>cap_regulatorystatus</LogicalName>
+              <RequiredLevel>none</RequiredLevel>
+              <DisplayMask>ValidForAdvancedFind|ValidForForm|ValidForGrid</DisplayMask>
+              <ImeMode>auto</ImeMode>
+              <ValidForUpdateApi>1</ValidForUpdateApi>
+              <ValidForReadApi>1</ValidForReadApi>
+              <ValidForCreateApi>1</ValidForCreateApi>
+              <IsCustomField>1</IsCustomField>
+              <IsAuditEnabled>1</IsAuditEnabled>
+              <IsSecured>0</IsSecured>
+              <IntroducedVersion>1.0</IntroducedVersion>
+              <IsCustomizable>1</IsCustomizable>
+              <IsRenameable>1</IsRenameable>
+              <CanModifySearchSettings>1</CanModifySearchSettings>
+              <CanModifyRequirementLevelSettings>1</CanModifyRequirementLevelSettings>
+              <CanModifyAdditionalSettings>1</CanModifyAdditionalSettings>
+              <SourceType>0</SourceType>
+              <IsGlobalFilterEnabled>0</IsGlobalFilterEnabled>
+              <IsSortableEnabled>0</IsSortableEnabled>
+              <CanModifyGlobalFilterSettings>1</CanModifyGlobalFilterSettings>
+              <CanModifyIsSortableSettings>1</CanModifyIsSortableSettings>
+              <IsDataSourceSecret>0</IsDataSourceSecret>
+              <AutoNumberFormat></AutoNumberFormat>
+              <IsSearchable>0</IsSearchable>
+              <IsFilterable>0</IsFilterable>
+              <IsRetrievable>0</IsRetrievable>
+              <IsLocalizable>0</IsLocalizable>
+              <AppDefaultValue>-1</AppDefaultValue>
+              <optionset Name="task_cap_regulatorystatus">
+                <OptionSetType>picklist</OptionSetType>
+                <IntroducedVersion>1.0</IntroducedVersion>
+                <IsCustomizable>1</IsCustomizable>
+                <displaynames>
+                  <displayname description="Regulatory status" languagecode="1033" />
+                </displaynames>
+                <options>
+                  <option value="100000000" ExternalValue="" IsHidden="0">
+                    <labels>
+                      <label description="Not flagged" languagecode="1033" />
+                    </labels>
+                  </option>
+                  <option value="100000001" ExternalValue="" IsHidden="0">
+                    <labels>
+                      <label description="Check needed" languagecode="1033" />
+                    </labels>
+                  </option>
+                  <option value="100000002" ExternalValue="" IsHidden="0">
+                    <labels>
+                      <label description="Covered (Legal confirmed)" languagecode="1033" />
+                    </labels>
+                  </option>
+                  <option value="100000003" ExternalValue="" IsHidden="0">
+                    <labels>
+                      <label description="Not covered (Legal confirmed)" languagecode="1033" />
+                    </labels>
+                  </option>
+                </options>
+              </optionset>
+              <displaynames>
+                <displayname description="Regulatory status" languagecode="1033" />
+              </displaynames>
+              <Descriptions>
+                <Description description="Colorado/California AI law status for this agent. Mirrors the Agent 365 Registry tag that a person adds by hand." languagecode="1033" />
+              </Descriptions>
+            </attribute>
           </attributes>
           <EntityKeys>
             <EntityKey>

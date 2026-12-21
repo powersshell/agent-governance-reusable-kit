@@ -200,7 +200,8 @@ Sources were rechecked on 18 December 2026.
 | Keep records for at least 3 years (Colorado: deployers, 3 years after each decision) | Board decisions, rule tags, Advisor recommendations, owners and approval receipts are stored on the case in Dataverse. [Keep records for three years](pattern/board-decision-rules.md#keep-records-for-three-years) names the settings | An admin sets Dataverse and Purview audit retention to 3 years or more before go-live (the kit doesn't configure it); the agent owner keeps the records of each decision the agent shapes |
 | Documentation of intended use, limits and review instructions (Colorado) | The request records purpose, data and actions; the Advisor explains the risk class | The maker or vendor writes the full documentation |
 | Tell people: pre-use notice, explanation after an adverse outcome, access and correction (both); opt-out (California) | Not built in; the board can require them as approval conditions | The agent owner and Legal build them into the agent and process |
-| Track readiness | The Workbench Board Posture screen shows **ADMT ready N of M**: agents that decide about people (or show warning signs) with a named owner, a board decision and rule tags, out of all such agents | Leadership tracks it; Legal's sign-off is recorded outside the kit |
+| Track readiness | The Workbench Board Posture screen shows **ADMT ready N of M**: agents that decide about people (or show warning signs) with a named owner, a board decision and rule tags, out of all such agents. It also counts agents by [CO/CA AI law status](#agent-365-registry-tags) | Leadership tracks it; the reviewer records Legal's answer on the case |
+| Show each agent's status where admins look | Each case gets a **Regulatory status** in Dataverse, and the kit tells a person which [Agent 365 Registry tag](#agent-365-registry-tags) to add, replace or remove | An admin adds the tag by hand (no Graph API for tags) |
 
 #### People warning signs
 
@@ -215,7 +216,7 @@ If a sign is found, the agent is treated as one that may decide about people.
 It is rated High, it is never auto-approved, the Colorado and California
 rule tags are added, and the reviewer sees a plain reason, for example:
 *Warning signs suggest this agent may make decisions about people (it uses
-workday). A person needs to check.*
+Workday). A person needs to check.*
 
 A warning sign is only a reason for a person to look. It is not a legal
 finding, and no warning signs does not prove the agent is safe.
@@ -227,6 +228,25 @@ ignores case. Words of three letters or fewer (like `HR` or `CV`) match only
 as whole words; longer words match anywhere in the text. To flag a Purview
 sensitivity label, add its label ID (a GUID). Keep the list short: each
 extra word can cause false alarms.
+
+#### Agent 365 Registry tags
+
+Each agent's status lives with the agent in the Agent 365 Registry, as one
+of two tags:
+
+- `CO/CA AI law: check needed`: warning signs were found, or the maker said
+  the agent decides about people. Legal hasn't decided yet.
+- `CO/CA AI law: covered`: Legal confirmed the Colorado/California rules
+  apply.
+- No tag: not flagged, or Legal said it's not covered.
+
+Microsoft Graph has no API for Registry tags yet, so a person adds them in
+the Microsoft 365 admin center. The kit tells them exactly what to do: the
+approval message and the Workbench case screen show one line, such as
+*Action in Agent 365: open this agent in Agents > Registry and add the tag
+"CO/CA AI law: check needed".* The status is also stored on the case in
+Dataverse (**Regulatory status**), and the reviewer records Legal's answer
+there. See [Agent 365 Registry tags](pattern/agent-365-registry-tags.md).
 
 This is design guidance, not legal advice.
 

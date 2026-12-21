@@ -3125,7 +3125,7 @@
                                     "type": "Select",
                                     "inputs": {
                                       "from": "@take(split(coalesce(parameters('cap_KitPeopleWarningSigns (cap_KitPeopleWarningSigns)'),''),','),40)",
-                                      "select": "@toLower(trim(take(item(),60)))"
+                                      "select": "@trim(take(item(),60))"
                                     }
                                   },
                                   "People_warning_signs_found": {
@@ -3137,7 +3137,7 @@
                                     "type": "Query",
                                     "inputs": {
                                       "from": "@body('People_warning_sign_list')",
-                                      "where": "@and(greater(length(item()),1),if(and(equals(length(item()),36),equals(length(split(item(),'-')),5)),contains(outputs('People_purview_text'),item()),if(lessOrEquals(length(item()),3),contains(outputs('People_defender_text'),concat(' ',item(),' ')),contains(outputs('People_defender_text'),item()))))"
+                                      "where": "@and(greater(length(item()),1),if(and(equals(length(item()),36),equals(length(split(item(),'-')),5)),contains(outputs('People_purview_text'),toLower(item())),if(lessOrEquals(length(item()),3),contains(outputs('People_defender_text'),concat(' ',toLower(item()),' ')),contains(outputs('People_defender_text'),toLower(item())))))"
                                     },
                                     "runtimeConfiguration": {
                                       "secureData": {

@@ -94,12 +94,12 @@
   "ConnectionString": "",
   "ContainsThirdPartyPcfControls": false,
   "ControlCount": {
-    "button": 35,
+    "button": 37,
     "gallery": 2,
     "galleryTemplate": 2,
     "groupContainer": 5,
-    "label": 94,
-    "rectangle": 29,
+    "label": 97,
+    "rectangle": 30,
     "screen": 4,
     "text": 10
   },

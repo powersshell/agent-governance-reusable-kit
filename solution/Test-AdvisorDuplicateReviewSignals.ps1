@@ -132,6 +132,31 @@ foreach ($screen in 'Controls\32.json', 'Controls\56.json', 'Src\scrBoardPosture
 }
 Assert-True ($posture.Contains('bcPeople <> "no" || !IsBlank(bcPeopleWarning)') -and $posture.Contains('" warning signs"')) 'Board Posture counts warning signs'
 Assert-True ([IO.File]::ReadAllText((Join-Path $workbench 'Controls\163.json')).Contains('j.advisor.peopleSignal')) 'Case evidence shows warning signs'
+
+# CO/CA AI-law status: recorded in Dataverse, shown as one Agent 365 tag action, and updated with Legal's answer.
+[xml]$reviewCustomizations = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'src\CapstoneDiscoveryReviewProof\customizations.xml'))
+$regAttribute = $reviewCustomizations.SelectSingleNode("//entity[@Name='Task']//attribute[@PhysicalName='cap_RegulatoryStatus']")
+Assert-True ($null -ne $regAttribute -and $regAttribute.Type -eq 'picklist') 'Task table has a Regulatory status choice column'
+$regLabels = @($regAttribute.SelectNodes('.//option/labels/label') | ForEach-Object { $_.description })
+Assert-True (($regLabels -join '|') -eq 'Not flagged|Check needed|Covered (Legal confirmed)|Not covered (Legal confirmed)') 'Regulatory status has the four choices'
+$checkTag = 'CO/CA AI law: check needed'
+$policy = $reviewDefinition.Policy_evaluation.inputs
+Assert-True ($policy.regulatoryStatus -eq "@if(outputs('Policy_checks')?['peopleDecisionsNo'],'Not flagged','Check needed')") 'Possible people cases get Check needed; others Not flagged'
+Assert-True ($policy.registryTagAction.Contains("'','Action in Agent 365: open this agent in Agents > Registry and add the tag ""$checkTag"".'")) 'Only possible people cases get the add-tag instruction'
+Assert-True ($reviewFlow.Contains('"item/cap_regulatorystatus": "@if(outputs(''Policy_checks'')?[''peopleDecisionsNo''],100000000,100000001)"')) 'Claimed case stores the status in Dataverse'
+Assert-True ($reviewFlow.Contains("if(empty(outputs('Policy_evaluation')?['registryTagAction']),'',concat(decodeUriComponent('%0A%0A'),outputs('Policy_evaluation')?['registryTagAction']))")) 'Approver sees the tag instruction only when needed'
+$caseScripts = @((Get-Content -Raw (Join-Path $workbench 'Controls\163.json') | ConvertFrom-Json).TopParent.Children | ForEach-Object { $_.Rules } | ForEach-Object { $_.InvariantScript }) -join "`n"
+Assert-True ($caseScripts.Contains("add the tag """"$checkTag"""". Then ask Legal") -and $caseScripts.Contains('Replace the tag with ""CO/CA AI law: covered"".') -and $caseScripts.Contains("Remove the """"$checkTag"""" tag. Legal says this agent is not covered.")) 'Case screen shows the exact tag action for each status'
+foreach ($answer in 'Covered (Legal confirmed)', 'Not covered (Legal confirmed)') {
+    Assert-True ($caseScripts.Contains("If(IsError(Patch(Tasks, LookUp(Tasks, Task = varSelectedCase.Task), {'Regulatory status': 'Regulatory status (Tasks)'.'$answer'}))")) "Reviewer can record Legal's answer: $answer"
+}
+Assert-True ([IO.File]::ReadAllText((Join-Path $workbench 'References\DataSources.json')).Contains('"task_cap_regulatorystatus"')) 'Workbench knows the Regulatory status choices'
+foreach ($screen in 'Controls\32.json', 'Controls\56.json', 'Src\scrBoardPosture.pa.yaml') {
+    $source = [IO.File]::ReadAllText((Join-Path $workbench $screen))
+    Assert-True ([regex]::Matches($source, 'bcRegStatus: Coalesce\(').Count -eq [regex]::Matches($source, 'bcRules: IfError\(').Count) "$screen loads the regulatory status into every case collection"
+}
+Assert-True ($posture.Contains('bpRegCounts') -and $posture.Contains('"CO/CA AI law (Agent 365 tags): "') -and $posture.Contains('" not covered by Legal"')) 'Board Posture counts agents by CO/CA AI-law status'
+Assert-True ($flow.Contains('"select": "@trim(take(item(),60))"') -and $flow.Contains('toLower(item())')) 'Warning signs keep their list casing but match any case'
 $instructions = [IO.File]::ReadAllText((Join-Path $root 'botcomponents\cap_catalogcurator_20261208.gpt.default\data'))
 Assert-True ($instructions.Contains('PEOPLE SIGNALS') -and $instructions.Contains('STYLE:') -and $instructions.Contains('| Impact on people |')) 'Advisor instructions cover people signals and plain style'
 $instructionText = [regex]::Match($instructions, '(?s)instructions: \|-\r?\n(.*?)\r?\ngptCapabilities:').Groups[1].Value -replace '(?m)^  ', ''

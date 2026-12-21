@@ -2764,7 +2764,7 @@
           {
             "AFDDataSourceName": "",
             "AutoRuleBindingEnabled": false,
-            "AutoRuleBindingString": "IfError(Refresh(Tasks); ClearCollect(colBoardCases, ForAll(Filter(Tasks, Category = \"capstone.agent-review.v1\") As t, With({j: IfError(ParseJSON(t.Description), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.intake.contractVersion)), j.intake, !IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\")})))), Notify(\"Refresh failed: \" & FirstError.Message, NotificationType.Error))",
+            "AutoRuleBindingString": "IfError(Refresh(Tasks); ClearCollect(colBoardCases, ForAll(Filter(Tasks, Category = \"capstone.agent-review.v1\") As t, With({j: IfError(ParseJSON(t.Description), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.intake.contractVersion)), j.intake, !IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcRegStatus: Coalesce(Text(t.'Regulatory status'), \"Not recorded\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\")})))), Notify(\"Refresh failed: \" & FirstError.Message, NotificationType.Error))",
             "InvariantPropertyName": "OnSelect",
             "IsLockable": false,
             "NameMapSourceSchema": "?"
@@ -3123,7 +3123,7 @@
           },
           {
             "Category": "Behavior",
-            "InvariantScript": "ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = \"capstone.agent-review.v1\", 'Created On' >= DateTimeValue(\"2026-12-14T23:30:00Z\")) As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\"), bcDecidedBy: Coalesce(Text(j.workflow.decidedBy), \"\"), bcComment: Coalesce(Text(j.workflow.comments), \"\"), bcDecidedAt: Coalesce(Text(j.workflow.completedAt), \"\")})))), Notify(\"Review data could not be read: \" & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)",
+            "InvariantScript": "ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = \"capstone.agent-review.v1\", 'Created On' >= DateTimeValue(\"2026-12-14T23:30:00Z\")) As q, bcRawDesc, q.Description, bcRawReg, Text(q.'Regulatory status'))); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcRegStatus: Coalesce(t.bcRawReg, \"Not recorded\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\"), bcDecidedBy: Coalesce(Text(j.workflow.decidedBy), \"\"), bcComment: Coalesce(Text(j.workflow.comments), \"\"), bcDecidedAt: Coalesce(Text(j.workflow.completedAt), \"\")})))), Notify(\"Review data could not be read: \" & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)",
             "Property": "OnSelect",
             "RuleProviderType": "User"
           }
@@ -24318,7 +24318,7 @@
           },
           {
             "Category": "Design",
-            "InvariantScript": "348",
+            "InvariantScript": "342",
             "Property": "Y",
             "RuleProviderType": "Unknown"
           },
@@ -24330,7 +24330,7 @@
           },
           {
             "Category": "Design",
-            "InvariantScript": "28",
+            "InvariantScript": "24",
             "Property": "Height",
             "RuleProviderType": "Unknown"
           },
@@ -34088,7 +34088,7 @@
           },
           {
             "Category": "Data",
-            "InvariantScript": "\"Owner: \" & If(IsBlank(varBoardCase.bcOwner), \"not named\", varBoardCase.bcOwner) & Char(10) & \"Data sensitivity: \" & varBoardCase.bcSensitivity & Char(10) & \"Decides about people: \" & varBoardCase.bcPeople & If(IsBlank(varBoardCase.bcPeopleWarning), \"\", \" (warning signs: \" & varBoardCase.bcPeopleWarning & \")\") & Char(10) & \"Rules to check: \" & If(IsBlank(varBoardCase.bcRules), \"none flagged\", varBoardCase.bcRules) & Char(10) & \"Purpose: \" & varBoardCase.bcPurpose",
+            "InvariantScript": "\"Owner: \" & If(IsBlank(varBoardCase.bcOwner), \"not named\", varBoardCase.bcOwner) & Char(10) & \"Data sensitivity: \" & varBoardCase.bcSensitivity & Char(10) & \"Decides about people: \" & varBoardCase.bcPeople & If(IsBlank(varBoardCase.bcPeopleWarning), \"\", \" (warning signs: \" & varBoardCase.bcPeopleWarning & \")\") & Char(10) & \"Rules to check: \" & If(IsBlank(varBoardCase.bcRules), \"none flagged\", varBoardCase.bcRules) & Char(10) & \"CO/CA AI law: \" & varBoardCase.bcRegStatus & Char(10) & \"Purpose: \" & varBoardCase.bcPurpose",
             "Property": "Text",
             "RuleProviderType": "Unknown"
           },
@@ -34124,7 +34124,7 @@
           },
           {
             "Category": "Design",
-            "InvariantScript": "Overflow.Hidden",
+            "InvariantScript": "Overflow.Scroll",
             "Property": "Overflow",
             "RuleProviderType": "Unknown"
           },
@@ -36356,6 +36356,401 @@
         },
         "Type": "ControlInfo",
         "VariantName": ""
+      },
+      {
+        "AllowAccessToGlobals": true,
+        "Children": [],
+        "ControlPropertyState": [
+          "ZIndex",
+          "Live",
+          "LineHeight",
+          "Overflow",
+          "AutoHeight",
+          "Wrap",
+          "IsErrorMessage",
+          "Text",
+          "Tooltip",
+          "Role",
+          "ContentLanguage",
+          "Color",
+          "DisabledColor",
+          "PressedColor",
+          "HoverColor",
+          "BorderColor",
+          "DisabledBorderColor",
+          "PressedBorderColor",
+          "HoverBorderColor",
+          "BorderStyle",
+          "BorderThickness",
+          "FocusedBorderColor",
+          "FocusedBorderThickness",
+          "Fill",
+          "DisabledFill",
+          "PressedFill",
+          "HoverFill",
+          "Font",
+          "Size",
+          "FontWeight",
+          "Italic",
+          "Underline",
+          "Strikethrough",
+          "PaddingTop",
+          "PaddingRight",
+          "PaddingBottom",
+          "PaddingLeft",
+          "Align",
+          "VerticalAlign",
+          "X",
+          "Y",
+          "Width",
+          "Height",
+          "Visible",
+          "DisplayMode",
+          "TabIndex",
+          "OnSelect",
+          "minimumWidth",
+          "minimumHeight",
+          "maximumWidth",
+          "maximumHeight"
+        ],
+        "ControlUniqueId": "273",
+        "HasDynamicProperties": false,
+        "Index": 0,
+        "IsAutoGenerated": false,
+        "IsDataControl": false,
+        "IsFromScreenLayout": false,
+        "IsGroupControl": false,
+        "IsLocked": false,
+        "LayoutName": "",
+        "MetaDataIDKey": "",
+        "Name": "bpRegCounts",
+        "OptimizeForDevices": "Off",
+        "Parent": "scrBoardPosture",
+        "PersistMetaDataIDKey": false,
+        "PublishOrderIndex": 265,
+        "Rules": [
+          {
+            "Category": "Data",
+            "InvariantScript": "Live.Off",
+            "Property": "Live",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Data",
+            "InvariantScript": "\"CO/CA AI law (Agent 365 tags): \" & Text(CountRows(Filter(colBoardCases, bcRegStatus = \"Check needed\"))) & \" check needed   ·   \" & Text(CountRows(Filter(colBoardCases, bcRegStatus = \"Covered (Legal confirmed)\"))) & \" covered   ·   \" & Text(CountRows(Filter(colBoardCases, bcRegStatus = \"Not covered (Legal confirmed)\"))) & \" not covered by Legal\"",
+            "Property": "Text",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Data",
+            "InvariantScript": "\"\"",
+            "Property": "Tooltip",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Data",
+            "InvariantScript": "TextRole.Default",
+            "Property": "Role",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Data",
+            "InvariantScript": "\"\"",
+            "Property": "ContentLanguage",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "99",
+            "Property": "ZIndex",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "1.2",
+            "Property": "LineHeight",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Overflow.Hidden",
+            "Property": "Overflow",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "false",
+            "Property": "AutoHeight",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "true",
+            "Property": "Wrap",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "false",
+            "Property": "IsErrorMessage",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "ColorValue(\"#b11f4b\")",
+            "Property": "Color",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "RGBA(166, 166, 166, 1)",
+            "Property": "DisabledColor",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Self.Color",
+            "Property": "PressedColor",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Self.Color",
+            "Property": "HoverColor",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "App.Theme.Colors.Darker40",
+            "Property": "BorderColor",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "RGBA(56, 56, 56, 1)",
+            "Property": "DisabledBorderColor",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Self.BorderColor",
+            "Property": "PressedBorderColor",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Self.BorderColor",
+            "Property": "HoverBorderColor",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "BorderStyle.Solid",
+            "Property": "BorderStyle",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "0",
+            "Property": "BorderThickness",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Self.BorderColor",
+            "Property": "FocusedBorderColor",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "0",
+            "Property": "FocusedBorderThickness",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "RGBA(0, 0, 0, 0)",
+            "Property": "Fill",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "RGBA(0, 0, 0, 0)",
+            "Property": "DisabledFill",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Self.Fill",
+            "Property": "PressedFill",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Self.Fill",
+            "Property": "HoverFill",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "App.Theme.Font",
+            "Property": "Font",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "9",
+            "Property": "Size",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "FontWeight.Normal",
+            "Property": "FontWeight",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "false",
+            "Property": "Italic",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "false",
+            "Property": "Underline",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "false",
+            "Property": "Strikethrough",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "0",
+            "Property": "PaddingTop",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "5",
+            "Property": "PaddingRight",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "0",
+            "Property": "PaddingBottom",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "5",
+            "Property": "PaddingLeft",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "Align.Left",
+            "Property": "Align",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "VerticalAlign.Middle",
+            "Property": "VerticalAlign",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "40",
+            "Property": "X",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "364",
+            "Property": "Y",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "660",
+            "Property": "Width",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "20",
+            "Property": "Height",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "true",
+            "Property": "Visible",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "DisplayMode.Edit",
+            "Property": "DisplayMode",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "-1",
+            "Property": "TabIndex",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "1",
+            "Property": "minimumWidth",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "1",
+            "Property": "minimumHeight",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "1366",
+            "Property": "maximumWidth",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Design",
+            "InvariantScript": "7680",
+            "Property": "maximumHeight",
+            "RuleProviderType": "Unknown"
+          },
+          {
+            "Category": "Behavior",
+            "InvariantScript": "false",
+            "Property": "OnSelect",
+            "RuleProviderType": "Unknown"
+          }
+        ],
+        "StyleName": "defaultLabelStyle",
+        "Template": {
+          "CustomGroupControlTemplateName": "",
+          "FirstParty": true,
+          "Id": "http://microsoft.com/appmagic/label",
+          "IsComponentDefinition": false,
+          "IsCustomGroupControlTemplate": false,
+          "IsPremiumPcfControl": false,
+          "LastModifiedTimestamp": "0",
+          "Name": "label",
+          "OverridableProperties": {},
+          "Version": "2.5.1"
+        },
+        "Type": "ControlInfo",
+        "VariantName": ""
       }
     ],
     "ControlPropertyState": [
@@ -36462,7 +36857,7 @@
       },
       {
         "Category": "Behavior",
-        "InvariantScript": "ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = \"capstone.agent-review.v1\", 'Created On' >= DateTimeValue(\"2026-12-14T23:30:00Z\")) As q, bcRawDesc, q.Description)); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\"), bcDecidedBy: Coalesce(Text(j.workflow.decidedBy), \"\"), bcComment: Coalesce(Text(j.workflow.comments), \"\"), bcDecidedAt: Coalesce(Text(j.workflow.completedAt), \"\")})))), Notify(\"Review data could not be read: \" & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)",
+        "InvariantScript": "ClearCollect(colBoardRaw, AddColumns(Filter(Tasks, Category = \"capstone.agent-review.v1\", 'Created On' >= DateTimeValue(\"2026-12-14T23:30:00Z\")) As q, bcRawDesc, q.Description, bcRawReg, Text(q.'Regulatory status'))); IfError(ClearCollect(colBoardCases, ForAll(colBoardRaw As t, With({j: IfError(ParseJSON(t.bcRawDesc), ParseJSON(\"{}\"))}, With({i: If(!IsBlank(Text(j.originalIntake)), IfError(ParseJSON(Text(j.originalIntake)), ParseJSON(\"{}\")), !IsBlank(Text(j.intake.contractVersion)), j.intake, j)}, {bcId: Text(t.Task), bcCreated: t.'Created On', bcStatus: Coalesce(t.'Sub-Category', \"Unknown\"), bcAgent: Coalesce(Text(j.sourceSnapshot.name), \"Source \" & Left(Coalesce(Text(i.sourceAgentId), \"unknown\"), 8)), bcPurpose: Coalesce(Text(i.businessPurpose), \"Purpose not provided\"), bcOwner: Trim(Coalesce(Text(i.businessOwner), \"\")), bcSensitivity: Coalesce(Text(i.dataSensitivity), \"not given\"), bcPeople: Coalesce(Text(i.declaredPeopleDecisions), \"unknown\"), bcRisk: Coalesce(Text(j.advisor.riskTier), \"not assessed\"), bcReason: Coalesce(Text(j.advisor.riskReason), \"The Advisor has not assessed this case yet.\"), bcDup: Coalesce(Text(j.advisor.duplicateFlag), \"unknown\"), bcDupNote: Coalesce(Text(j.advisor.duplicateNote), \"\"), bcRoute: Coalesce(Text(j.policy.route), \"Not evaluated\"), bcWhy: IfError(Concat(Table(j.policy.whyRouted), Text(ThisRecord.Value), \"; \"), \"\"), bcRules: IfError(Concat(Table(j.policy.ruleChecks), Text(ThisRecord.Value), \"; \"), \"\"), bcRegStatus: Coalesce(t.bcRawReg, \"Not recorded\"), bcPeopleWarning: If(Text(j.advisor.peopleSignal) = \"warning\", Coalesce(Text(j.advisor.peopleSigns), \"warning signs found\"), \"\"), bcReceipt: Coalesce(Text(j.receiptId), \"\"), bcApprovalId: Coalesce(Text(j.workflow.approvalId), \"\"), bcDecidedBy: Coalesce(Text(j.workflow.decidedBy), \"\"), bcComment: Coalesce(Text(j.workflow.comments), \"\"), bcDecidedAt: Coalesce(Text(j.workflow.completedAt), \"\")})))), Notify(\"Review data could not be read: \" & FirstError.Message, NotificationType.Error)); Set(varBoardShowDetail, false)",
         "Property": "OnVisible",
         "RuleProviderType": "User"
       }

@@ -30,6 +30,7 @@ each step.
 | Risk classification guide | The Agent Governance Advisor's instructions |
 | Board decision rules | The `board-lowrisk-v1` checks in the Native Review flow |
 | Decision record | The approval receipt and decision written back to Dataverse |
+| [Agent 365 Registry tags](agent-365-registry-tags.md) | The case's Regulatory status, the approval line and the Workbench card that tell a person which tag to add |
 
 If you change a rule here and also use the build, change the flow and the
 Advisor to match.
