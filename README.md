@@ -70,12 +70,12 @@ custom lifecycle bot.
 
 ## Architecture
 
-![How it all works together: existing agents from Copilot Studio, Microsoft Foundry and connected third-party platforms flow automatically into the Agent 365 registry. New agent requests go through the Governance Workbench and the Agent Governance Advisor, then the board's rule approves low-risk agents or sends the rest to a person in Teams Approvals; once approved, the owner publishes the agent and it joins the registry. The Advisor checks the registry for risk and duplicates and suggests reuse. Defender and Purview read the registry, and their signals feed the Advisor read-only.](docs/how-it-works.svg)
+![How it all works together: existing agents from Copilot Studio, Microsoft Foundry and connected third-party platforms flow automatically into the Agent 365 registry. New agent requests go through the Governance Workbench, which saves each case in Dataverse, and the Agent Governance Advisor, then the board's rule approves low-risk agents or sends the rest to a person in Teams Approvals; once approved, the owner publishes the agent and it joins the registry. The Advisor checks the registry for risk and duplicates and suggests reuse. Defender and Purview read the registry, and their signals feed the Advisor read-only.](docs/how-it-works.svg)
 
 The moving picture shows how the pieces work together. The diagram below
 shows which product runs each piece.
 
-![Architecture: people work in Teams, governance services run on Power Platform, the Microsoft control plane provides inventory, identity, security and data signals, and agents keep running where they are built](docs/architecture.png)
+![Architecture: people work in Teams, governance services run on Power Platform with Workbench cases stored in Dataverse, the Microsoft control plane provides inventory, identity, security and data signals, and agents keep running where they are built](docs/architecture.png)
 
 How a case moves through the kit:
 
@@ -251,6 +251,18 @@ See [`solution/README.md`](solution/README.md) for what each solution holds.
 - Copilot Studio and Power Apps/Power Automate licences for the person
   importing and using it. The flows use the Dataverse, Approvals and Copilot
   Studio connectors.
+- **Why Dataverse holds Workbench cases.** Each case, decision and receipt is
+  a related record, not a loose file. Dataverse security roles control who
+  can see and change them, and Dataverse auditing records each change. Power
+  Apps, Power Automate and Copilot Studio connect to it natively, so there is
+  no extra database or service to run, and the data stays inside your
+  tenant. **Licensing:** the Workbench is a custom app on full Dataverse, so
+  each Workbench user needs a **Power Apps Premium** (per user) license, or
+  the environment needs a **pay-as-you-go plan** that bills per active user
+  per app through Azure. The limited Dataverse rights that come with
+  Microsoft 365 do not cover custom apps like this one. See
+  [Licensing overview for Microsoft Power Platform](https://learn.microsoft.com/power-platform/admin/pricing-billing-skus)
+  and [Pay-as-you-go meters](https://learn.microsoft.com/power-platform/admin/pay-as-you-go-meters).
 - A **Microsoft Agent 365** licence in the tenant. Microsoft requires it for
   the catalog API that the Registry connector reads.
 - Microsoft Defender (for its advanced hunting `AgentsInfo` table) and
