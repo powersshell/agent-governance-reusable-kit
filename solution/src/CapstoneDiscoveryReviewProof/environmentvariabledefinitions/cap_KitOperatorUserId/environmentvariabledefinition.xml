@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <environmentvariabledefinition schemaname="cap_KitOperatorUserId">
   <defaultvalue>e0e0e0e0-0000-4000-8000-000000000006</defaultvalue>
   <description default="Dataverse systemuserid that must own review cases before the review flow acts on them.">
