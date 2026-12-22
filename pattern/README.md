@@ -38,7 +38,7 @@ Advisor to match.
 ## Adapting it
 
 - Keep the three risk questions. Change the levels and examples to suit your
-  organisation.
+  organization.
 - Start the low-risk rule strict. Loosen it only when the board's own
   decisions show which cases it approves every time.
 - Treat "unknown" as "needs a person", never as "low".

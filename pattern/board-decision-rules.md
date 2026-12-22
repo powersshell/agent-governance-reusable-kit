@@ -1,7 +1,7 @@
 # Board decision rules
 
 Rules handle the clear cases, so the board spends its time on agents that
-need judgement.
+need judgment.
 
 ## The low-risk rule
 

@@ -28,7 +28,7 @@ the method behind them.
 Foundry, agents multiply faster than anyone can review them. Many have no
 clear owner, several do the same job, and a few touch sensitive data or
 help make decisions about people. Microsoft provides the controls to find,
-block and remove agents. What most organisations lack is the step before
+block and remove agents. What most organizations lack is the step before
 that: a consistent way to decide whether an agent should exist, who answers
 for it, and a record of why.
 
@@ -145,7 +145,7 @@ built-in controls enforce.** Every choice below follows from it.
   low-risk agents and saves a receipt that explains why. Everything else goes
   to the board through a
   [Power Automate approval](https://learn.microsoft.com/power-automate/get-started-approvals).
-  Board time is spent on agents that need judgement.
+  Board time is spent on agents that need judgment.
 - **Three risk questions.** The Advisor classifies each agent by what data it
   touches, how much it acts on its own, and whether it makes decisions about
   people. These are questions a business owner can answer, not only a
@@ -294,7 +294,7 @@ See [`solution/README.md`](solution/README.md) for what each solution holds.
 
 - A Power Platform environment **with Dataverse**, and rights to import
   solutions (System Administrator or System Customizer).
-- Copilot Studio and Power Apps/Power Automate licences for the person
+- Copilot Studio and Power Apps/Power Automate licenses for the person
   importing and using it. The flows use the Dataverse, Approvals and Copilot
   Studio connectors.
 - **Why Dataverse holds Workbench cases.** Each case, decision and receipt is
@@ -309,7 +309,7 @@ See [`solution/README.md`](solution/README.md) for what each solution holds.
   Microsoft 365 do not cover custom apps like this one. See
   [Licensing overview for Microsoft Power Platform](https://learn.microsoft.com/power-platform/admin/pricing-billing-skus)
   and [Pay-as-you-go meters](https://learn.microsoft.com/power-platform/admin/pay-as-you-go-meters).
-- A **Microsoft Agent 365** licence in the tenant. Microsoft requires it for
+- A **Microsoft Agent 365** license in the tenant. Microsoft requires it for
   the catalog API that the Registry connector reads.
 - Microsoft Defender (for its advanced hunting `AgentsInfo` table) and
   Microsoft Purview Audit, for the extra risk signals the Advisor reads. See
@@ -330,7 +330,7 @@ than that person has.
 
 | Connector | What it reads (Microsoft Graph) | Permission on its app registration (delegated) | The signed-in person also needs |
 | --- | --- | --- | --- |
-| **Agent Registry Read** | Agent 365 catalog: [`GET /v1.0/copilot/admin/catalog/packages`](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list) | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 licence in the tenant |
+| **Agent Registry Read** | Agent 365 catalog: [`GET /v1.0/copilot/admin/catalog/packages`](https://learn.microsoft.com/microsoft-365/copilot/extensibility/api/admin-settings/package/copilotpackages-list) | `CopilotPackages.Read.All` | An admin role that can view agents in the Microsoft 365 admin center, and an Agent 365 license in the tenant |
 | **Agent Defender Read** | Defender advanced hunting: [`POST /v1.0/security/runHuntingQuery`](https://learn.microsoft.com/graph/api/security-security-runhuntingquery) ([`AgentsInfo`](https://learn.microsoft.com/defender-xdr/advanced-hunting-agentsinfo-table) table) | `ThreatHunting.Read.All` | Access to advanced hunting in Microsoft Defender, for example the Security Reader role |
 | **Agent Purview Read** | Purview audit search: [`/v1.0/security/auditLog/queries`](https://learn.microsoft.com/graph/api/security-auditcoreroot-post-auditlogqueries) | `AuditLogsQuery.Read.All` | Permission to search the audit log in Microsoft Purview, for example the Audit Reader role |
 
@@ -496,6 +496,6 @@ helps with:
 - [Manage Dataverse auditing (event log retention)](https://learn.microsoft.com/power-platform/admin/manage-dataverse-auditing)
 - [Microsoft Purview audit log retention policies](https://learn.microsoft.com/purview/audit-log-retention-policies)
 
-## Licence
+## License
 
 [MIT](LICENSE)
