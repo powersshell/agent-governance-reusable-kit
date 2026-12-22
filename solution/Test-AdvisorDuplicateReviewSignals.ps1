@@ -115,7 +115,7 @@ Assert-True ($posture.Contains(""" decided   $([char]0x00B7)   ADMT ready """) -
 $warningVariable = Join-Path $root 'environmentvariabledefinitions\cap_KitPeopleWarningSigns\environmentvariabledefinition.xml'
 Assert-True ((Test-Path $warningVariable) -and ([IO.File]::ReadAllText((Join-Path $root 'solution.xml'))).Contains('schemaName="cap_KitPeopleWarningSigns"')) 'Warning-sign list is one environment variable in the solution'
 Assert-True (([xml][IO.File]::ReadAllText($warningVariable)).environmentvariabledefinition.defaultvalue -match '\bWorkday\b') 'Warning-sign list ships a default'
-foreach ($definition in Get-ChildItem (Join-Path $root 'environmentvariabledefinitions') -Recurse -Filter 'environmentvariabledefinition.xml') {
+foreach ($definition in Get-ChildItem (Join-Path $PSScriptRoot 'src') -Recurse -Filter 'environmentvariabledefinition.xml') {
     Assert-True (-not ([IO.File]::ReadAllText($definition.FullName).TrimStart([char]0xFEFF).StartsWith('<?xml'))) "$($definition.Directory.Name) has no XML declaration (solution import rejects it)"
 }
 foreach ($name in 'People_defender_text', 'People_purview_text') {
@@ -155,7 +155,16 @@ Assert-True ($reviewFlow.Contains("if(empty(outputs('Policy_evaluation')?['regis
 $caseScripts = @((Get-Content -Raw (Join-Path $workbench 'Controls\163.json') | ConvertFrom-Json).TopParent.Children | ForEach-Object { $_.Rules } | ForEach-Object { $_.InvariantScript }) -join "`n"
 Assert-True ($caseScripts.Contains("add the tag """"$checkTag"""". Then ask Legal") -and $caseScripts.Contains('Replace the tag with ""CO/CA AI law: covered"".') -and $caseScripts.Contains("Remove the """"$checkTag"""" tag. Legal says this agent is not covered.")) 'Case screen shows the exact tag action for each status'
 foreach ($answer in 'Covered (Legal confirmed)', 'Not covered (Legal confirmed)') {
-    Assert-True ($caseScripts.Contains("If(IsError(Patch(Tasks, LookUp(Tasks, Task = varSelectedCase.Task), {'Regulatory status': 'Regulatory status (Tasks)'.'$answer'}))")) "Reviewer can record Legal's answer: $answer"
+    Assert-True ($caseScripts.Contains("Set(varLegalSaved, !IsError(Patch(Tasks, LookUp(Tasks, Task = varSelectedCase.Task), {'Regulatory status': 'Regulatory status (Tasks)'.'$answer'})))")) "Reviewer can record Legal's answer: $answer"
+}
+# Dataverse locks completed tasks, so Legal's later answer must reopen, save, then re-close a finished case.
+$legalButtons = @($caseScripts -split "`n" | Where-Object { $_.Contains("Set(varLegalSaved,") })
+Assert-True ($legalButtons.Count -eq 2) 'Both Legal buttons use the reopen-save-reclose save'
+foreach ($script in $legalButtons) {
+    $reopen = $script.IndexOf("If(wasDone, IfError(Patch(Tasks, LookUp(Tasks, Task = varSelectedCase.Task), {'Activity Status': 'Activity Status (Tasks)'.Open")
+    $save = $script.IndexOf('Set(varLegalSaved,')
+    $reclose = $script.IndexOf("Set(varLegalClosed, !wasDone || !IsError(Patch(Tasks, LookUp(Tasks, Task = varSelectedCase.Task), {'Activity Status': 'Activity Status (Tasks)'.Completed, 'Status Reason': 'Status Reason (Tasks)'.Completed})))")
+    Assert-True ($reopen -ge 0 -and $reopen -lt $save -and $save -lt $reclose) 'Legal button reopens a finished case, saves, then marks it finished again'
 }
 Assert-True ([IO.File]::ReadAllText((Join-Path $workbench 'References\DataSources.json')).Contains('"task_cap_regulatorystatus"')) 'Workbench knows the Regulatory status choices'
 foreach ($screen in 'Controls\32.json', 'Controls\56.json', 'Src\scrBoardPosture.pa.yaml') {
